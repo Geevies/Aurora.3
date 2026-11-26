@@ -120,6 +120,12 @@
 	var/image/rear_scene = first.rear_preview_images?[1]
 	var/image/side_scene = first.side_preview_images?[1]
 	var/obj/effect/map_effect/portal/stargate/first_lane = first.apertures?[1]
+	var/list/front_sources = first.preview_sources[REF(first.preview_images)]
+	if(length(front_sources) != 3 || !(first_lane.front_preview in front_sources) || first_lane.front_preview.render_target != front_scene.render_source)
+		TEST_FAIL("The front view must have one matching render source per lane")
+	for(var/obj/effect/map_effect/portal/stargate_preview/source as anything in front_sources)
+		if(source.loc || !source.screen_loc)
+			TEST_FAIL("Gateway render sources must be off the map and ready for the viewer's screen")
 	if(front_scene?.pixel_y != 0 || rear_scene?.pixel_y != (1 - first_lane?.rear_preview?.total_height) * WORLD_ICON_SIZE)
 		TEST_FAIL("The far aperture row must line up with the near ring from both approaches")
 	if(front_scene?.plane <= BLACKNESS_PLANE || rear_scene?.plane <= BLACKNESS_PLANE || side_scene?.plane <= BLACKNESS_PLANE)
@@ -206,11 +212,11 @@
 		var/turf/north_exit = get_step(other_entry, NORTH)
 		var/turf/south_exit = get_step(other_entry, SOUTH)
 		var/obj/effect/map_effect/portal/stargate/aperture = locate() in entry
-		if(!(north_exit in aperture?.vis_contents))
+		if(!(north_exit in aperture?.front_preview?.vis_contents))
 			TEST_FAIL("Aligned lane [offset] must show the north exit turf using the map portal effect")
 		if(!(south_exit in aperture?.rear_preview?.vis_contents))
 			TEST_FAIL("Aligned lane [offset] must show the south exit turf from the north")
-		if(!(other_entry in aperture?.vis_contents) || !(other_entry in aperture?.rear_preview?.vis_contents))
+		if(!(other_entry in aperture?.front_preview?.vis_contents) || !(other_entry in aperture?.rear_preview?.vis_contents))
 			TEST_FAIL("Aligned lane [offset] must include the floor beneath the far ring")
 		if(length(aperture?.side_preview?.vis_contents) != 1 || !(other_entry in aperture.side_preview.vis_contents))
 			TEST_FAIL("Side-on lane [offset] must show only the remote aperture turf")
@@ -232,7 +238,7 @@
 	var/found_north_room = FALSE
 	var/found_south_room = FALSE
 	for(var/obj/effect/map_effect/portal/stargate/aperture in first.apertures)
-		found_north_room ||= (beyond_north_exit in aperture.vis_contents)
+		found_north_room ||= (beyond_north_exit in aperture.front_preview.vis_contents)
 		found_south_room ||= (beyond_south_exit in aperture.rear_preview.vis_contents)
 	if(!found_north_room || !found_south_room)
 		TEST_FAIL("The map portal effect must show the destination room beyond both exit rows")
@@ -304,6 +310,9 @@
 	first.set_address("Unpaired [REF(src)]")
 	if(!QDELETED(old_anchor))
 		TEST_FAIL("Unlinking must remove the preview anchor")
+	for(var/obj/effect/map_effect/portal/stargate_preview/old_scene as anything in front_sources)
+		if(!QDELETED(old_scene))
+			TEST_FAIL("Unlinking must remove the render sources for the front view")
 	for(var/obj/effect/map_effect/portal/stargate_preview/old_scene as anything in old_angled_scenes)
 		if(!QDELETED(old_scene))
 			TEST_FAIL("Unlinking must remove the cached angle render targets")
@@ -324,7 +333,7 @@
 		var/turf/east_exit = get_step(entry, EAST)
 		var/turf/west_exit = get_step(entry, WEST)
 		var/obj/effect/map_effect/portal/stargate/aperture = locate() in entry
-		if(!(north_exit in aperture?.vis_contents))
+		if(!(north_exit in aperture?.front_preview?.vis_contents))
 			TEST_FAIL("Turned lane [offset] must show its exit turf")
 		if(!(south_exit in aperture?.rear_preview?.vis_contents))
 			TEST_FAIL("Turned lane [offset] must show the opposite exit turf from the rear")

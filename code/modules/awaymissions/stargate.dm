@@ -34,6 +34,8 @@ GLOBAL_LIST_EMPTY(open_stargates)
 	var/image/preview_rim
 	var/obj/effect/stargate_image_anchor/preview_anchor
 	var/list/preview_targets
+	/// The off-map render sources needed by each set of preview images.
+	var/list/preview_sources
 	/// Destination turf to its lighting overlay in each viewer-facing projection.
 	var/list/preview_light_shades
 	/// The preview images currently shown to each client.
@@ -183,8 +185,6 @@ GLOBAL_LIST_EMPTY(open_stargates)
 		var/obj/effect/map_effect/portal/stargate/aperture = new(lane)
 		aperture.gate = src
 		aperture.set_dir(dir)
-		aperture.rear_preview = new /obj/effect/map_effect/portal/stargate_preview(lane)
-		aperture.side_preview = new /obj/effect/map_effect/portal/stargate_preview(lane)
 		apertures += aperture
 	icon_state = "linked"
 
@@ -193,6 +193,7 @@ GLOBAL_LIST_EMPTY(open_stargates)
 	GLOB.open_stargates |= src
 	preview_anchor = new(get_turf(src))
 	preview_targets = list()
+	preview_sources = list()
 	preview_light_shades = list()
 	preview_images = list()
 	rear_preview_images = list()
@@ -203,16 +204,28 @@ GLOBAL_LIST_EMPTY(open_stargates)
 	var/list/front_projected_turfs = list()
 	var/list/rear_projected_turfs = list()
 	var/list/side_projected_turfs = list()
+	var/list/front_sources = list()
+	var/list/rear_sources = list()
+	var/list/side_sources = list()
 	for(var/obj/effect/map_effect/portal/stargate/aperture in apertures)
+		var/turf/local_aperture = get_turf(aperture)
 		var/turf/remote_aperture = get_turf(aperture.counterpart)
-		preview_images += make_preview(aperture, aperture.get_exit_turf(dir), dir, front_observed_turfs, front_projected_turfs, remote_aperture)
+		aperture.front_preview = new(null)
+		aperture.rear_preview = new(null)
+		aperture.side_preview = new(null)
+		front_sources += aperture.front_preview
+		rear_sources += aperture.rear_preview
+		side_sources += aperture.side_preview
+		preview_images += make_preview(aperture.front_preview, local_aperture, aperture.get_exit_turf(dir), dir, front_observed_turfs, front_projected_turfs, remote_aperture)
 		var/rear = REVERSE_DIR(dir)
-		rear_preview_images += make_preview(aperture.rear_preview, aperture.get_exit_turf(rear), rear, rear_observed_turfs, rear_projected_turfs, remote_aperture)
-		side_preview_images += make_preview(aperture.side_preview, remote_aperture, NONE, null, side_projected_turfs)
+		rear_preview_images += make_preview(aperture.rear_preview, local_aperture, aperture.get_exit_turf(rear), rear, rear_observed_turfs, rear_projected_turfs, remote_aperture)
+		side_preview_images += make_preview(aperture.side_preview, local_aperture, remote_aperture, NONE, null, side_projected_turfs)
 	if(dir != partner.dir)
 		// Turned views draw the aperture and the exit as separate rows.
 		preview_images += side_preview_images
 		rear_preview_images += side_preview_images
+		front_sources += side_sources
+		rear_sources += side_sources
 		front_projected_turfs |= side_projected_turfs
 		rear_projected_turfs |= side_projected_turfs
 	preview_images += make_preview_lighting(front_projected_turfs)
@@ -233,14 +246,16 @@ GLOBAL_LIST_EMPTY(open_stargates)
 	preview_targets[REF(preview_images)] = front_projected_turfs
 	preview_targets[REF(rear_preview_images)] = rear_projected_turfs
 	preview_targets[REF(side_preview_images)] = side_projected_turfs
+	preview_sources[REF(preview_images)] = front_sources
+	preview_sources[REF(rear_preview_images)] = rear_sources
+	preview_sources[REF(side_preview_images)] = side_sources
 	START_PROCESSING(SSprocessing, src)
 	process()
 
-/obj/structure/stargate/proc/make_preview(obj/effect/map_effect/portal/rendered_scene, turf/focus, approach_side, list/observed_turfs, list/projected_turfs, turf/remote_aperture = focus, view_slope = 0)
+/obj/structure/stargate/proc/make_preview(obj/effect/map_effect/portal/stargate_preview/rendered_scene, turf/local_anchor, turf/focus, approach_side, list/observed_turfs, list/projected_turfs, turf/remote_aperture = focus, view_slope = 0)
 	// Aligned rings keep the remote aperture and its floor aligned with the local ring.
 	var/projection_direction = (dir == partner.dir) ? approach_side : NONE
 	var/turf/alignment_turf = projection_direction ? remote_aperture : focus
-	var/turf/local_anchor = get_turf(rendered_scene)
 	if(approach_side && !projection_direction)
 		local_anchor = get_step(local_anchor, REVERSE_DIR(approach_side))
 	rendered_scene.render_destination(focus, projection_direction, observed_turfs, limit_to_aperture = TRUE, alignment_turf = alignment_turf, view_slope = view_slope)
@@ -248,8 +263,12 @@ GLOBAL_LIST_EMPTY(open_stargates)
 		var/turf/projected = locate(local_anchor.x + remote_turf.x - alignment_turf.x, local_anchor.y + remote_turf.y - alignment_turf.y, z)
 		if(projected)
 			projected_turfs[projected] = remote_turf
-	// Keep the grouped scene off-screen until a viewer is on this side.
+	// The destination also draws to BYOND's lighting plane. Position the source's
+	// entire footprint outside the viewport and draw the captured scene at the gate.
+	// Screen-location pixel offsets preserve the viewport's tile dimensions.
+	var/clip_offset = (max(rendered_scene.total_width, rendered_scene.total_height) + 1) * WORLD_ICON_SIZE
 	rendered_scene.icon_state = "blank"
+	rendered_scene.screen_loc = "LEFT:-[clip_offset],BOTTOM:-[clip_offset]"
 	rendered_scene.render_target = "*stargate-[REF(rendered_scene)]"
 	var/image/preview = image(rendered_scene.icon, loc = preview_anchor, icon_state = rendered_scene.icon_state, layer = ABOVE_OBJ_LAYER)
 	preview.render_source = rendered_scene.render_target
@@ -483,16 +502,20 @@ GLOBAL_LIST_EMPTY(open_stargates)
 	images = list()
 	var/list/observed_turfs = list()
 	var/list/projected_turfs = list()
+	var/list/sources = list()
 	for(var/obj/effect/map_effect/portal/stargate/aperture in apertures)
-		var/obj/effect/map_effect/portal/stargate_preview/scene = new(get_turf(aperture))
+		var/obj/effect/map_effect/portal/stargate_preview/scene = new(null)
 		LAZYADD(angled_preview_scenes, scene)
-		images += make_preview(scene, aperture.get_exit_turf(approach_side), approach_side, observed_turfs, projected_turfs, get_turf(aperture.counterpart), view_slope)
+		sources += scene
+		images += make_preview(scene, get_turf(aperture), aperture.get_exit_turf(approach_side), approach_side, observed_turfs, projected_turfs, get_turf(aperture.counterpart), view_slope)
 	images += make_preview_lighting(projected_turfs)
 	images += make_preview_outline(projected_turfs)
 	images += preview_rim
 	angled_preview_images[key] = images
 	LAZYINITLIST(preview_targets)
 	preview_targets[REF(images)] = projected_turfs
+	LAZYINITLIST(preview_sources)
+	preview_sources[REF(images)] = sources
 	return images
 
 /obj/structure/stargate/proc/update_preview(client/viewer)
@@ -503,14 +526,19 @@ GLOBAL_LIST_EMPTY(open_stargates)
 	if(eye_turf?.z == z && (src in view(world.view, viewer.eye)))
 		next_images = get_preview_images(eye_turf)
 	var/list/previous_images = preview_viewers[viewer]
+	var/list/next_sources = next_images ? preview_sources?[REF(next_images)] : null
 	if(next_images != previous_images)
 		if(previous_images)
 			viewer.images -= previous_images
+			viewer.screen -= preview_sources?[REF(previous_images)]
 		if(next_images)
 			viewer.images += next_images
 			preview_viewers[viewer] = next_images
 		else
 			preview_viewers -= viewer
+	// Reattach the sources if the client has rebuilt its HUD.
+	if(length(next_sources) && !(next_sources[1] in viewer.screen))
+		viewer.screen |= next_sources
 	for(var/datum/langchat_bubble/stargate/bubble as anything in projected_langchat?[viewer])
 		bubble.update_position()
 
@@ -540,7 +568,9 @@ GLOBAL_LIST_EMPTY(open_stargates)
 			qdel(bubble)
 	for(var/client/viewer as anything in preview_viewers)
 		if(!QDELETED(viewer))
-			viewer.images -= preview_viewers[viewer]
+			var/list/images = preview_viewers[viewer]
+			viewer.images -= images
+			viewer.screen -= preview_sources?[REF(images)]
 	for(var/atom/movable/eye as anything in preview_eyes)
 		if(!QDELETED(eye))
 			UnregisterSignal(eye, COMSIG_MOVABLE_MOVED)
@@ -552,9 +582,12 @@ GLOBAL_LIST_EMPTY(open_stargates)
 	side_preview_images = null
 	angled_preview_images = null
 	QDEL_NULL_LIST(angled_preview_scenes)
+	for(var/obj/effect/map_effect/portal/stargate/aperture as anything in apertures)
+		aperture.clear_preview_sources()
 	preview_rim = null
 	QDEL_NULL(preview_anchor)
 	preview_targets = null
+	preview_sources = null
 	preview_viewers = null
 	preview_eyes = null
 
@@ -1128,6 +1161,7 @@ GLOBAL_LIST_EMPTY(open_stargates)
 	blocks_emissive = EMISSIVE_BLOCK_NONE
 	vis_flags = VIS_HIDE // Keep nearby rings from recursively rendering each other.
 	var/obj/structure/stargate/gate
+	var/obj/effect/map_effect/portal/stargate_preview/front_preview
 	var/obj/effect/map_effect/portal/stargate_preview/rear_preview
 	var/obj/effect/map_effect/portal/stargate_preview/side_preview
 
@@ -1140,9 +1174,13 @@ GLOBAL_LIST_EMPTY(open_stargates)
 	return FALSE
 
 /obj/effect/map_effect/portal/stargate/Destroy()
+	clear_preview_sources()
+	return ..()
+
+/obj/effect/map_effect/portal/stargate/proc/clear_preview_sources()
+	QDEL_NULL(front_preview)
 	QDEL_NULL(rear_preview)
 	QDEL_NULL(side_preview)
-	return ..()
 
 /obj/effect/map_effect/portal/stargate/proc/get_exit_turf(approach_side)
 	var/exit_direction = (approach_side == dir) ? REVERSE_DIR(counterpart.dir) : counterpart.dir
@@ -1237,7 +1275,7 @@ GLOBAL_LIST_EMPTY(open_stargates)
 		animate(viewer, pixel_x = camera_x + delta_x, pixel_y = camera_y + delta_y, time = 0, tag = "stargate exit")
 		animate(pixel_x = camera_x, pixel_y = camera_y, time = duration, easing = SINE_EASING | EASE_OUT)
 
-/// An alternate render target on a lane for the rear or side view.
+/// An off-map render target for one lane of a client-visible preview.
 /obj/effect/map_effect/portal/stargate_preview
 	icon = 'icons/mob/base_32.dmi'
 	icon_state = "blank"
@@ -1253,6 +1291,7 @@ GLOBAL_LIST_EMPTY(open_stargates)
 	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
 	vis_flags = VIS_HIDE
 	z_flags = ZMM_IGNORE
+	blocks_emissive = EMISSIVE_BLOCK_NONE
 
 /// The opening emits a short energy burst as a traveler crosses.
 /obj/effect/stargate_transit
