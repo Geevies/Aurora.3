@@ -104,17 +104,6 @@
 	color = set_color
 	color_changed = FALSE
 
-/atom/movable/screen/close
-	name = "close"
-
-/atom/movable/screen/close/Click()
-	if(master)
-		if(istype(master, /obj/item/storage))
-			var/obj/item/storage/S = master
-			S.close(usr)
-	return 1
-
-
 /atom/movable/screen/item_action
 	var/obj/item/owner
 
@@ -151,41 +140,6 @@
 /atom/movable/screen/grab/attackby()
 	return
 
-
-/atom/movable/screen/storage
-	name = "storage"
-	screen_loc = "7,7 to 10,8"
-	plane = HUD_PLANE
-	layer = HUD_BASE_LAYER
-
-/atom/movable/screen/storage/Click()
-	if(!usr.canClick())
-		return TRUE
-	if(usr.stat || usr.paralysis || usr.stunned || usr.weakened)
-		return TRUE
-	if(master)
-		var/obj/item/I = usr.get_active_hand()
-		if(I)
-			usr.ClickOn(master)
-	return TRUE
-
-/atom/movable/screen/storage/background
-	name = "background storage"
-	layer = HUD_BELOW_ITEM_LAYER
-
-/atom/movable/screen/storage/background/Initialize(mapload, var/obj/set_master, var/set_icon_state)
-	. = ..()
-	master = set_master
-	if(master)
-		name = master.name
-	icon_state = set_icon_state
-
-/atom/movable/screen/storage/background/Click()
-	if(usr.incapacitated())
-		return TRUE
-	if(master)
-		usr.ClickOn(master)
-	return TRUE
 
 /atom/movable/screen/zone_sel
 	name = "damage zone"
@@ -309,15 +263,10 @@
 	var/list/modifiers = params2list(params)
 	var/client/viewer_client = usr?.client
 	switch(name)
-		if("toggle")
-			if(usr.hud_used.inventory_shown)
-				usr.hud_used.inventory_shown = 0
-				usr.client.screen -= usr.hud_used.other
-			else
-				usr.hud_used.inventory_shown = 1
-				usr.client.screen += usr.hud_used.other
-
-			usr.hud_used.hidden_inventory_update()
+		if("Equipment")
+			if(ishuman(usr))
+				var/mob/living/carbon/human/H = usr
+				H.open_equipment_menu()
 
 		if("equip")
 			if(ishuman(usr))
@@ -502,7 +451,10 @@
 	if(!user?.client || QDELETED(user) || QDELETED(src))
 		return
 
-	if(user.max_stamina == -1 || user.stamina == user.max_stamina)
+	if(user.hud_used?.toolbar?.active)
+		// The progress image can remain visible even when its screen button is hidden.
+		QDEL_NULL(user.stamina_bar)
+	else if(user.max_stamina == -1 || user.stamina == user.max_stamina)
 		if(user.stamina_bar)
 			if(!QDELETED(user.stamina_bar))
 				user.stamina_bar.end_progress()

@@ -238,10 +238,10 @@
 	return FALSE
 
 /mob/living/carbon/human/proc/wiz_energy_update_hud()
-	if(client && hud_used)
+	if(client && hud_used && energy_display && instability_display)
 		//I reckon there's a better way of doing this.
 		var/obj/item/technomancer_core/core = get_technomancer_core()
-		if(core)
+		if(core && !hud_used.toolbar?.active)
 			energy_display.set_invisibility(0)
 			instability_display.set_invisibility(0)
 			var/ratio = core.energy / core.max_energy

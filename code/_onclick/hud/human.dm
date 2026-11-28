@@ -19,10 +19,11 @@
 	var/atom/movable/screen/using
 	var/atom/movable/screen/inventory/inv_box
 
-	// Draw the various inventory equipment slots.
-	var/has_hidden_gear
+	// Only carried slots with shortcuts occupy HUD space.
 	for(var/gear_slot in hud_data.gear)
 		var/list/slot_data = hud_data.gear[gear_slot]
+		if(!slot_data["loc"])
+			continue
 		var/hud_type = /atom/movable/screen/inventory
 		if(slot_data["slot_type"])
 			hud_type = slot_data["slot_type"]
@@ -40,15 +41,11 @@
 		if(slot_data["dir"])
 			inv_box.set_dir(slot_data["dir"])
 
-		if(slot_data["toggle"])
-			src.other += inv_box
-			has_hidden_gear = 1
-		else
-			src.adding += inv_box
+		src.adding += inv_box
 
-	if(has_hidden_gear)
+	if(length(hud_data.gear))
 		using = new /atom/movable/screen()
-		using.name = "toggle"
+		using.name = "Equipment"
 		using.icon = ui_style
 		using.icon_state = "other"
 		using.screen_loc = ui_inventory
@@ -315,6 +312,7 @@
 		mymob.up_hint.icon_state = "uphint0"
 		mymob.up_hint.name = "up hint"
 		mymob.up_hint.screen_loc = ui_up_hint
+		target?.update_up_hint()
 		hud_elements |= mymob.up_hint
 
 	if(hud_data.has_robot_pain)
@@ -368,7 +366,9 @@
 
 	mymob.client.screen += hud_elements
 	mymob.client.screen += src.adding + src.hotkeybuttons
-	inventory_shown = 0;
+	inventory_shown = FALSE
+	// The owner assigns hud_used after the HUD constructor returns.
+	addtimer(CALLBACK(src, PROC_REF(open_toolbar)), 0)
 
 	return
 

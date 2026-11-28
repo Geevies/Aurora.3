@@ -75,6 +75,8 @@
 
 	for(var/i = 1; i <= ability_objects.len; i++)
 		var/atom/movable/screen/ability/A = ability_objects[i]
+		if(my_mob?.hud_used?.toolbar?.active)
+			A.set_invisibility(INVISIBILITY_ABSTRACT)
 		var/xpos = x_position + (x_position < 8 ? 1 : -1)*(i%7)
 		var/ypos = y_position + (y_position < 8 ? round(i/7) : -round(i/7))
 		A.screen_loc = "[encode_screen_X(xpos, user)]:[x_pix],[encode_screen_Y(ypos, user)]:[y_pix]"
@@ -94,7 +96,7 @@
 		i++
 
 /atom/movable/screen/movable/ability_master/update_icon()
-	if(ability_objects.len)
+	if(ability_objects.len && !my_mob?.hud_used?.toolbar?.active)
 		set_invisibility(0)
 	else
 		set_invisibility(101)

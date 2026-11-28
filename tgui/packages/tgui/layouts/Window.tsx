@@ -38,6 +38,7 @@ type Props = Partial<{
   buttons: ReactNode;
   canClose: BooleanLike;
   height: number;
+  initialOffset: number;
   theme: string;
   title: string;
   width: number;
@@ -58,6 +59,7 @@ export function Window(props: Props) {
   const { config, suspended, debug } = useBackend();
 
   const [isReadyToRender, setIsReadyToRender] = useState(false);
+  const [initialOffset] = useState(props.initialOffset);
 
   // We need to set the window to be invisible before we can set its geometry
   // Otherwise, we get a flicker effect when the window is first rendered
@@ -76,6 +78,7 @@ export function Window(props: Props) {
         const options = {
           ...config.window,
           size: config.window?.size ?? DEFAULT_SIZE,
+          initialOffset,
         };
 
         if (width && height) {
@@ -100,7 +103,7 @@ export function Window(props: Props) {
     return () => {
       logger.log('unmounting');
     };
-  }, [isReadyToRender, width, height, scale]);
+  }, [isReadyToRender, width, height, scale, initialOffset]);
 
   // Determine when to show dimmer
   const showDimmer =

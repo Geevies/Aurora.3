@@ -150,8 +150,6 @@ GLOBAL_VAR_INIT(photo_count, 1)
 			add_fingerprint(user)
 			return
 		if(over == user && in_range(src, user) || user.contents.Find(src))
-			if(user.s_active)
-				user.s_active.close(user)
 			show_to(user)
 			return
 	return

@@ -93,7 +93,7 @@
 	process_status()
 	if(status < UI_UPDATE)
 		return FALSE
-	window = SStgui.request_pooled_window(user, preferred_window_index)
+	window = get_window()
 	if(!window)
 		return FALSE
 	opened_at = world.time
@@ -119,6 +119,10 @@
 	SStgui.on_open(src)
 
 	return TRUE
+
+/// Select the client control that will host this interface.
+/datum/tgui/proc/get_window()
+	return SStgui.request_pooled_window(user, preferred_window_index)
 
 /datum/tgui/proc/send_assets()
 	var/flush_queue = window.send_asset(get_asset_datum(

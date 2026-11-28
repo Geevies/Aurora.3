@@ -425,7 +425,7 @@
 	var/storage_depth_matters = TRUE
 	if(istype(src.loc, /obj/item/storage))
 		S = src.loc
-		if(!S.care_about_storage_depth)
+		if(!S.care_about_storage_depth || (S.is_open_for(user) && S.storage_ui_accessible(user)))
 			storage_depth_matters = FALSE
 	if(storage_depth_matters && !src.Adjacent(user))
 		to_chat(user, SPAN_NOTICE("\The [src] slips out of your grasp before you can grab it!")) // because things called before this can move it
@@ -710,6 +710,9 @@ GLOBAL_LIST_INIT(slot_flags_enumeration, list(
 	"[slot_pants]" = SLOT_PANTS
 	))
 
+/obj/item/proc/fits_in_pocket()
+	return w_class <= WEIGHT_CLASS_SMALL || (slot_flags & SLOT_POCKET)
+
 /**
  * the mob M is attempting to equip this item into the slot passed through as 'slot'. Return 1 if it can do this and 0 if it can't.
  * If you are making custom procs but would like to retain partial or complete functionality of this one, include a 'return ..()' to where you want this to happen.
@@ -766,11 +769,11 @@ GLOBAL_LIST_INIT(slot_flags_enumeration, list(
 			if(!O || !O.is_usable() || O.is_malfunctioning())
 				return FALSE
 		if(slot_l_store, slot_r_store)
-			if(!H.w_uniform && (slot_w_uniform in mob_equip))
+			if(!H.has_pocket_storage())
 				if(!disable_warning)
-					to_chat(H, SPAN_WARNING("You need a jumpsuit before you can attach this [name]."))
+					to_chat(H, SPAN_WARNING("You need pants or a uniform to pocket [src]."))
 				return 0
-			if( w_class > 2 && !(slot_flags & SLOT_POCKET) )
+			if(!fits_in_pocket())
 				return 0
 		if(slot_s_store)
 			var/can_hold_s_store = (slot_flags & SLOT_S_STORE)

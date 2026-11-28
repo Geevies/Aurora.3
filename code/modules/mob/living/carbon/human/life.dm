@@ -698,9 +698,10 @@
 					to_chat(src, SPAN_CULT(pick("You feel a cold and threatening air wrapping around you.", "Whispering shadows, ceaseless in their demands, twist your thoughts...", "The whispering, anything to make them stop!", "Your head spins amid the cacophony of screaming, wailing and maniacal laughter of distant loved ones.", "You feel vestiges of decaying souls cling to you, trying to re-enter the world of the living.")))
 
 		sprint_speed_factor = species.sprint_speed_factor
-		max_stamina = species.stamina
+		var/stamina_limit = species.stamina
 		if(HAS_TRAIT(src, TRAIT_ORIGIN_STAMINA_BONUS))
-			max_stamina *= 1.1
+			stamina_limit *= 1.1
+		set_stamina(stamina, stamina_limit)
 		stamina_recovery = species.stamina_recovery
 		sprint_cost_factor = species.sprint_cost_factor
 
@@ -931,6 +932,65 @@
 #define POSING_STRING "posing"
 #define STASIS_STRING "stasis"
 
+/mob/living/carbon/human/proc/update_health_doll()
+	if(!healths || stat == DEAD)
+		return
+	healths.overlays.Cut()
+	if (chem_effects[CE_PAINKILLER] > 100)
+		healths.icon_state = "health_numb"
+	else
+		// Generate a by-limb health display.
+		healths.icon_state = "blank"
+
+		var/trauma_val = 0 // Used in calculating softcrit/hardcrit indicators.
+		if(can_feel_pain())
+			trauma_val = max(shock_stage,get_shock())/(species.total_health-100)
+		// Collect and apply the images all at once to avoid appearance churn.
+		var/list/health_images = list()
+		for(var/obj/item/organ/external/E in organs)
+			health_images += E.get_damage_hud_image()
+
+		// Add wound overlays
+		for(var/obj/item/organ/external/O in organs)
+			if(O.damage_state == "00") continue
+			var/cache_index = "[O.damage_state]/[O.icon_name]/[get_blood_color()]/[species.get_bodytype()]"
+			var/list/damage_icon_parts = SSicon_cache.damage_icon_parts
+			var/icon/DI = damage_icon_parts[cache_index]
+			if(!DI)
+				DI = new /icon(species.damage_overlays, O.damage_state)			// the damage icon for whole human
+				DI.Blend(new /icon(species.damage_mask, O.icon_name), ICON_MULTIPLY)	// mask with this organ's pixels
+				DI.Blend(get_blood_color(), ICON_MULTIPLY)
+				damage_icon_parts[cache_index] = DI
+			health_images += DI
+			if(O.is_stump())
+				continue
+			var/bandage_icon = species.bandages_icon
+			if(!bandage_icon)
+				continue
+			var/bandage_level = O.bandage_level
+			if(bandage_level)
+				health_images += image(bandage_icon, "[O.icon_name][bandage_level]")
+
+		// Apply a fire overlay if we're burning.
+		if(on_fire)
+			var/image/burning_image = image('icons/hud/mob/screen1_health.dmi', "burning", pixel_x = species.healths_overlay_x)
+			var/midway_point = FIRE_MAX_STACKS / 2
+			burning_image.color = color_rotation((midway_point - fire_stacks) * 3)
+
+		// Show a general pain/crit indicator if needed.
+		if(is_asystole())
+			var/image/hardcrit_image = image('icons/hud/mob/screen1_health.dmi', "hardcrit", pixel_x = species.healths_overlay_x)
+			health_images += hardcrit_image
+		else if(trauma_val)
+			if(can_feel_pain())
+				if(trauma_val > 0.7)
+					var/image/softcrit_image = image('icons/hud/mob/screen1_health.dmi', "softcrit", pixel_x = species.healths_overlay_x)
+					health_images += softcrit_image
+				if(trauma_val >= 1)
+					var/image/hardcrit_image = image('icons/hud/mob/screen1_health.dmi', "hardcrit", pixel_x = species.healths_overlay_x)
+					health_images += hardcrit_image
+		healths.overlays += health_images
+
 /mob/living/carbon/human/handle_regular_hud_updates()
 	if(hud_updateflag) // update our mob's hud overlays, AKA what others see flaoting above our head
 		handle_hud_list()
@@ -990,78 +1050,18 @@
 		else
 			clear_fullscreen("brute")
 
+		var/hud_status_changed = FALSE
 		if(paralysis_indicator)
-			if(paralysis)
-				paralysis_indicator.icon_state = "paralysis1"
-			else
-				paralysis_indicator.icon_state = "paralysis0"
+			var/new_paralysis = paralysis ? "paralysis1" : "paralysis0"
+			if(paralysis_indicator.icon_state != new_paralysis)
+				paralysis_indicator.icon_state = new_paralysis
+				hud_status_changed = TRUE
 
-		if(healths)
-			healths.overlays.Cut()
-			if (chem_effects[CE_PAINKILLER] > 100)
-				healths.icon_state = "health_numb"
-			else
-				// Generate a by-limb health display.
-				healths.icon_state = "blank"
-
-				var/no_damage = 1
-				var/trauma_val = 0 // Used in calculating softcrit/hardcrit indicators.
-				if(can_feel_pain())
-					trauma_val = max(shock_stage,get_shock())/(species.total_health-100)
-				// Collect and apply the images all at once to avoid appearance churn.
-				var/list/health_images = list()
-				for(var/obj/item/organ/external/E in organs)
-					if(no_damage && (LIMB_GET_BRUTE_DAMAGE(E) || LIMB_GET_BURN_DAMAGE(E)))
-						no_damage = 0
-					health_images += E.get_damage_hud_image()
-
-				// Add wound overlays
-				for(var/obj/item/organ/external/O in organs)
-					if(O.damage_state == "00") continue
-					var/cache_index = "[O.damage_state]/[O.icon_name]/[get_blood_color()]/[species.get_bodytype()]"
-					var/list/damage_icon_parts = SSicon_cache.damage_icon_parts
-					var/icon/DI = damage_icon_parts[cache_index]
-					if(!DI)
-						DI = new /icon(species.damage_overlays, O.damage_state)			// the damage icon for whole human
-						DI.Blend(new /icon(species.damage_mask, O.icon_name), ICON_MULTIPLY)	// mask with this organ's pixels
-						DI.Blend(get_blood_color(), ICON_MULTIPLY)
-						damage_icon_parts[cache_index] = DI
-					health_images += DI
-					if(O.is_stump())
-						continue
-					var/bandage_icon = species.bandages_icon
-					if(!bandage_icon)
-						continue
-					var/bandage_level = O.bandage_level
-					if(bandage_level)
-						health_images += image(bandage_icon, "[O.icon_name][bandage_level]")
-
-				// Apply a fire overlay if we're burning.
-				if(on_fire)
-					var/image/burning_image = image('icons/hud/mob/screen1_health.dmi', "burning", pixel_x = species.healths_overlay_x)
-					var/midway_point = FIRE_MAX_STACKS / 2
-					burning_image.color = color_rotation((midway_point - fire_stacks) * 3)
-
-				// Show a general pain/crit indicator if needed.
-				if(is_asystole())
-					var/image/hardcrit_image = image('icons/hud/mob/screen1_health.dmi', "hardcrit", pixel_x = species.healths_overlay_x)
-					health_images += hardcrit_image
-				else if(trauma_val)
-					if(can_feel_pain())
-						if(trauma_val > 0.7)
-							var/image/softcrit_image = image('icons/hud/mob/screen1_health.dmi', "softcrit", pixel_x = species.healths_overlay_x)
-							health_images += softcrit_image
-						if(trauma_val >= 1)
-							var/image/hardcrit_image = image('icons/hud/mob/screen1_health.dmi', "hardcrit", pixel_x = species.healths_overlay_x)
-							health_images += hardcrit_image
-				else if(no_damage)
-					var/image/fullhealth_image = image('icons/hud/mob/screen1_health.dmi', "fullhealth", pixel_x = species.healths_overlay_x)
-					health_images += fullhealth_image
-
-				healths.overlays += health_images
+		update_health_doll()
 
 		//Update hunger and thirst UI less often, its not important
 		if((life_tick % 3 == 0))
+			var/sustenance_changed = FALSE
 			if(nutrition_icon)
 				var/nut_factor = max_nutrition ? clamp(nutrition / max_nutrition, 0, 1) : 1
 				var/nut_icon = 5 //5 to 0, with 5 being lowest, 0 being highest
@@ -1078,6 +1078,7 @@
 				var/new_val = "[isSynthetic() ? "charge" : "nutrition"][nut_icon]"
 				if (nutrition_icon.icon_state != new_val)
 					nutrition_icon.icon_state = new_val
+					sustenance_changed = TRUE
 
 			if(hydration_icon)
 				var/hyd_factor = max_hydration ? clamp(hydration / max_hydration, 0, 1) : 1
@@ -1095,8 +1096,12 @@
 				var/new_val = "thirst[hyd_icon]"
 				if (hydration_icon.icon_state != new_val)
 					hydration_icon.icon_state = new_val
+					sustenance_changed = TRUE
 
-			if(isSynthetic())
+			if(sustenance_changed)
+				SEND_SIGNAL(src, COMSIG_HUMAN_SUSTENANCE_HUD_CHANGED)
+
+			if(cells)
 				var/obj/item/organ/internal/machine/power_core/IC = internal_organs_by_name[BP_CELL]
 				if(istype(IC) && IC.is_usable())
 					var/chargeNum = clamp(Ceiling(IC.percent()/25), 0, 4)	//0-100 maps to 0-4, but give it a paranoid clamp just in case.
@@ -1108,16 +1113,22 @@
 			var/new_pressure = "pressure[pressure_alert]"
 			if (pressure.icon_state != new_pressure)
 				pressure.icon_state = new_pressure
+				hud_status_changed = TRUE
+
+		if(cells)
+			hud_used?.toolbar?.check_battery_charge(src)
 
 		if(toxin)
 			var/new_tox = (phoron_alert) ? "tox1" : "tox0"
 			if (toxin.icon_state != new_tox)
 				toxin.icon_state = new_tox
+				hud_status_changed = TRUE
 
 		if(oxygen)
 			var/new_oxy = (oxygen_alert) ? "oxy1" : "oxy0"
 			if (oxygen.icon_state != new_oxy)
 				oxygen.icon_state = new_oxy
+				hud_status_changed = TRUE
 
 		if(bodytemp)
 			var/new_temp
@@ -1178,6 +1189,10 @@
 
 			if (bodytemp.icon_state != new_temp)
 				bodytemp.icon_state = new_temp
+				hud_status_changed = TRUE
+
+		if(hud_status_changed)
+			SEND_SIGNAL(src, COMSIG_HUMAN_HUD_STATUS_CHANGED)
 
 		if(client)
 			var/has_drunk_status = LAZYISIN(status_overlays, DRUNK_STRING)
@@ -1185,18 +1200,14 @@
 				if(!has_drunk_status)
 					add_status_to_hud(DRUNK_STRING, SPAN_GOOD("You are drunk. Your words are slurred, and your movements are uncoordinated."))
 			else if(has_drunk_status)
-				client.screen -= status_overlays[DRUNK_STRING]
-				qdel(status_overlays[DRUNK_STRING])
-				status_overlays -= DRUNK_STRING
+				remove_status_from_hud(DRUNK_STRING)
 
 			var/has_stasis_status = LAZYISIN(status_overlays, STASIS_STRING)
 			if(InStasis())
 				if(!has_stasis_status)
 					add_status_to_hud(STASIS_STRING, "Your biological functions are slowed. You can't interact with much in this state.")
 			else if(has_stasis_status)
-				client.screen -= status_overlays[STASIS_STRING]
-				qdel(status_overlays[STASIS_STRING])
-				status_overlays -= STASIS_STRING
+				remove_status_from_hud(STASIS_STRING)
 
 			var/has_bleeding_limb = FALSE
 			var/has_bleeding_status = LAZYISIN(status_overlays, BLEEDING_STRING)
@@ -1208,18 +1219,14 @@
 				if(!has_bleeding_status)
 					add_status_to_hud(BLEEDING_STRING, SPAN_HIGHDANGER("Blood gushes from one of your bodyparts, inspect yourself and seal the wound."))
 			else if(has_bleeding_status)
-				client.screen -= status_overlays[BLEEDING_STRING]
-				qdel(status_overlays[BLEEDING_STRING])
-				status_overlays -= BLEEDING_STRING
+				remove_status_from_hud(BLEEDING_STRING)
 
 			var/has_posing_status = LAZYISIN(status_overlays, POSING_STRING)
 			if(pose)
 				if(!has_posing_status)
 					add_status_to_hud(POSING_STRING, SPAN_NOTICE("You are posing. Your current pose is \"[pose]\""))
 			else if(has_posing_status)
-				client.screen -= status_overlays[POSING_STRING]
-				qdel(status_overlays[POSING_STRING])
-				status_overlays -= POSING_STRING
+				remove_status_from_hud(POSING_STRING)
 
 			UNSETEMPTY(status_overlays)
 		else
@@ -1238,8 +1245,18 @@
 	new_status.alpha = client.prefs.UI_style_alpha
 	new_status.color = client.prefs.UI_style_color
 	new_status.screen_loc = get_status_loc(status_overlays ? LAZYLEN(status_overlays) + 1 : 1)
+	if(hud_used?.toolbar?.active)
+		new_status.invisibility = INVISIBILITY_ABSTRACT
 	client.screen += new_status
 	LAZYSET(status_overlays, set_overlay, new_status)
+	SEND_SIGNAL(src, COMSIG_HUMAN_HUD_STATUS_CHANGED)
+
+/mob/living/carbon/human/proc/remove_status_from_hud(key)
+	var/atom/movable/screen/status/status = status_overlays[key]
+	client.screen -= status
+	qdel(status)
+	status_overlays -= key
+	SEND_SIGNAL(src, COMSIG_HUMAN_HUD_STATUS_CHANGED)
 
 /mob/living/carbon/human/proc/get_status_loc(var/placement)
 	var/col = ((placement - 1)%(13)) + 1
@@ -1596,7 +1613,7 @@
 		if(is_drowsy())
 			regen *= 0.85
 		if (regen > 0)
-			stamina = min(max_stamina, stamina+regen)
+			set_stamina(min(max_stamina, stamina + regen))
 			adjustNutritionLoss(stamina_recovery*0.09)
 			adjustHydrationLoss(stamina_recovery*0.32)
 			if (client && hud_used && hud_used.move_intent)

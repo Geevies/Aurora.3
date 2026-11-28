@@ -2891,6 +2891,8 @@
 #include "code\modules\mob\living\carbon\human\human_powers.dm"
 #include "code\modules\mob\living\carbon\human\human_species.dm"
 #include "code\modules\mob\living\carbon\human\intoxication.dm"
+#include "code\modules\mob\living\carbon\human\equipment_menu.dm"
+#include "code\_onclick\hud\human_toolbar.dm"
 #include "code\modules\mob\living\carbon\human\inventory.dm"
 #include "code\modules\mob\living\carbon\human\life.dm"
 #include "code\modules\mob\living\carbon\human\login.dm"

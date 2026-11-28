@@ -103,7 +103,9 @@
 //This makes sure that the grab screen object is displayed in the correct hand.
 /obj/item/grab/proc/synch()
 	if(affecting)
-		if(assailant.r_hand == src)
+		if(assailant.hud_used?.toolbar?.active)
+			hud.screen_loc = null
+		else if(assailant.r_hand == src)
 			hud.screen_loc = ui_rhand
 		else
 			hud.screen_loc = ui_lhand

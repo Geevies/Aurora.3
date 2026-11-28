@@ -1,0 +1,4 @@
+author: Codex
+delete-after: True
+changes:
+  - rscadd: "Open Equipment from the inventory HUD button or the IC tab to put on clothing, manage worn layers and attachments, or take gear into your hand."

@@ -171,6 +171,7 @@ export async function storeWindowGeometry(): Promise<void> {
 type RecallOptions = Partial<{
   pos: Point;
   size: Point;
+  initialOffset: number;
   locked: BooleanLike;
   scale: BooleanLike;
 }>;
@@ -228,6 +229,12 @@ export async function recallWindowGeometry(
       vecScale(size, -0.5),
       vecScale(screenOffset, -1.0),
     );
+    if (options.initialOffset) {
+      pos = constraintPosition(
+        vecAdd(pos, [options.initialOffset, options.initialOffset]),
+        size,
+      )[1];
+    }
     setWindowPosition(pos);
   }
 }

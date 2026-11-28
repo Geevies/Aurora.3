@@ -67,7 +67,6 @@
 	r_hand = null
 	back = null
 	internal = null
-	s_active = null
 	wear_mask = null
 	QDEL_NULL(dna)
 	LAssailant = null

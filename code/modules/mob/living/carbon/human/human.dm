@@ -1603,10 +1603,10 @@
 	burn_mod = species.burn_mod
 	brute_mod = species.brute_mod
 
-	max_stamina = species.stamina
+	var/stamina_limit = species.stamina
 	if(HAS_TRAIT(src, TRAIT_ORIGIN_STAMINA_BONUS))
-		max_stamina *= 1.1
-	stamina = max_stamina
+		stamina_limit *= 1.1
+	set_stamina(stamina_limit, stamina_limit)
 	sprint_speed_factor = species.sprint_speed_factor
 	sprint_cost_factor = species.sprint_cost_factor
 	stamina_recovery = species.stamina_recovery
@@ -2013,10 +2013,15 @@
 	set desc = "Try not to hurt them."
 	set category = "IC"
 
-	if(stat) return
+	toggle_pulling_punches()
+
+/mob/living/carbon/human/proc/toggle_pulling_punches()
+	if(stat)
+		return FALSE
 	pulling_punches = !pulling_punches
 	to_chat(src, SPAN_NOTICE("You are now [pulling_punches ? "pulling your punches" : "not pulling your punches"]."))
-	return
+	SEND_SIGNAL(src, COMSIG_HUMAN_HUD_STATUS_CHANGED)
+	return TRUE
 
 /mob/living/carbon/human/get_metabolism(metabolism)
 	return ..() * (species ? species.metabolism_mod : 1)

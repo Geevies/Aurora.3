@@ -101,6 +101,16 @@ This saves us from having to call add_fingerprint() any time something is put in
 		if(slot_pants)
 			return has_organ(BP_GROIN) || has_organ(BP_L_LEG) || has_organ(BP_R_LEG)
 
+/// Uniforms and pants share the wearer's reversible left and right pocket slots.
+/mob/living/carbon/human/proc/has_pocket_storage()
+	return w_uniform || pants || !(slot_w_uniform in species.hud.equip_slots)
+
+/mob/living/carbon/human/proc/drop_pocket_contents()
+	if(r_store)
+		drop_from_inventory(r_store)
+	if(l_store)
+		drop_from_inventory(l_store)
+
 /mob/living/carbon/human/u_equip(obj/W as obj)
 	if(!W)	return 0
 
@@ -128,15 +138,13 @@ This saves us from having to call add_fingerprint() any time something is put in
 		if (update_uniform)
 			update_inv_w_uniform(0)
 	else if (W == w_uniform)
-		if (r_store)
-			drop_from_inventory(r_store)
-		if (l_store)
-			drop_from_inventory(l_store)
-		if (wear_id)
-			drop_from_inventory(wear_id)
-		if (belt)
-			drop_from_inventory(belt)
 		w_uniform = null
+		if(!has_pocket_storage())
+			drop_pocket_contents()
+		if(wear_id)
+			drop_from_inventory(wear_id)
+		if(belt)
+			drop_from_inventory(belt)
 		update_inv_w_uniform()
 	else if (W == gloves)
 		gloves = null
@@ -146,6 +154,8 @@ This saves us from having to call add_fingerprint() any time something is put in
 		update_inv_wrists()
 	else if (W == pants)
 		pants = null
+		if(!has_pocket_storage())
+			drop_pocket_contents()
 		update_inv_pants()
 	else if (W == glasses)
 		glasses = null
@@ -271,12 +281,12 @@ This saves us from having to call add_fingerprint() any time something is put in
 		if(slot_l_hand)
 			src.l_hand = W
 			W.on_equipped(src, slot, assisted_equip)
-			W.screen_loc = ui_lhand
+			W.screen_loc = hud_used?.toolbar?.active ? null : ui_lhand
 			update_inv_l_hand(redraw_mob)
 		if(slot_r_hand)
 			src.r_hand = W
 			W.on_equipped(src, slot, assisted_equip)
-			W.screen_loc = ui_rhand
+			W.screen_loc = hud_used?.toolbar?.active ? null : ui_rhand
 			update_inv_r_hand(redraw_mob)
 		if(slot_belt)
 			src.belt = W
@@ -385,13 +395,9 @@ This saves us from having to call add_fingerprint() any time something is put in
 		update_inv_r_hand()
 
 	W.hud_layerise()
-	for(var/s in species.hud.gear)
-		var/list/gear = species.hud.gear[s]
-		if(gear["slot"] == slot)
-			W.screen_loc = gear["loc"]
-			break
-	if(hud_used)
-		hud_used.hidden_inventory_update()
+	if(slot != slot_l_hand && slot != slot_r_hand)
+		W.screen_loc = null
+		hud_used?.update_equipment_shortcuts()
 
 	if(W.action_button_name)
 		update_action_buttons()
@@ -400,6 +406,13 @@ This saves us from having to call add_fingerprint() any time something is put in
 
 //Checks if a given slot can be accessed at this time, either to equip or unequip I
 /mob/living/carbon/human/slot_is_accessible(var/slot, var/obj/item/I, mob/user=null)
+	var/obj/item/covering = get_slot_covering(slot, I)
+	if(covering)
+		to_chat(user, SPAN_WARNING("\The [covering] is in the way."))
+		return FALSE
+	return TRUE
+
+/mob/living/carbon/human/proc/get_slot_covering(slot, obj/item/I)
 	var/obj/item/covering = null
 	var/check_flags = 0
 
@@ -416,10 +429,9 @@ This saves us from having to call add_fingerprint() any time something is put in
 			covering = src.head
 			check_flags = FACE //this is to stop regular hats from stopping you from changing your ears stuff, but this should work for closed ones, like space helmets
 
-	if(covering && (covering.body_parts_covered & (I.body_parts_covered|check_flags)))
-		to_chat(user, SPAN_WARNING("\The [covering] is in the way."))
-		return 0
-	return 1
+	if(covering && (covering.body_parts_covered & (I?.body_parts_covered|check_flags)))
+		return covering
+	return null
 
 /mob/living/carbon/human/get_equipped_item(var/slot)
 	switch(slot)

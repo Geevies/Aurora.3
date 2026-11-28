@@ -233,6 +233,13 @@ default behaviour is:
 		to_chat(src, SPAN_WARNING("You are not injured enough to succumb to death!"))
 
 
+/mob/living/proc/set_stamina(amount, maximum = max_stamina)
+	if(stamina == amount && max_stamina == maximum)
+		return
+	stamina = amount
+	max_stamina = maximum
+	SEND_SIGNAL(src, COMSIG_MOB_STAMINA_CHANGED)
+
 /mob/living/proc/updatehealth()
 	if(status_flags & GODMODE)
 		health = maxhealth
@@ -493,7 +500,7 @@ default behaviour is:
 	SetWeakened(0)
 
 	// shut down ongoing problems
-	stamina = max_stamina
+	set_stamina(max_stamina)
 	total_radiation = 0
 	nutrition = 400
 	hydration = 400
@@ -667,8 +674,11 @@ default behaviour is:
 		stop_pulling()
 		. = ..()
 
-	if(s_active && !s_active.Adjacent(src))	//check !( s_active in contents ) first so we hopefully don't have to call get_turf() so much.
-		s_active.close(src)
+	for(var/i = length(tgui_open_uis); i > 0; i--)
+		var/datum/tgui/ui = tgui_open_uis[i]
+		var/obj/item/storage/container = ui?.src_object
+		if(istype(container) && !container.Adjacent(src))
+			ui.close()
 
 	if(update_slimes)
 		for(var/mob/living/carbon/slime/M in view(1,src))

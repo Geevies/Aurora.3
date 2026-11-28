@@ -63,8 +63,7 @@
 /datum/character_disabilities/asthma/apply_self(mob/living/carbon/human/H)
 	H.disabilities |= ASTHMA
 	if(H.max_stamina)
-		H.max_stamina *= 0.8
-		H.stamina = H.max_stamina
+		H.set_stamina(H.max_stamina * 0.8, H.max_stamina * 0.8)
 
 /datum/character_disabilities/hemophilia
 	name = "Hemophilia"

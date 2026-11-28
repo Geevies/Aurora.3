@@ -834,13 +834,13 @@
 	var/remainder = 0
 	if (H.stamina > cost)
 		if(!pre_move)
-			H.stamina -= cost
+			H.set_stamina(H.stamina - cost)
 			H.hud_used.move_intent.update_move_icon(H)
 		return 1
 	else if (H.stamina > 0)
 		remainder = cost - H.stamina
 		if(!pre_move)
-			H.stamina = 0
+			H.set_stamina(0)
 	else
 		remainder = cost
 
@@ -1092,7 +1092,7 @@
 
 /datum/species/proc/drain_stamina(var/mob/living/carbon/human/human, var/stamina_cost)
 	SEND_SIGNAL(human, COMSIG_STAMINA_DRAIN_MODIFIERS, &stamina_cost)
-	human.stamina -= stamina_cost
+	human.set_stamina(human.stamina - stamina_cost)
 	human.hud_used.move_intent.update_move_icon(human)
 
 /datum/species/proc/handle_middle_mouse_click(var/atom/target)

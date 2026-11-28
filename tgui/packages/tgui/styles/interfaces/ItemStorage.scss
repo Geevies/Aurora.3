@@ -1,0 +1,226 @@
+@use './equipment-hud-theme' as *;
+@use '../flatus';
+
+.Layout__content.ItemStorage {
+  @include panel;
+  gap: 4px;
+  padding: 4px;
+  overflow: hidden;
+}
+
+:where(.ItemStorage) {
+  @include controls;
+}
+
+.ItemStorage {
+  &__compactToggle {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--tab-border-radius);
+    background: transparent;
+    color: $light;
+    cursor: pointer;
+
+    &:hover { background: $hover; }
+    &[aria-pressed='true'] { @include selected-tab; }
+    &:focus-visible { outline: 2px solid $light; outline-offset: -2px; }
+  }
+
+  &__header {
+    @include strip;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 2px 12px;
+    padding: 4px 8px;
+
+    strong {
+      margin-inline-start: auto;
+      color: $ink;
+      font-variant-numeric: tabular-nums;
+      text-transform: none;
+    }
+  }
+
+  &__contents {
+    @include flatus.scrollbar;
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+
+    &[data-can-store='true'] {
+      cursor: pointer;
+    }
+  }
+
+  &__list {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    gap: 4px;
+    margin: 0;
+    padding: 4px;
+    list-style: none;
+
+    > li {
+      position: relative;
+      min-width: 0;
+    }
+  }
+
+  &__item {
+    display: block;
+    width: 100%;
+    padding: 2px;
+    background: $surface;
+
+    &:hover {
+      background: $hover;
+    }
+  }
+
+  &__well {
+    position: relative;
+    display: grid;
+    place-items: center;
+    height: 66px;
+    padding-block-start: 10px;
+  }
+
+  &__sprite {
+    @include sprite-slot;
+    width: 52px;
+    height: 52px;
+
+    img { width: 100%; height: 100%; }
+  }
+
+  &__name {
+    display: block;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__item > &__name {
+    padding: 3px 4px 2px;
+    font-size: 12px;
+  }
+
+  &__quantities {
+    position: absolute;
+    bottom: 3px;
+    left: 3px;
+    display: flex;
+    gap: 3px;
+    font-size: 10px;
+    font-variant-numeric: tabular-nums;
+
+    > span {
+      background: var(--color-section);
+      padding: 0 3px;
+    }
+  }
+
+  &__usage {
+    position: absolute;
+    inset-block-start: 7px;
+    inset-inline-start: 7px;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    color: $muted;
+    font-size: 10px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  &__usageBox {
+    width: 5px;
+    height: 7px;
+    border: 1px solid currentColor;
+    border-radius: 1px;
+    background: color-mix(in srgb, currentColor 30%, transparent);
+  }
+
+  &__open, &__store {
+    @include action;
+    color: $light;
+  }
+
+  &__open {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    display: grid;
+    place-items: center;
+    width: 25px;
+    height: 25px;
+    padding: 0;
+  }
+
+  &__store {
+    @include flatus.bevel;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-align: left;
+
+    .ItemStorage__name { flex: 1; }
+  }
+
+  &__storeWarning {
+    flex: none;
+    margin: 0;
+    padding: 4px 8px;
+    color: color-mix(in srgb, var(--color-red) 65%, white);
+    font-size: 12px;
+  }
+
+  &__empty {
+    display: flex;
+    min-height: 100%;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    margin: 0;
+    color: $muted;
+  }
+
+  &--compact {
+    .ItemStorage__list {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1px;
+    }
+
+    .ItemStorage__item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 2px 5px;
+      background: transparent;
+
+      &:hover { background: $hover; }
+    }
+
+    li[data-container='true'] .ItemStorage__item { padding-inline-end: 35px; }
+    .ItemStorage__well { display: contents; }
+    .ItemStorage__sprite { flex: none; width: 32px; height: 32px; }
+    .ItemStorage__item > .ItemStorage__name {
+      order: 1;
+      flex: 1;
+      padding: 0;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .ItemStorage__quantities { position: static; order: 2; }
+    .ItemStorage__usage { position: static; order: 3; flex: none; }
+    .ItemStorage__open { top: 50%; right: 3px; transform: translateY(-50%); }
+  }
+}

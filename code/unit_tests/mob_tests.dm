@@ -722,3 +722,131 @@
 #undef IMMUNE
 #undef SUCCESS
 #undef FAILURE
+
+/datum/unit_test/equipment_menu
+	name = "MOB: Equipment menu respects worn layers"
+	groups = list("mob")
+	var/mob/living/carbon/human/wearer
+	var/datum/tgui/menu
+
+/datum/unit_test/equipment_menu/start_test()
+	wearer = new(locate(1, 1, 1))
+	wearer.hud_used = new(wearer)
+	menu = new(wearer, wearer.hud_used, "EquipmentMenu")
+	menu.status = UI_INTERACTIVE
+
+	check_storage_shortcuts()
+	. = check_layers()
+	QDEL_NULL(menu)
+	QDEL_NULL(wearer)
+
+/datum/unit_test/equipment_menu/proc/check_storage_shortcuts()
+	var/obj/item/storage/backpack/backpack = new(wearer)
+	var/obj/item/clothing/under/color/grey/uniform = new(wearer)
+	TEST_ASSERT(wearer.equip_to_slot_if_possible(backpack, slot_back), "Could not equip the storage backpack.")
+	TEST_ASSERT(wearer.equip_to_slot_if_possible(uniform, slot_w_uniform), "Could not equip the plain uniform.")
+	var/list/targets = wearer.sidebar_storage_targets()
+	TEST_ASSERT(length(targets) == 1 && targets[backpack] == "Back", "A plain uniform should not appear among the storage shortcuts.")
+
+	var/obj/item/clothing/accessory/storage/webbing/webbing = new()
+	TEST_ASSERT(uniform.can_attach_accessory(webbing), "The uniform must accept webbing.")
+	uniform.attach_accessory(null, webbing)
+	targets = wearer.sidebar_storage_targets()
+	TEST_ASSERT(targets[webbing.hold] == "Uniform", "Attached webbing must open its internal storage from the uniform slot.")
+	uniform.remove_accessory(null, webbing)
+	targets = wearer.sidebar_storage_targets()
+	TEST_ASSERT(!targets[webbing.hold], "Detached webbing must no longer be a valid shortcut.")
+	qdel(webbing)
+
+	var/obj/item/clothing/accessory/holster/hip/holster = new()
+	TEST_ASSERT(uniform.can_attach_accessory(holster), "The uniform must accept a hip holster.")
+	uniform.attach_accessory(null, holster)
+	targets = wearer.sidebar_storage_targets()
+	TEST_ASSERT(targets[holster] == "Uniform", "An attached hip holster should be a uniform storage shortcut.")
+	uniform.remove_accessory(null, holster)
+	qdel(holster)
+	qdel(uniform)
+	qdel(backpack)
+
+/datum/unit_test/equipment_menu/proc/check_layers()
+	var/obj/item/clothing/shoes/sneakers/black/shoes = new(wearer)
+	var/obj/item/clothing/shoes/magboots/boots = new(wearer)
+	TEST_ASSERT(wearer.equip_to_slot_if_possible(shoes, slot_shoes), "Could not set up the inner footwear.")
+	TEST_ASSERT(wearer.put_in_active_hand(boots), "Could not hold the outer footwear.")
+	var/list/data = wearer.hud_used.ui_data(wearer)
+	var/list/footwear
+	for(var/list/row in data["slots"])
+		if(row["key"] == "shoes")
+			footwear = row
+			break
+	TEST_ASSERT(footwear && footwear["equipLabel"] == "Equip", "The menu should offer to wear magboots over shoes.")
+	TEST_ASSERT(wearer.shoes == shoes && !boots.shoes, "Reading the menu must not move the inner footwear.")
+
+	var/list/params = list("slot" = "shoes", "itemRef" = footwear["itemRef"], "heldRef" = data["heldRef"])
+	world.push_usr(wearer, CALLBACK(wearer.hud_used, TYPE_PROC_REF(/datum/hud, ui_act), "equip", params, menu))
+	TEST_ASSERT(wearer.shoes == boots && boots.shoes == shoes && !wearer.get_active_hand(), "Equipping the outer footwear must preserve the inner pair.")
+	TEST_ASSERT(!boots.screen_loc, "Worn boots must not reappear on the HUD.")
+
+	world.push_usr(wearer, CALLBACK(wearer.hud_used, TYPE_PROC_REF(/datum/hud, ui_act), "remove", params, menu))
+	TEST_ASSERT(wearer.shoes == boots, "A stale request for the inner footwear must not remove the outer pair.")
+	params = list("slot" = "shoes", "itemRef" = REF(boots))
+	world.push_usr(wearer, CALLBACK(wearer.hud_used, TYPE_PROC_REF(/datum/hud, ui_act), "remove", params, menu))
+	TEST_ASSERT(wearer.get_active_hand() == boots, "Removing the outer footwear must put it in the active hand.")
+	TEST_ASSERT(wearer.shoes == shoes, "Removing the outer footwear must restore the inner pair.")
+	wearer.drop_item()
+	qdel(boots)
+
+	var/obj/item/clothing/ring/material/silver/ring = new(wearer)
+	var/obj/item/clothing/gloves/black/gloves = new(wearer)
+	TEST_ASSERT(wearer.equip_to_slot_if_possible(ring, slot_gloves), "Could not set up the ring.")
+	TEST_ASSERT(wearer.put_in_active_hand(gloves), "Could not hold the gloves.")
+	params = list("slot" = "gloves", "itemRef" = REF(ring), "heldRef" = REF(gloves))
+	world.push_usr(wearer, CALLBACK(wearer.hud_used, TYPE_PROC_REF(/datum/hud, ui_act), "equip", params, menu))
+	TEST_ASSERT(wearer.gloves == gloves && gloves.ring == ring, "Equipping gloves must preserve the ring underneath.")
+	params = list("slot" = "gloves", "itemRef" = REF(gloves))
+	world.push_usr(wearer, CALLBACK(wearer.hud_used, TYPE_PROC_REF(/datum/hud, ui_act), "remove", params, menu))
+	TEST_ASSERT(wearer.gloves == ring && wearer.get_active_hand() == gloves, "Removing gloves must leave the ring equipped.")
+	return TEST_PASS("Worn layers survive previews and changes in the equipment menu.")
+
+/datum/unit_test/human_toolbar
+	name = "MOB: TGUI toolbar hands off native HUD slots"
+	groups = list("mob")
+
+/datum/unit_test/human_toolbar/start_test()
+	var/mob/living/carbon/human/H = new(locate(1, 1, 1))
+	H.hud_used = new(H)
+	var/atom/movable/screen/key = new
+	key.name = "Equipment"
+	H.healths = new
+	H.healths.name = "health"
+	H.healths.icon = 'icons/hud/mob/screen1_health.dmi'
+	H.healths.icon_state = "blank"
+	H.healths.overlays += image('icons/hud/mob/screen1_health.dmi', "fullhealth")
+	H.internals = new /atom/movable/screen/internals
+	H.hud_used.adding = list(key)
+	H.hud_used.hotkeybuttons = list()
+	H.hud_used.toolbar = new(H.hud_used)
+	. = check_slots(H, key)
+	qdel(H)
+	qdel(key)
+
+/datum/unit_test/human_toolbar/proc/check_slots(mob/living/carbon/human/H, atom/movable/screen/key)
+	var/obj/item/storage/backpack/bag = new(H)
+	var/obj/item/pen/pen = new(H)
+	TEST_ASSERT(H.equip_to_slot_if_possible(bag, slot_back), "Could not equip the test backpack.")
+	TEST_ASSERT(H.put_in_active_hand(pen), "Could not equip the test pen.")
+	H.hud_used.toolbar.set_active(TRUE)
+	TEST_ASSERT(H.healths.invisibility == INVISIBILITY_ABSTRACT && H.internals.invisibility == INVISIBILITY_ABSTRACT, "Vitals still drawn on the map.")
+	var/list/baseline = H.hud_used.toolbar.health_doll_data(H.healths)
+	H.healths.overlays.Cut()
+	H.healths.overlays += image('icons/hud/mob/screen1_health.dmi', "hardcrit")
+	var/list/critical = H.hud_used.toolbar.health_doll_data(H.healths)
+	TEST_ASSERT(baseline["sprite"] && isnull(baseline["indicator"]) && critical["indicator"] == "hardcrit", "The sidebar should omit the full-health badge and retain the critical indicator.")
+	TEST_ASSERT(key.invisibility == INVISIBILITY_ABSTRACT, "Native control still visible behind TGUI.")
+	TEST_ASSERT(isnull(pen.screen_loc) && isnull(bag.screen_loc), "Migrated items still drawn on the map HUD.")
+	TEST_ASSERT(H.get_active_hand() == pen && H.back == bag, "Switching renderers changed inventory.")
+	H.hud_used.toolbar.set_active(FALSE)
+	TEST_ASSERT(!H.healths.invisibility && !H.internals.invisibility, "Native vitals were not restored when the sidebar closed.")
+	TEST_ASSERT(!key.invisibility && bag.screen_loc == ui_back, "Native equipment shortcuts were not restored.")
+	TEST_ASSERT(pen.screen_loc == (H.hand ? ui_lhand : ui_rhand), "Native hand was not restored.")
+	return TEST_PASS("Toolbar preserves and restores native HUD state.")

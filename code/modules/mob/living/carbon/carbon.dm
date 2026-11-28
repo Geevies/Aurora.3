@@ -197,6 +197,8 @@
 		else
 			hud_used.l_hand_hud_object.icon_state = "l_hand_inactive"
 			hud_used.r_hand_hud_object.icon_state = "r_hand_active"
+	SEND_SIGNAL(src, COMSIG_MOB_ACTIVE_HAND_CHANGED)
+	queue_hand_ui_update()
 
 /mob/living/carbon/proc/activate_hand(var/selhand) //0 or "r" or "right" for right hand; 1 or "l" or "left" for left hand.
 	if(istext(selhand))

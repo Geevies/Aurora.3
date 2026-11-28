@@ -146,6 +146,7 @@ GLOBAL_LIST(global_huds)
 	var/atom/movable/screen/disarm_intent
 	var/atom/movable/screen/help_intent
 
+	var/datum/human_toolbar/toolbar
 	var/list/adding
 	var/list/other
 	var/list/atom/movable/screen/hotkeybuttons
@@ -181,6 +182,7 @@ GLOBAL_LIST(global_huds)
 	..()
 
 /datum/hud/Destroy()
+	QDEL_NULL(toolbar)
 	if(mymob?.client)
 		mymob.client.screen -= gun_actions
 	QDEL_LIST(gun_actions)
@@ -206,135 +208,15 @@ GLOBAL_LIST(global_huds)
 
 	return ..()
 
-/datum/hud/proc/hidden_inventory_update()
-	if(!mymob)
+/datum/hud/proc/update_equipment_shortcuts()
+	var/mob/living/carbon/human/H = mymob
+	if(!istype(H))
 		return
-
-	if(ishuman(mymob))
-		var/mob/living/carbon/human/H = mymob
-		for(var/gear_slot in H.species.hud.gear)
-			var/list/hud_data = H.species.hud.gear[gear_slot]
-			if(inventory_shown && hud_shown)
-				switch(hud_data["slot"])
-					if(slot_head)
-						if(H.head)
-							H.head.screen_loc =	hud_data["loc"]
-					if(slot_shoes)
-						if(H.shoes)
-							H.shoes.screen_loc = hud_data["loc"]
-					if(slot_l_ear)
-						if(H.l_ear)
-							H.l_ear.screen_loc = hud_data["loc"]
-					if(slot_r_ear)
-						if(H.r_ear)
-							H.r_ear.screen_loc = hud_data["loc"]
-					if(slot_gloves)
-						if(H.gloves)
-							H.gloves.screen_loc = hud_data["loc"]
-					if(slot_glasses)
-						if(H.glasses)
-							H.glasses.screen_loc = hud_data["loc"]
-					if(slot_w_uniform)
-						if(H.w_uniform)
-							H.w_uniform.screen_loc = hud_data["loc"]
-					if(slot_wear_suit)
-						if(H.wear_suit)
-							H.wear_suit.screen_loc = hud_data["loc"]
-					if(slot_wear_mask)
-						if(H.wear_mask)
-							H.wear_mask.screen_loc = hud_data["loc"]
-					if(slot_wrists)
-						if(H.wrists)
-							H.wrists.screen_loc = hud_data["loc"]
-					if(slot_pants)
-						if(H.pants)
-							H.pants.screen_loc = hud_data["loc"]
-			else
-				switch(hud_data["slot"])
-					if(slot_head)
-						if(H.head)
-							H.head.screen_loc =	null
-					if(slot_shoes)
-						if(H.shoes)
-							H.shoes.screen_loc = null
-					if(slot_l_ear)
-						if(H.l_ear)
-							H.l_ear.screen_loc = null
-					if(slot_r_ear)
-						if(H.r_ear)
-							H.r_ear.screen_loc = null
-					if(slot_gloves)
-						if(H.gloves)
-							H.gloves.screen_loc = null
-					if(slot_glasses)
-						if(H.glasses)
-							H.glasses.screen_loc = null
-					if(slot_w_uniform)
-						if(H.w_uniform)
-							H.w_uniform.screen_loc = null
-					if(slot_wear_suit)
-						if(H.wear_suit)
-							H.wear_suit.screen_loc = null
-					if(slot_wear_mask)
-						if(H.wear_mask)
-							H.wear_mask.screen_loc = null
-					if(slot_wrists)
-						if(H.wrists)
-							H.wrists.screen_loc = null
-					if(slot_pants)
-						if(H.pants)
-							H.pants.screen_loc = null
-
-
-/datum/hud/proc/persistant_inventory_update()
-	if(!mymob)
-		return
-
-	if(ishuman(mymob))
-		var/mob/living/carbon/human/H = mymob
-		for(var/gear_slot in H.species.hud.gear)
-			var/list/hud_data = H.species.hud.gear[gear_slot]
-			if(hud_shown)
-				switch(hud_data["slot"])
-					if(slot_s_store)
-						if(H.s_store)
-							H.s_store.screen_loc = hud_data["loc"]
-					if(slot_wear_id)
-						if(H.wear_id)
-							H.wear_id.screen_loc = hud_data["loc"]
-					if(slot_belt)
-						if(H.belt)
-							H.belt.screen_loc = hud_data["loc"]
-					if(slot_back)
-						if(H.back)
-							H.back.screen_loc = hud_data["loc"]
-					if(slot_l_store)
-						if(H.l_store)
-							H.l_store.screen_loc = hud_data["loc"]
-					if(slot_r_store)
-						if(H.r_store)
-							H.r_store.screen_loc = hud_data["loc"]
-			else
-				switch(hud_data["slot"])
-					if(slot_s_store)
-						if(H.s_store)
-							H.s_store.screen_loc = null
-					if(slot_wear_id)
-						if(H.wear_id)
-							H.wear_id.screen_loc = null
-					if(slot_belt)
-						if(H.belt)
-							H.belt.screen_loc =    null
-					if(slot_back)
-						if(H.back)
-							H.back.screen_loc =    null
-					if(slot_l_store)
-						if(H.l_store)
-							H.l_store.screen_loc = null
-					if(slot_r_store)
-						if(H.r_store)
-							H.r_store.screen_loc = null
-
+	for(var/key in H.species.hud.gear)
+		var/list/slot = H.species.hud.gear[key]
+		var/obj/item/item = H.get_equipped_item(slot["slot"])
+		if(item)
+			item.screen_loc = hud_shown && !toolbar?.active ? slot["loc"] : null
 
 /**
  * Instantiate an HUD to the current mob that own is
@@ -432,8 +314,9 @@ GLOBAL_LIST(global_huds)
 		src.hud_used.action_intent.screen_loc = ui_acti //Restore intent selection to the original position
 		src.client.screen += src.zone_sel				//This one is a special snowflake
 
-	hud_used.hidden_inventory_update()
-	hud_used.persistant_inventory_update()
+	hud_used.update_equipment_shortcuts()
+	if(hud_used.toolbar)
+		SStgui.update_uis(hud_used.toolbar)
 	hud_used.reorganize_alerts()
 	update_action_buttons()
 
@@ -470,8 +353,9 @@ GLOBAL_LIST(global_huds)
 			src.client.screen |= src.internals
 		src.hud_used.action_intent.screen_loc = ui_acti //Restore intent selection to the original position
 
-	hud_used.hidden_inventory_update()
-	hud_used.persistant_inventory_update()
+	hud_used.update_equipment_shortcuts()
+	if(hud_used.toolbar)
+		SStgui.update_uis(hud_used.toolbar)
 	update_action_buttons()
 
 /mob/proc/add_click_catcher()
