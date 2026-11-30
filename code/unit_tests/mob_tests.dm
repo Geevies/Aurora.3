@@ -842,6 +842,10 @@
 	H.healths.overlays += image('icons/hud/mob/screen1_health.dmi', "hardcrit")
 	var/list/critical = H.hud_used.toolbar.health_doll_data(H.healths)
 	TEST_ASSERT(baseline["sprite"] && isnull(baseline["indicator"]) && critical["indicator"] == "hardcrit", "The sidebar should omit the full-health badge and retain the critical indicator.")
+	H.healths.icon = 'icons/ss13_32.png'
+	H.healths.overlays += image('icons/ss13_32.png')
+	var/list/with_window_icon = H.hud_used.toolbar.health_doll_data(H.healths)
+	TEST_ASSERT(with_window_icon["sprite"] == critical["sprite"], "The native control's base icon and unrelated overlays must stay out of the sidebar doll.")
 	TEST_ASSERT(key.invisibility == INVISIBILITY_ABSTRACT, "Native control still visible behind TGUI.")
 	TEST_ASSERT(isnull(pen.screen_loc) && isnull(bag.screen_loc), "Migrated items still drawn on the map HUD.")
 	TEST_ASSERT(H.get_active_hand() == pen && H.back == bag, "Switching renderers changed inventory.")

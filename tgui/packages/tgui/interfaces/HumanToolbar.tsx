@@ -55,6 +55,7 @@ type ItemAction = {
   item: string;
   sprite?: string;
   available: boolean | number;
+  augment?: boolean | number;
 };
 type Power = {
   ref: string;
@@ -193,8 +194,45 @@ function PowerScrollArea({ children }: { children: ReactNode }) {
   );
 }
 
+function ItemActionSection({
+  title,
+  entries,
+}: {
+  title: string;
+  entries: ItemAction[];
+}) {
+  const { act } = useBackend<Data>();
+  if (!entries.length) return null;
+
+  return (
+    <CollapsibleSection title={title}>
+      <ul className="HumanToolbar__powerList HumanToolbar__spriteButtonList">
+        {entries.map(({ ref, name, item, sprite, available }) => (
+          <li key={ref} title={`${name} · ${item}`}>
+            <button
+              type="button"
+              aria-label={`${name} · ${item}`}
+              disabled={!available}
+              onClick={(event) => {
+                act('useItemAction', { ref });
+                if (event.detail) focusMap();
+              }}
+            >
+              {sprite ? (
+                <img src={sprite} alt="" draggable={false} />
+              ) : (
+                <Icon name="bolt" />
+              )}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </CollapsibleSection>
+  );
+}
+
 function PowerPanel({
-  itemActions,
+  itemActions = [],
   powers,
 }: {
   itemActions?: ItemAction[];
@@ -211,28 +249,16 @@ function PowerPanel({
 
   return (
     <PowerScrollArea>
-      {!!itemActions?.length && (
-        <CollapsibleSection title="Action Items">
-          <ul className="HumanToolbar__powerList">
-            {itemActions.map(({ ref, name, item, sprite, available }) => (
-              <li key={ref} title={`${name} · ${item}`}>
-                <button
-                  type="button"
-                  disabled={!available}
-                  onClick={(event) => {
-                    act('useItemAction', { ref });
-                    if (event.detail) focusMap();
-                  }}
-                >
-                  {sprite && <img src={sprite} alt="" draggable={false} />}
-                  <span>{name}</span>
-                </button>
-              </li>
-            ))}
-          </ul>
-        </CollapsibleSection>
-      )}
+      <ItemActionSection
+        title="Action Items"
+        entries={itemActions.filter(({ augment }) => !augment)}
+      />
+      <ItemActionSection
+        title="Augments"
+        entries={itemActions.filter(({ augment }) => augment)}
+      />
       {powerGroups.map(({ id, name, icon }) => {
+        const spriteOnly = id === 'psionics';
         const entries = abilities.filter((power) => power.group === id);
         if (
           !entries.length &&
@@ -284,11 +310,18 @@ function PowerPanel({
               </div>
             )}
             {!!entries.length && (
-              <ul className="HumanToolbar__powerList">
+              <ul
+                className={
+                  spriteOnly
+                    ? 'HumanToolbar__powerList HumanToolbar__spriteButtonList'
+                    : 'HumanToolbar__powerList'
+                }
+              >
                 {entries.map(({ ref, name, sprite, charge, slot, silenced }) => (
                   <li key={ref}>
                     <button
                       type="button"
+                      aria-label={spriteOnly ? name : undefined}
                       data-silenced={!!silenced}
                       draggable={!!slot}
                       onDragStart={(event) => {
@@ -330,7 +363,7 @@ function PowerPanel({
                       ) : (
                         <Icon name={icon} />
                       )}
-                      <span>{name}</span>
+                      {!spriteOnly && <span>{name}</span>}
                       {charge != null && (
                         <progress aria-label={`${name} charge`} value={charge} max={1} />
                       )}

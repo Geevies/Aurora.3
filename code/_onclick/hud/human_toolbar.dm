@@ -298,12 +298,18 @@
 	for(var/datum/action/item_action as anything in H.actions)
 		if(QDELETED(item_action) || !item_action.is_item_action() || QDELETED(item_action.target))
 			continue
+		var/obj/item/organ/organ = item_action.target
+		var/is_augment = istype(organ) && organ.is_augment
+		var/action_name = item_action.UpdateName()
+		if(is_augment && findtext(action_name, "Activate ") == 1)
+			action_name = trim(copytext(action_name, length("Activate ") + 1))
 		entries += list(list(
 			"ref" = REF(item_action),
-			"name" = item_action.UpdateName(),
+			"name" = action_name,
 			"item" = item_action.target.name,
 			"sprite" = item_action.item_action_sprite(),
-			"available" = item_action.IsAvailable()
+			"available" = item_action.IsAvailable(),
+			"augment" = is_augment
 		))
 	return entries
 
@@ -490,20 +496,52 @@
 /datum/human_toolbar/proc/health_doll_data(atom/movable/screen/doll)
 	var/current_appearance = doll.appearance
 	if(!islist(health_sprite) || last_health_appearance != current_appearance)
-		last_health_appearance = current_appearance
-		var/mutable_appearance/limb_appearance = new(doll)
+		// Give healthy limbs a muted green floor so darker skin sprites stay
+		// visible. Boost the brightest reds to compensate for greyscale shading.
+		var/list/limb_colors = list(
+			list(
+				0.25, 0, 0, 0,
+				0, 0.38, 0, 0,
+				0, 0, 0.28, 0,
+				0, 0, 0, 1,
+				0.16, 0.20, 0.175, 0
+			),
+			"#b29c9f", "#c78b90", "#d7727a",
+			list(1.12, 0, 0, 0, 0.25, 0, 0, 0, 0.27),
+			list(1.35, 0, 0, 0, 0.17, 0, 0, 0, 0.20),
+			list(1.60, 0, 0, 0, 0.12, 0, 0, 0, 0.15)
+		)
+		var/mutable_appearance/limb_appearance = new
 		var/indicator = doll.icon_state == "health_numb" ? "numb" : null
-		var/list/limb_overlays = list()
 		for(var/image/overlay as anything in doll.overlays)
-			// A live HUD may still carry the retired full-health overlay.
-			if(overlay.icon_state == "fullhealth")
-				continue
 			if(overlay.icon == 'icons/hud/mob/screen1_health.dmi' && (overlay.icon_state == "softcrit" || overlay.icon_state == "hardcrit"))
 				indicator = overlay.icon_state
+
+		// A blank doll is built from the organs, so the native control's base
+		// image and unrelated screen overlays cannot leak into the cutouts.
+		var/has_status_sprite = (doll.icon_state in list("health7", "health_numb")) && doll.icon && (doll.icon_state in icon_states(doll.icon))
+		if(has_status_sprite)
+			limb_appearance.icon = doll.icon
+			limb_appearance.icon_state = doll.icon_state
+		var/mob/living/carbon/human/H = hud?.mymob
+		var/list/health_overlays = !has_status_sprite && istype(H) ? H.get_health_doll_overlays() : list()
+
+		var/list/limb_overlays = list()
+		for(var/layer as anything in health_overlays)
+			var/image/overlay = isicon(layer) ? image(layer) : layer
+			if(overlay.icon == 'icons/hud/mob/screen1_health.dmi' && (overlay.icon_state in list("fullhealth", "softcrit", "hardcrit")))
+				continue
+			var/tier = GLOB.flesh_hud_colours.Find(overlay.color)
+			if(tier)
+				var/mutable_appearance/limb = new(overlay)
+				limb.color = limb_colors[tier]
+				limb_overlays += limb
 			else
 				limb_overlays += overlay
 		limb_appearance.overlays = limb_overlays
-		health_sprite = list("sprite" = icon2base64html(getFlatIcon(limb_appearance), TRUE), "indicator" = indicator)
+		var/icon/flat = getFlatIcon(limb_appearance)
+		health_sprite = list("sprite" = icon2base64html(flat || icon(), TRUE), "indicator" = indicator)
+		last_health_appearance = current_appearance
 	return health_sprite
 
 /datum/human_toolbar/proc/hand_condition(mob/living/carbon/human/H, limb, side)

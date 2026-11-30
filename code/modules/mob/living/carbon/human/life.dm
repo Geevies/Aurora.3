@@ -939,57 +939,58 @@
 	if (chem_effects[CE_PAINKILLER] > 100)
 		healths.icon_state = "health_numb"
 	else
-		// Generate a by-limb health display.
 		healths.icon_state = "blank"
+		healths.overlays += get_health_doll_overlays()
 
-		var/trauma_val = 0 // Used in calculating softcrit/hardcrit indicators.
+/mob/living/carbon/human/proc/get_health_doll_overlays()
+	var/trauma_val = 0 // Used in calculating softcrit/hardcrit indicators.
+	if(can_feel_pain())
+		trauma_val = max(shock_stage,get_shock())/(species.total_health-100)
+	// Collect and apply the images all at once to avoid appearance churn.
+	var/list/health_images = list()
+	for(var/obj/item/organ/external/E in organs)
+		health_images += E.get_damage_hud_image()
+
+	// Add wound overlays
+	for(var/obj/item/organ/external/O in organs)
+		if(O.damage_state == "00") continue
+		var/cache_index = "[O.damage_state]/[O.icon_name]/[get_blood_color()]/[species.get_bodytype()]"
+		var/list/damage_icon_parts = SSicon_cache.damage_icon_parts
+		var/icon/DI = damage_icon_parts[cache_index]
+		if(!DI)
+			DI = new /icon(species.damage_overlays, O.damage_state)			// the damage icon for whole human
+			DI.Blend(new /icon(species.damage_mask, O.icon_name), ICON_MULTIPLY)	// mask with this organ's pixels
+			DI.Blend(get_blood_color(), ICON_MULTIPLY)
+			damage_icon_parts[cache_index] = DI
+		health_images += DI
+		if(O.is_stump())
+			continue
+		var/bandage_icon = species.bandages_icon
+		if(!bandage_icon)
+			continue
+		var/bandage_level = O.bandage_level
+		if(bandage_level)
+			health_images += image(bandage_icon, "[O.icon_name][bandage_level]")
+
+	// Apply a fire overlay if we're burning.
+	if(on_fire)
+		var/image/burning_image = image('icons/hud/mob/screen1_health.dmi', "burning", pixel_x = species.healths_overlay_x)
+		var/midway_point = FIRE_MAX_STACKS / 2
+		burning_image.color = color_rotation((midway_point - fire_stacks) * 3)
+
+	// Show a general pain/crit indicator if needed.
+	if(is_asystole())
+		var/image/hardcrit_image = image('icons/hud/mob/screen1_health.dmi', "hardcrit", pixel_x = species.healths_overlay_x)
+		health_images += hardcrit_image
+	else if(trauma_val)
 		if(can_feel_pain())
-			trauma_val = max(shock_stage,get_shock())/(species.total_health-100)
-		// Collect and apply the images all at once to avoid appearance churn.
-		var/list/health_images = list()
-		for(var/obj/item/organ/external/E in organs)
-			health_images += E.get_damage_hud_image()
-
-		// Add wound overlays
-		for(var/obj/item/organ/external/O in organs)
-			if(O.damage_state == "00") continue
-			var/cache_index = "[O.damage_state]/[O.icon_name]/[get_blood_color()]/[species.get_bodytype()]"
-			var/list/damage_icon_parts = SSicon_cache.damage_icon_parts
-			var/icon/DI = damage_icon_parts[cache_index]
-			if(!DI)
-				DI = new /icon(species.damage_overlays, O.damage_state)			// the damage icon for whole human
-				DI.Blend(new /icon(species.damage_mask, O.icon_name), ICON_MULTIPLY)	// mask with this organ's pixels
-				DI.Blend(get_blood_color(), ICON_MULTIPLY)
-				damage_icon_parts[cache_index] = DI
-			health_images += DI
-			if(O.is_stump())
-				continue
-			var/bandage_icon = species.bandages_icon
-			if(!bandage_icon)
-				continue
-			var/bandage_level = O.bandage_level
-			if(bandage_level)
-				health_images += image(bandage_icon, "[O.icon_name][bandage_level]")
-
-		// Apply a fire overlay if we're burning.
-		if(on_fire)
-			var/image/burning_image = image('icons/hud/mob/screen1_health.dmi', "burning", pixel_x = species.healths_overlay_x)
-			var/midway_point = FIRE_MAX_STACKS / 2
-			burning_image.color = color_rotation((midway_point - fire_stacks) * 3)
-
-		// Show a general pain/crit indicator if needed.
-		if(is_asystole())
-			var/image/hardcrit_image = image('icons/hud/mob/screen1_health.dmi', "hardcrit", pixel_x = species.healths_overlay_x)
-			health_images += hardcrit_image
-		else if(trauma_val)
-			if(can_feel_pain())
-				if(trauma_val > 0.7)
-					var/image/softcrit_image = image('icons/hud/mob/screen1_health.dmi', "softcrit", pixel_x = species.healths_overlay_x)
-					health_images += softcrit_image
-				if(trauma_val >= 1)
-					var/image/hardcrit_image = image('icons/hud/mob/screen1_health.dmi', "hardcrit", pixel_x = species.healths_overlay_x)
-					health_images += hardcrit_image
-		healths.overlays += health_images
+			if(trauma_val > 0.7)
+				var/image/softcrit_image = image('icons/hud/mob/screen1_health.dmi', "softcrit", pixel_x = species.healths_overlay_x)
+				health_images += softcrit_image
+			if(trauma_val >= 1)
+				var/image/hardcrit_image = image('icons/hud/mob/screen1_health.dmi', "hardcrit", pixel_x = species.healths_overlay_x)
+				health_images += hardcrit_image
+	return health_images
 
 /mob/living/carbon/human/handle_regular_hud_updates()
 	if(hud_updateflag) // update our mob's hud overlays, AKA what others see flaoting above our head

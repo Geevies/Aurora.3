@@ -788,6 +788,16 @@
     span { overflow-wrap: anywhere; }
     progress { position: absolute; inset: auto 0 0; height: 2px; }
   }
+  &__spriteButtonList {
+    grid-template-columns: repeat(auto-fill, 49px);
+
+    button {
+      justify-content: center;
+      min-height: 49px;
+      padding: 2px;
+    }
+    img { width: 45px; height: 45px; }
+  }
   button#{&}__powerAction {
     min-height: 28px;
     padding: 3px 6px;
