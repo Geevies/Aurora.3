@@ -417,7 +417,7 @@
 	if(ismob(pulledby))
 		var/mob/M = pulledby
 		if(M.pulling == src)
-			M.pulling = null
+			M.stop_pulling()
 		pulledby = null
 	for(var/thing in grabbed_by)
 		qdel(thing)

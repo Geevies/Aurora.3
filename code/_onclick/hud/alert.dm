@@ -214,7 +214,7 @@
 			screenmob.client.screen -= alerts[alerts[i]]
 		return TRUE
 	if(toolbar?.active)
-		toolbar.queue_update()
+		toolbar.update_statuses(screenmob)
 	var/native_index = 0
 	for(var/i = 1, i <= length(alerts), i++)
 		var/atom/movable/screen/alert/alert = alerts[alerts[i]]

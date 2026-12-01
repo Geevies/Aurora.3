@@ -1,6 +1,9 @@
 /datum/tgui/equipment/toolbar
 	control = "hud_toolbar"
 
+/datum/tgui/equipment/toolbar_status
+	control = "hud_toolbar_status"
+
 /datum/tgui/equipment/toolbar/get_window()
 	// A client can transfer to a new body before the old body's UI processes.
 	var/datum/tgui_window/dock = user.client.tgui_windows["mapwindow.[control]"]
@@ -56,17 +59,22 @@
 /datum/human_toolbar
 	var/client/layout_client
 	var/datum/hud/hud
+	var/datum/human_toolbar_status/status_overlay
 	/// Keep the native controls as action handlers and as a fallback during loading or F12.
 	var/list/controls = list()
 	var/list/native_visibility = list()
 	var/mounted = FALSE
 	var/active = FALSE
 	var/last_snapshot
+	var/last_status_snapshot
+	var/last_pull_appearance
+	var/pull_sprite
 	var/last_health_appearance
 	var/health_sprite
 	var/health_dirty = FALSE
 	var/listening_for_updates = FALSE
 	var/last_battery_charge
+	var/last_blood_loss
 
 /datum/human_toolbar/New(datum/hud/owner)
 	..()
@@ -79,10 +87,11 @@
 		if(istype(button, /atom/movable/screen/inventory) && !istype(button, /atom/movable/screen/inventory/hand))
 			continue
 		controls[lowertext(button.name)] = button
+	RegisterSignal(H, COMSIG_INTENT_CHANGE, PROC_REF(update_intent))
 
 /datum/human_toolbar/Destroy()
 	if(hud.mymob)
-		UnregisterSignal(hud.mymob, list(COMSIG_MOB_STAMINA_CHANGED, COMSIG_MOB_ACTIVE_HAND_CHANGED, COMSIG_HUMAN_HEALTH_UPDATED, COMSIG_HUMAN_UP_HINT_CHANGED, COMSIG_HUMAN_SUSTENANCE_HUD_CHANGED, COMSIG_HUMAN_HUD_STATUS_CHANGED))
+		UnregisterSignal(hud.mymob, list(COMSIG_INTENT_CHANGE, COMSIG_MOB_STAMINA_CHANGED, COMSIG_MOB_ACTIVE_HAND_CHANGED, COMSIG_HUMAN_HEALTH_UPDATED, COMSIG_HUMAN_UP_HINT_CHANGED, COMSIG_HUMAN_SUSTENANCE_HUD_CHANGED, COMSIG_HUMAN_HUD_STATUS_CHANGED))
 	SStgui.close_uis(src)
 	set_active(FALSE)
 	hud = null
@@ -101,6 +110,15 @@
 	if(active)
 		// Coalesce changes in the same tick and let damage processing finish first.
 		addtimer(CALLBACK(src, PROC_REF(flush_update)), world.tick_lag, TIMER_UNIQUE)
+
+/datum/human_toolbar/proc/update_intent(mob/living/carbon/human/H, intent)
+	SIGNAL_HANDLER
+	if(!active || ui_status(H) == UI_CLOSE)
+		return
+	var/datum/tgui/ui = SStgui.get_open_ui(H, src)
+	// The intent signal precedes the native HUD's icon update. Publish the
+	// accepted intent directly so the sidebar doesn't wait for a full refresh.
+	ui?.send_update(list("activeIntent" = intent))
 
 /datum/human_toolbar/proc/flush_update()
 	var/mob/living/carbon/human/H = hud?.mymob
@@ -135,7 +153,10 @@
 		var/snapshot = json_encode(data)
 		if(snapshot != last_snapshot)
 			last_snapshot = snapshot
+			last_status_snapshot = json_encode(data["statuses"])
+			last_blood_loss = data["bloodLoss"]
 			ui.send_update(data)
+			status_overlay?.refresh(user)
 		return
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
@@ -146,6 +167,8 @@
 	mounted = FALSE
 	health_dirty = FALSE
 	last_snapshot = null
+	last_status_snapshot = null
+	last_blood_loss = null
 	set_active(FALSE)
 
 /datum/human_toolbar/proc/set_active(enabled)
@@ -159,6 +182,7 @@
 		if(layout_client.toolbar_layout_owner == src)
 			layout_client.layout_human_toolbar(null)
 		layout_client = null
+		QDEL_NULL(status_overlay)
 	for(var/atom/movable/screen/button as anything in native_visibility)
 		if(!QDELETED(button))
 			button.invisibility = enabled ? INVISIBILITY_ABSTRACT : native_visibility[button]
@@ -280,12 +304,16 @@
 		"buttons" = buttons,
 		"eyesClosed" = eyes?.eyes_closed,
 		"pullingPunches" = !!H.pulling_punches,
+		"preparedManeuver" = prepared_maneuver_data(H),
+		"pullTarget" = hud.hud_shown ? pull_target_data(H) : null,
 		"storage" = hud.hud_shown ? H.sidebar_storage_data() : list(),
 		"pockets" = pockets,
 		"gunActions" = hud.hud_shown ? gun_action_data(H) : list(),
 		"zone" = H.zone_sel?.selecting,
 		"stamina" = H.max_stamina > 0 ? clamp(H.stamina / H.max_stamina, 0, 1) : 1,
 		"batteryCharge" = H.cells ? battery_charge(H) : null,
+		"bloodLoss" = hud.hud_shown ? blood_loss_state(H) : null,
+		"activeIntent" = H.a_intent,
 		"statuses" = hud.hud_shown ? status_data(H) : list(),
 		"itemActions" = hud.hud_shown ? item_action_data(H) : list(),
 		"powers" = hud.hud_shown ? powers_data(H) : null,
@@ -439,6 +467,69 @@
 		if(/atom/movable/screen/alert/restrained/legcuffed)
 			return "legcuffed"
 
+/datum/human_toolbar/proc/blood_loss_state(mob/living/carbon/human/H)
+	if(!H.vessel || !H.species?.blood_volume || (H.species.flags & NO_BLOOD))
+		return null
+	var/volume = H.get_blood_volume()
+	if(volume <= BLOOD_VOLUME_SURVIVE)
+		return "critical"
+	if(volume < BLOOD_VOLUME_SAFE)
+		return "low"
+	return "normal"
+
+/datum/human_toolbar/proc/prepared_maneuver_data(mob/living/carbon/human/H)
+	var/singleton/maneuver/maneuver = H.prepared_maneuver
+	if(!maneuver)
+		return null
+	var/icon_name = "compass"
+	if(istype(maneuver, /singleton/maneuver/leap))
+		icon_name = "angles-up"
+	else if(istype(maneuver, /singleton/maneuver/kick))
+		icon_name = "boot"
+	return list("name" = capitalize(maneuver.name), "icon" = icon_name)
+
+/datum/human_toolbar/proc/pull_target_data(mob/H)
+	var/atom/movable/target = H.pulling
+	if(QDELETED(target))
+		last_pull_appearance = null
+		pull_sprite = null
+		return null
+	var/sprite
+	if(ismob(target))
+		// Clothing and other worn gear are drawn as overlays on the mob.
+		var/current_appearance = target.appearance
+		if(last_pull_appearance != current_appearance)
+			var/icon/portrait = getFlatIcon(image(current_appearance), no_anim = TRUE)
+			pull_sprite = icon2base64html(portrait, TRUE)
+			last_pull_appearance = current_appearance
+		sprite = pull_sprite
+	else if(target.icon)
+		sprite = icon2base64html(target, TRUE)
+	return list(
+		"ref" = REF(target),
+		"name" = target.name,
+		"sprite" = sprite
+	)
+
+/datum/human_toolbar/proc/update_pull_target(mob/H)
+	if(!active || !hud.hud_shown || ui_status(H) == UI_CLOSE)
+		return
+	var/datum/tgui/ui = SStgui.get_open_ui(H, src)
+	if(ui?.initialized && !ui.closing)
+		ui.send_update(list("pullTarget" = pull_target_data(H)))
+
+/datum/human_toolbar/proc/update_blood_loss(mob/living/carbon/human/H)
+	if(!active || !hud.hud_shown || ui_status(H) == UI_CLOSE)
+		return
+	var/state = blood_loss_state(H)
+	if(state == last_blood_loss)
+		return
+	var/datum/tgui/ui = SStgui.get_open_ui(H, src)
+	if(!ui?.initialized || ui.closing)
+		return
+	last_blood_loss = state
+	ui.send_update(list("bloodLoss" = state))
+
 /datum/human_toolbar/proc/status_data(mob/living/carbon/human/H)
 	var/list/statuses = list()
 	for(var/key in H.status_overlays)
@@ -450,6 +541,20 @@
 		if(id)
 			statuses += list(list("id" = id, "ref" = REF(alert), "description" = alert.desc))
 	return statuses
+
+/datum/human_toolbar/proc/update_statuses(mob/living/carbon/human/H)
+	if(!active || !hud.hud_shown || ui_status(H) == UI_CLOSE)
+		return
+	var/datum/tgui/ui = SStgui.get_open_ui(H, src)
+	if(!ui?.initialized || ui.closing)
+		return
+	var/list/statuses = status_data(H)
+	var/snapshot = json_encode(statuses)
+	if(snapshot == last_status_snapshot)
+		return
+	last_status_snapshot = snapshot
+	ui.send_update(list("statuses" = statuses))
+	status_overlay?.refresh(H)
 
 /mob/living/carbon/human/proc/sidebar_storage_targets()
 	var/list/targets = list()
@@ -553,6 +658,118 @@
 	if(H.handcuffed)
 		return "[side]_hand_hud_handcuffs"
 
+/datum/human_toolbar/proc/press_status(mob/living/carbon/human/H, status_ref)
+	var/atom/movable/screen/target = locate(status_ref)
+	if(istype(target, /atom/movable/screen/status))
+		for(var/key in H.status_overlays)
+			if(H.status_overlays[key] == target)
+				target.Click(null, "mapwindow.map", "left=1;shift=1")
+				break
+	else if(istype(target, /atom/movable/screen/alert) && status_alert_id(target))
+		for(var/key in H.alerts)
+			if(H.alerts[key] == target)
+				target.Click(null, "mapwindow.map", "left=1")
+				break
+
+/datum/human_toolbar_status
+	var/datum/human_toolbar/toolbar
+	var/showing = FALSE
+	var/light = FALSE
+	var/list/bounds
+	var/close_timer
+
+/datum/human_toolbar_status/New(datum/human_toolbar/owner)
+	..()
+	toolbar = owner
+
+/datum/human_toolbar_status/Destroy()
+	hold_open()
+	SStgui.close_uis(src)
+	toolbar = null
+	return ..()
+
+/datum/human_toolbar_status/ui_status(mob/user, datum/ui_state/state)
+	if(!toolbar?.active || !toolbar.hud?.hud_shown)
+		return UI_CLOSE
+	return toolbar.ui_status(user, state)
+
+/datum/human_toolbar_status/ui_data(mob/user)
+	return list("statuses" = toolbar.status_data(user), "light" = light, "expanded" = showing, "bounds" = bounds)
+
+/datum/human_toolbar_status/proc/show(mob/user, list/params)
+	var/rail_width = user.client?.toolbar_width
+	if(rail_width < 1 || !length(toolbar.status_data(user)))
+		return
+	var/left = params["left"]
+	var/top = params["top"]
+	var/width = params["width"]
+	var/height = params["height"]
+	if(!isnum(left) || !isnum(top) || !isnum(width) || !isnum(height))
+		return
+	left = clamp(round(left), 0, rail_width - 1)
+	bounds = list(
+		"left" = left,
+		"top" = clamp(round(top), 0, 128),
+		"width" = clamp(round(width), 1, rail_width - left),
+		"height" = clamp(round(height), 1, 200)
+	)
+	hold_open()
+	showing = TRUE
+	light = !!params["light"]
+	var/datum/tgui/ui = SStgui.get_open_ui(user, src)
+	if(!ui)
+		ui = new /datum/tgui/equipment/toolbar_status(user, src, "HumanToolbarStatus", "Status")
+		ui.set_autoupdate(FALSE)
+		if(!ui.open())
+			qdel(ui)
+			showing = FALSE
+	else if(ui.initialized)
+		refresh(user)
+
+/datum/human_toolbar_status/proc/refresh(mob/user)
+	var/datum/tgui/ui = SStgui.get_open_ui(user, src)
+	if(!showing || !ui?.initialized || !user.client)
+		return
+	var/list/data = ui_data(user)
+	if(!length(data["statuses"]))
+		showing = FALSE
+		hold_open()
+		data["expanded"] = FALSE
+	ui.send_update(data)
+
+/datum/human_toolbar_status/proc/hold_open()
+	if(close_timer)
+		deltimer(close_timer)
+		close_timer = null
+
+/datum/human_toolbar_status/proc/leave(mob/user)
+	hold_open()
+	if(showing)
+		close_timer = addtimer(CALLBACK(src, PROC_REF(hide), user), 0.35 SECONDS, TIMER_STOPPABLE)
+
+/datum/human_toolbar_status/proc/hide(mob/user)
+	hold_open()
+	showing = FALSE
+	var/datum/tgui/ui = SStgui.get_open_ui(user, src)
+	if(ui?.initialized)
+		ui.send_update(ui_data(user))
+
+/datum/human_toolbar_status/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
+	if(..() || ui_status(usr) == UI_CLOSE)
+		return
+	switch(action)
+		if("mounted")
+			refresh(usr)
+		if("hold")
+			hold_open()
+		if("leave")
+			leave(usr)
+		if("dismiss")
+			hide(usr)
+		if("pressStatus")
+			if(showing)
+				toolbar.press_status(usr, params["ref"])
+
 /datum/human_toolbar/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
 	if(..() || usr != hud?.mymob || usr.hud_used != hud)
 		return
@@ -561,6 +778,31 @@
 		set_active(hud.hud_shown)
 		return TRUE
 	if(!active || !hud.hud_shown)
+		return
+	if(action == "releasePull")
+		if(!QDELETED(usr.pulling) && REF(usr.pulling) == params["ref"])
+			usr.stop_pulling()
+		return TRUE
+	if(action == "checkBloodLoss")
+		var/mob/living/carbon/human/H = usr
+		switch(blood_loss_state(H))
+			if("normal")
+				to_chat(H, SPAN_NOTICE("Your blood level feels normal."))
+			if("low")
+				to_chat(H, SPAN_WARNING("Your blood level is low."))
+			if("critical")
+				to_chat(H, SPAN_HIGHDANGER("Your blood level is critically low."))
+		return TRUE
+	if(action == "showStatuses")
+		if(!status_overlay)
+			status_overlay = new(src)
+		status_overlay.show(usr, params)
+		return
+	if(action == "leaveStatuses")
+		status_overlay?.leave(usr)
+		return
+	if(action == "dismissStatuses")
+		status_overlay?.hide(usr)
 		return
 	if(action == "useItemAction")
 		var/mob/living/carbon/human/H = usr
@@ -600,22 +842,15 @@
 					H.vampire_drain_blood()
 		return TRUE
 	if(action == "pressStatus")
-		var/mob/living/carbon/human/H = usr
-		var/atom/movable/screen/target = locate(params["ref"])
-		if(istype(target, /atom/movable/screen/status))
-			for(var/key in H.status_overlays)
-				if(H.status_overlays[key] == target)
-					target.Click(null, "mapwindow.map", "left=1;shift=1")
-					break
-		else if(istype(target, /atom/movable/screen/alert) && status_alert_id(target))
-			for(var/key in H.alerts)
-				if(H.alerts[key] == target)
-					target.Click(null, "mapwindow.map", "left=1")
-					break
+		press_status(usr, params["ref"])
 		return TRUE
 	if(action == "togglePullPunches")
 		var/mob/living/carbon/human/H = usr
 		return H.toggle_pulling_punches()
+	if(action == "prepareManeuver")
+		var/mob/living/carbon/human/H = usr
+		H.prepare_maneuver()
+		return TRUE
 	if(action == "toggleEyes")
 		var/mob/living/carbon/human/H = usr
 		var/obj/item/organ/internal/eyes/eyes = H.get_eyes()

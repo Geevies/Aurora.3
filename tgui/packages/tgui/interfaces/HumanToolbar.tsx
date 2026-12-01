@@ -13,7 +13,13 @@ import { useBackend } from '../backend';
 import { focusMap } from '../focus';
 import { Pane } from '../layouts';
 import { HudIcon, type HudIconName } from './HumanToolbar/HudIcon';
-import { handSprites } from './HumanToolbar/handSprites';
+import {
+  BackgroundSettingsMenu,
+  SidebarBackground,
+  type BackgroundArea,
+  useSidebarBackgrounds,
+} from './HumanToolbar/SidebarBackgrounds';
+import { getActiveStatuses, StatusChips, statusBounds, type ToolbarStatus } from './HumanToolbarStatus';
 import type { Pocket } from './EquipmentMenu';
 
 type Control = {
@@ -32,11 +38,6 @@ type StorageShortcut = {
   name: string;
   slot: string;
   sprite: string | null;
-};
-type ToolbarStatus = {
-  id: string;
-  ref: string;
-  description: string;
 };
 type HealthPart = {
   zone: string;
@@ -85,6 +86,8 @@ type Data = {
   buttons: Record<string, Control>;
   eyesClosed: number | boolean | null;
   pullingPunches: number | boolean;
+  preparedManeuver?: { name: string; icon: string } | null;
+  pullTarget?: { ref: string; name: string; sprite?: string | null } | null;
   sprites: Record<string, string>;
   healthParts?: HealthPart[];
   handOverlays: Record<string, string>;
@@ -93,7 +96,9 @@ type Data = {
   leftCondition?: string;
   rightCondition?: string;
   stamina: number;
+  activeIntent?: string;
   batteryCharge?: number | null;
+  bloodLoss?: 'normal' | 'low' | 'critical' | null;
   statuses?: ToolbarStatus[];
   itemActions?: ItemAction[];
   powers?: Powers | null;
@@ -417,10 +422,10 @@ const captions: Record<string, string> = {
   'allow radio use': 'Radio',
 };
 const intentIcons = {
-  help: 'firstAid',
-  disarm: 'push',
-  grab: 'grip',
-  harm: 'pullPunches',
+  help: 'help',
+  disarm: 'disarm',
+  grab: 'grab',
+  harm: 'harm',
 } as const;
 const healthBadges = {
   softcrit: { text: 'Trauma', title: 'Severe trauma' },
@@ -446,7 +451,7 @@ const sustenance = {
     ],
   },
   charge: {
-    icon: 'charge',
+    icon: 'batteryFull',
     label: 'Charge',
     levels: [
       'Fully charged',
@@ -458,6 +463,19 @@ const sustenance = {
     ],
   },
 } as const;
+const batteryIcons = [
+  'batteryEmpty',
+  'batteryQuarter',
+  'batteryHalf',
+  'batteryThreeQuarters',
+  'batteryFull',
+] as const;
+
+function batteryIcon(percentage: number): HudIconName {
+  const level = Math.ceil(Math.min(100, Math.max(0, percentage)) / 25);
+  return batteryIcons[level] ?? 'batteryEmpty';
+}
+
 const sustenanceKeys = ['nutrition', 'thirst'] as const;
 const sustenanceColors = [
   'info',
@@ -466,16 +484,6 @@ const sustenanceColors = [
   'warning',
   'danger',
   'danger',
-];
-const temporaryStatuses = [
-  { id: 'fire', label: 'On fire', icon: 'fire', tone: 'danger' },
-  { id: 'bleeding', label: 'Bleeding', icon: 'droplet', tone: 'danger' },
-  { id: 'stasis', label: 'In stasis', icon: 'snowflake', tone: 'info' },
-  { id: 'handcuffed', label: 'Handcuffed', icon: 'link', tone: 'warning' },
-  { id: 'legcuffed', label: 'Legcuffed', icon: 'link', tone: 'warning' },
-  { id: 'buckled', label: 'Buckled', icon: 'chair', tone: 'info' },
-  { id: 'drunk', label: 'Drunk', icon: 'wine-glass', tone: 'warning' },
-  { id: 'posing', label: 'Posing', icon: 'person', tone: 'info' },
 ];
 
 function warningTone(level: number) {
@@ -493,26 +501,41 @@ function zoneLabel(zone: string) {
 
 export function HumanToolbar() {
   const { act, data } = useBackend<Data>();
+  const backgrounds = useSidebarBackgrounds();
   const { buttons, sprites } = data;
+  const activeStatuses = getActiveStatuses(data.statuses);
   const healthIndicator = buttons.health?.indicator;
   const healthBadge = healthIndicator && healthBadges[healthIndicator];
   const internalsOn = buttons.internal?.state === 'internal1';
   const running = buttons.mov_intent?.state === 'running';
   const movementMode = running ? 'Running' : 'Walking';
+  const maneuver = data.preparedManeuver;
+  const maneuverLabel = maneuver
+    ? `Select a maneuver · ${maneuver.name} prepared`
+    : 'Select a maneuver';
   const upHint = buttons['up hint'];
   const openAbove = upHint?.state === 'uphint1';
   const eyeAction = data.eyesClosed ? 'Open Eyes' : 'Close Eyes';
   const dragged = useRef<{ key: string; itemRef: string } | null>(null);
   const [dragOver, setDragOver] = useState('');
-  const targetSelect = useRef<HTMLSelectElement>(null);
-  const targetPoints = useMemo(() => {
+  const { targetPoints, headBounds } = useMemo(() => {
     const points = new Map<string, { x: number; y: number }>();
+    let left = Infinity;
+    let right = 0;
+    let bottom = Infinity;
+    let top = 0;
     for (let y = data.zoneMap.length - 1; y >= 0; y--) {
       data.zoneMap[y].forEach((zone, x) => {
         if (zone && !points.has(zone)) points.set(zone, { x: x + 1, y: y + 1 });
+        if (zone === 'head' || zone === 'eyes' || zone === 'mouth') {
+          left = Math.min(left, x + 1);
+          right = Math.max(right, x + 1);
+          bottom = Math.min(bottom, y + 1);
+          top = Math.max(top, y + 1);
+        }
       });
     }
-    return points;
+    return { targetPoints: points, headBounds: { left, right, bottom, top } };
   }, [data.zoneMap]);
   useEffect(() => {
     act('mounted');
@@ -574,6 +597,27 @@ export function HumanToolbar() {
     });
   }
 
+  function stepTarget(event: KeyboardEvent<HTMLElement>) {
+    if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
+    const zones = Array.from(targetPoints.keys());
+    const index = zones.indexOf(data.zone);
+    const direction = event.key === 'ArrowUp' ? -1 : 1;
+    const next = index < 0 ? 0 : (index + direction + zones.length) % zones.length;
+    const point = targetPoints.get(zones[next]);
+    if (point) {
+      event.preventDefault();
+      selectTarget(point);
+    }
+  }
+
+  function headTarget(event: MouseEvent<HTMLButtonElement>) {
+    const rect = event.currentTarget.getBoundingClientRect();
+    const { left, right, bottom, top } = headBounds;
+    const x = Math.min(right, left + Math.floor((event.clientX - rect.left) / rect.width * (right - left + 1)));
+    const y = Math.max(bottom, top - Math.floor((event.clientY - rect.top) / rect.height * (top - bottom + 1)));
+    return data.zoneMap[y - 1]?.[x - 1] ? { x, y } : undefined;
+  }
+
   function healthDoll() {
     const sprite = buttons.health?.sprite;
     const target = buttons['damage zone'];
@@ -593,13 +637,16 @@ export function HumanToolbar() {
             className="HumanToolbar__splitDoll"
             role="group"
             aria-label="Limb health and targeting"
+            onKeyDown={stepTarget}
           >
             {data.healthParts.map((part) => {
               const point = targetPoints.get(part.zone);
               if (!point) return null;
-              const scale = 76 / Math.max(part.frameWidth, part.frameHeight);
-              const imageSize = `${part.frameWidth * scale}px ${part.frameHeight * scale}px`;
-              const imagePosition = `${-part.x * scale}px ${-part.y * scale}px`;
+              const frameSize = Math.max(part.frameWidth, part.frameHeight);
+              const scaled = (pixels: number) =>
+                `calc(var(--doll-size) * ${pixels / frameSize})`;
+              const imageSize = `${scaled(part.frameWidth)} ${scaled(part.frameHeight)}`;
+              const imagePosition = `${scaled(-part.x)} ${scaled(-part.y)}`;
               const bleeding = buttons.health.bleedingZones?.includes(part.zone);
               const fractured = buttons.health.fractureZones?.includes(part.zone);
               const injury = bleeding
@@ -626,11 +673,12 @@ export function HumanToolbar() {
                   data-injury={injury}
                   style={{
                     gridArea: part.zone.replaceAll('_', '-'),
-                    width: part.width * scale,
-                    height: part.height * scale,
+                    width: scaled(part.width),
+                    height: scaled(part.height),
                   }}
                   onClick={(event) => {
-                    selectTarget(point);
+                    const face = part.zone === 'head' && event.detail ? headTarget(event) : undefined;
+                    selectTarget(face ?? point);
                     if (event.detail) focusMap();
                   }}
                 >
@@ -657,15 +705,12 @@ export function HumanToolbar() {
             className="HumanToolbar__targetDoll"
             aria-label={`Limb health and targeting · ${zoneLabel(data.zone)}`}
             title="Click a body part to target it"
+            onKeyDown={stepTarget}
             onClick={(event) => {
-              if (!event.detail) {
-                targetSelect.current?.focus();
-                return;
-              }
-              const point = picturePoint(event);
-              if (data.zoneMap[point.y - 1]?.[point.x - 1]) {
+              const point = event.detail ? picturePoint(event) : targetPoints.get(data.zone);
+              if (point && data.zoneMap[point.y - 1]?.[point.x - 1]) {
                 selectTarget(point);
-                focusMap();
+                if (event.detail) focusMap();
               }
             }}
           >
@@ -678,23 +723,7 @@ export function HumanToolbar() {
             </span>
           </button>
         )}
-        <select
-          ref={targetSelect}
-          aria-label="Target body part"
-          value={data.zone}
-          onChange={(event) => {
-            const point = targetPoints.get(event.currentTarget.value);
-            if (point) selectTarget(point);
-          }}
-        >
-          {Array.from(targetPoints.keys(), (zone) => (
-            <option key={zone} value={zone}>
-              {zoneLabel(zone)}
-            </option>
-          ))}
-        </select>
-      </div>
-    );
+      </div>    );
   }
 
   function vital(
@@ -703,8 +732,9 @@ export function HumanToolbar() {
     label: string,
     value: string,
     tone: string,
+    inspect?: () => void,
   ) {
-    if (!buttons[key]) return null;
+    if (!inspect && !buttons[key]) return null;
     return (
       <button
         type="button"
@@ -714,10 +744,27 @@ export function HumanToolbar() {
         data-status={tone}
         aria-label={`${label} · ${value}`}
         title={`${label} · ${value}`}
-        onClick={(event) => press(key, event)}
+        onClick={(event) => {
+          if (inspect) {
+            inspect();
+            if (event.detail) focusMap();
+          } else {
+            press(key, event);
+          }
+        }}
       >
         <HudIcon name={icon} />
       </button>
+    );
+  }
+
+  function sidebarBackground(area: BackgroundArea) {
+    return (
+      <SidebarBackground
+        area={area}
+        settings={backgrounds.settings[area]}
+        light={backgrounds.light}
+      />
     );
   }
 
@@ -726,6 +773,12 @@ export function HumanToolbar() {
     const temperature = Number(
       buttons['body temperature']?.state.slice('temp'.length),
     );
+    const temperatureIcon =
+      temperature < 0
+        ? 'temperatureCold'
+        : temperature > 0
+          ? 'temperatureHot'
+          : 'temperatureNormal';
     const noAir = buttons.oxygen?.state === 'oxy1';
     const toxins = buttons.toxin?.state === 'tox1';
     const paralyzed = buttons.paralysis?.state === 'paralysis1';
@@ -738,7 +791,10 @@ export function HumanToolbar() {
       return [
         {
           key,
-          icon,
+          icon:
+            kind === 'charge'
+              ? batteryIcon(data.batteryCharge ?? 100 - level * 20)
+              : icon,
           label,
           value: levels[level] ?? 'Unknown',
           tone: kind === 'charge' && level === 0
@@ -749,47 +805,54 @@ export function HumanToolbar() {
     });
     return (
       <div className="HumanToolbar__condition">
+        {(buttons.health || buttons['damage zone']) && sidebarBackground('health')}
         {healthDoll()}
-        <div className="HumanToolbar__vitalKeys">
-          {sustenanceReadings.map(({ key, icon, label, value, tone }) =>
-            vital(key, icon, label, value, tone),
-          )}
-          {vital(
-            'oxygen',
-            'breathing',
-            'Breathing',
-            noAir ? 'No air' : 'Normal',
-            noAir ? 'critical' : 'idle',
-          )}
-          {vital(
-            'toxin',
-            'toxins',
-            'Toxins',
-            toxins ? 'Detected' : 'Clear',
-            toxins ? 'danger' : 'idle',
-          )}
-          {vital(
-            'pressure',
-            'pressure',
-            'Air pressure',
-            pressure ? (pressure < 0 ? 'Low' : 'High') : 'Normal',
-            warningTone(pressure),
-          )}
-          {vital(
-            'body temperature',
-            'temperature',
-            'Body temp',
-            temperature ? (temperature < 0 ? 'Cold' : 'Hot') : 'Normal',
-            warningTone(temperature),
-          )}
-          {vital(
-            'paralysis',
-            'paralysis',
-            'Paralysis',
-            paralyzed ? 'Cannot move' : 'None',
-            paralyzed ? 'danger' : 'idle',
-          )}
-        </div>
+        {sustenanceReadings.map(({ key, icon, label, value, tone }) =>
+          vital(key, icon, label, value, tone),
+        )}
+        {data.bloodLoss && vital(
+          'blood loss',
+          'bloodBag',
+          'Blood Loss',
+          data.bloodLoss === 'critical' ? 'Critical' : data.bloodLoss === 'low' ? 'Low' : 'Normal',
+          data.bloodLoss === 'critical' ? 'danger' : data.bloodLoss === 'low' ? 'warning' : 'idle',
+          () => act('checkBloodLoss'),
+        )}
+        {vital(
+          'oxygen',
+          'breathing',
+          'Breathing',
+          noAir ? 'No air' : 'Normal',
+          noAir ? 'critical' : 'idle',
+        )}
+        {vital(
+          'toxin',
+          'toxins',
+          'Toxins',
+          toxins ? 'Detected' : 'Clear',
+          toxins ? 'danger' : 'idle',
+        )}
+        {vital(
+          'pressure',
+          'pressure',
+          'Air pressure',
+          pressure ? (pressure < 0 ? 'Low' : 'High') : 'Normal',
+          warningTone(pressure),
+        )}
+        {vital(
+          'body temperature',
+          temperatureIcon,
+          'Body temp',
+          temperature ? (temperature < 0 ? 'Cold' : 'Hot') : 'Normal',
+          warningTone(temperature),
+        )}
+        {vital(
+          'paralysis',
+          'paralysis',
+          'Paralysis',
+          paralyzed ? 'Cannot move' : 'None',
+          paralyzed ? 'danger' : 'idle',
+        )}
       </div>
     );
   }
@@ -813,7 +876,6 @@ export function HumanToolbar() {
     if (!control) return null;
     const { state, item, itemRef, sprite } = control;
     const side = key === 'left hand' ? 'left' : key === 'right hand' ? 'right' : null;
-    const handArt = side ? handSprites[side] : null;
     const active =
       (!!side && state.endsWith('_active')) ||
       (key.startsWith('allow ') && state.endsWith('1'));
@@ -865,23 +927,23 @@ export function HumanToolbar() {
         onClick={(ev) => press(key, ev)}
         onAuxClick={(ev) => press(key, ev)}
       >
-        {handArt ? (
+        {side ? (
           <span className="HumanToolbar__handTab" aria-hidden="true">
-            <img src={handArt.marker} alt="" draggable={false} />
+            <HudIcon
+              name={side === 'left' ? 'leftHandMarker' : 'rightHandMarker'}
+            />
           </span>
         ) : (
           <span className="HumanToolbar__caption">{caption}</span>
         )}
-        {handArt && (
+        {side && (
           <span className="HumanToolbar__held" data-empty={!item}>
             <span className="HumanToolbar__picture">
               {sprite && <img src={sprite} alt="" draggable={false} />}
               {!item && !condition?.endsWith('_removed') && (
-                <img
+                <HudIcon
+                  name="emptyHand"
                   className="HumanToolbar__handPlaceholder"
-                  src={handArt.placeholder}
-                  alt=""
-                  draggable={false}
                 />
               )}
               {condition && (
@@ -899,148 +961,69 @@ export function HumanToolbar() {
     <Pane>
       <Pane.Content fitted className="HumanToolbar">
         <div className="HumanToolbar__upper">
-          <section
-            className="HumanToolbar__vitals"
-            aria-label="Health and vital controls"
-          >
-            <h2 className="HumanToolbar__heading">
-              Health
-              {healthBadge && (
-                <span
-                  className="HumanToolbar__healthBadge"
-                  data-indicator={healthIndicator}
-                  title={healthBadge.title}
-                >
-                  {healthBadge.text}
-                </span>
-              )}
-            </h2>
-            {healthReadouts()}
-          </section>
-          <section
-            className="HumanToolbar__controls"
-            aria-label="Movement"
-          >
-            <div className="HumanToolbar__stamina">
-              <span>Stamina</span>
-              <ProgressBar
-                {...{ role: 'progressbar' }}
-                aria-label="Stamina"
-                aria-valuenow={Math.round(data.stamina * 100)}
-                value={data.stamina}
-                empty
-              />
-              {buttons.mov_intent && (
-                <Button
-                  {...{
-                    role: 'button',
-                    title: `${movementMode} · Click to switch modes. Alt-click for walk speed.`,
-                  }}
-                  color="transparent"
-                  compact
-                  selected={running}
-                  aria-label={`Movement mode: ${movementMode}`}
-                  aria-pressed={running}
-                  onClick={(ev) => press('mov_intent', ev)}
-                >
-                  <HudIcon name={running ? 'running' : 'walking'} />
-                  {movementMode}
-                </Button>
-              )}
-            </div>
-            {data.batteryCharge != null && (
-              <div className="HumanToolbar__stamina HumanToolbar__battery">
-                <span>Battery</span>
-                <ProgressBar
-                  {...{ role: 'progressbar' }}
-                  aria-label="Battery"
-                  aria-valuenow={data.batteryCharge}
-                  value={data.batteryCharge}
-                  maxValue={100}
-                  empty
-                  data-low={data.batteryCharge <= 20}
-                />
-                <span>{data.batteryCharge}%</span>
-              </div>
-            )}
-            <div className="HumanToolbar__permissions">
-              {['allow movement', 'allow item use', 'allow radio use'].map(
-                (key) => button(key),
-              )}
-            </div>
-          </section>
-          <section className="HumanToolbar__loadout" aria-label="Hands and intent">
-            <div className="HumanToolbar__hands">
-              {['left hand', 'right hand'].map((key) => {
-                const hand = buttons[key];
-                if (!hand) return null;
-                const active = hand.state.endsWith('_active');
-                const actions = data.gunActions?.filter(
-                  ({ gunRef }) => gunRef === hand.itemRef,
-                );
-                return (
-                  <div
-                    key={key}
-                    className="HumanToolbar__handSlot"
-                    data-gun-controls={!!actions?.length}
+          <div className="HumanToolbar__healthRow">
+            <section
+              className="HumanToolbar__vitals"
+              aria-label="Health and vital controls"
+            >
+              <h2 className="HumanToolbar__heading">
+                Health
+                {healthBadge && (
+                  <span
+                    className="HumanToolbar__healthBadge"
+                    data-indicator={healthIndicator}
+                    title={healthBadge.title}
                   >
-                    {button(key)}
-                    {!!actions?.length && (
-                      <div
-                        className="HumanToolbar__gunActions"
-                        role="group"
-                        aria-label="Held gun controls"
-                      >
-                        {actions.map(({ key, label, sprite, gunRef }) => (
-                          <button
-                            key={key}
-                            type="button"
-                            title={active ? label : `${label} · Select this hand to use`}
-                            aria-label={label}
-                            disabled={!active}
-                            onClick={(event) => {
-                              act('gunAction', { key, gunRef });
-                              if (event.detail) focusMap();
-                            }}
-                          >
-                            <img src={sprite} alt="" draggable={false} />
-                          </button>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-            {buttons.act_intent && (
-              <div
-                className="HumanToolbar__intents"
-                role="group"
-                aria-label="Action intent"
-              >
-                {Object.entries(intentIcons)
-                  .filter(([key]) => buttons[key])
-                  .map(([key, icon]) => {
-                    const selected = buttons.act_intent.state === 'intent_' + key;
-                    return (
-                      <Button
-                        key={key}
-                        {...{ role: 'button' }}
-                        color="transparent"
-                        compact
-                        selected={selected}
-                        aria-pressed={selected}
-                        data-intent={key}
-                        onClick={(ev) => press(key, ev)}
-                      >
-                        {key}
-                        {selected && <HudIcon name={icon} />}
-                      </Button>
-                    );
-                  })}
+                    {healthBadge.text}
+                  </span>
+                )}
+              </h2>
+              {healthReadouts()}
+            </section>
+            <section
+              className="HumanToolbar__statusSummary"
+              aria-label="Status"
+              aria-live="polite"
+              onPointerEnter={(event) => {
+                if (activeStatuses.length) {
+                  act('showStatuses', statusBounds(event.currentTarget));
+                }
+              }}
+              onPointerLeave={() => {
+                if (activeStatuses.length) act('leaveStatuses');
+              }}
+              onFocus={(event) => {
+                if (!event.currentTarget.contains(event.relatedTarget)) {
+                  act('showStatuses', statusBounds(event.currentTarget));
+                }
+              }}
+              onBlur={(event) => {
+                if (!event.currentTarget.contains(event.relatedTarget)) {
+                  act('leaveStatuses');
+                }
+              }}
+              onKeyDown={(event) => {
+                if (event.key === 'Escape') {
+                  act('dismissStatuses');
+                  focusMap();
+                }
+              }}
+            >
+              <h2 className="HumanToolbar__heading HumanToolbar__statusHeading">Status</h2>
+              <div className="HumanToolbar__statusPanel">
+                {sidebarBackground('status')}
+                {activeStatuses.length > 0 && (
+                  <StatusChips
+                    statuses={activeStatuses}
+                    onPress={(ref) => {
+                      act('pressStatus', { ref });
+                      focusMap();
+                    }}
+                  />
+                )}
               </div>
-            )}
-          </section>
+            </section>
+          </div>
           {(buttons.internal ||
             upHint ||
             data.eyesClosed != null ||
@@ -1105,64 +1088,189 @@ export function HumanToolbar() {
                       if (event.detail) focusMap();
                     }}
                   >
-                    <HudIcon name="pullPunches" />
+                    <HudIcon name="harm" />
                   </Button>
                 )}
               </div>
             </section>
           )}
           <section
-            className="HumanToolbar__statuses"
-            aria-label="Status"
-            aria-live="polite"
+            className="HumanToolbar__controls"
+            aria-label="Movement"
           >
-            <div
-              className="HumanToolbar__statusReveal"
-              data-open={!!data.statuses?.length}
-              aria-hidden={!data.statuses?.length}
-            >
-              <div>
-                <h2 className="HumanToolbar__heading">Status</h2>
-              </div>
-            </div>
-            {temporaryStatuses.map(({ id, label, icon, tone }) => {
-              const current = data.statuses?.find((status) => status.id === id);
-              return (
-                <div
-                  key={id}
-                  className="HumanToolbar__statusReveal"
-                  data-open={!!current}
-                  aria-hidden={!current}
-                  inert={!current}
+            <div className="HumanToolbar__stamina">
+              <span>Stamina</span>
+              <ProgressBar
+                {...{ role: 'progressbar' }}
+                aria-label="Stamina"
+                aria-valuenow={Math.round(data.stamina * 100)}
+                value={data.stamina}
+                empty
+              />
+              <Button
+                {...{ role: 'button', title: maneuverLabel }}
+                className="HumanToolbar__maneuverButton"
+                color="transparent"
+                compact
+                selected={!!maneuver}
+                aria-label={maneuverLabel}
+                onClick={() => act('prepareManeuver')}
+              >
+                {maneuver?.icon === 'boot' ? (
+                  <HudIcon name="boot" />
+                ) : (
+                  <Icon name={maneuver?.icon ?? 'compass'} />
+                )}
+              </Button>
+              {buttons.mov_intent && (
+                <Button
+                  {...{
+                    role: 'button',
+                    title: `${movementMode} · Click to switch modes. Alt-click for walk speed.`,
+                  }}
+                  color="transparent"
+                  compact
+                  selected={running}
+                  aria-label={`Movement mode: ${movementMode}`}
+                  aria-pressed={running}
+                  onClick={(ev) => press('mov_intent', ev)}
                 >
-                  <div>
-                    <button
-                      type="button"
-                      className="HumanToolbar__statusChip"
-                      data-tone={tone}
-                      title={current?.description}
-                      onClick={() => {
-                        if (current) {
-                          act('pressStatus', { ref: current.ref });
-                          focusMap();
-                        }
-                      }}
-                    >
-                      <Icon name={icon} />
-                      {label}
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
+                  <HudIcon name={running ? 'running' : 'walking'} />
+                </Button>
+              )}
+            </div>
+            {data.batteryCharge != null && (
+              <div className="HumanToolbar__stamina HumanToolbar__battery">
+                <span>Battery</span>
+                <ProgressBar
+                  {...{ role: 'progressbar' }}
+                  aria-label="Battery"
+                  aria-valuenow={data.batteryCharge}
+                  value={data.batteryCharge}
+                  maxValue={100}
+                  empty
+                  data-low={data.batteryCharge <= 20}
+                />
+                <span>{data.batteryCharge}%</span>
+              </div>
+            )}
+            <div className="HumanToolbar__permissions">
+              {['allow movement', 'allow item use', 'allow radio use'].map(
+                (key) => button(key),
+              )}
+            </div>
           </section>
-          {(!!data.itemActions?.length ||
-            !!data.powers?.abilities.length ||
-            data.powers?.psi ||
-            data.powers?.vampire ||
-            data.powers?.technomancer) && (
-            <PowerPanel itemActions={data.itemActions} powers={data.powers} />
-          )}
+          <section className="HumanToolbar__loadout" aria-label="Hands and intent">
+            <div className="HumanToolbar__hands">
+              {(buttons['left hand'] || buttons['right hand']) && sidebarBackground('hands')}
+              {['left hand', 'right hand'].map((key) => {
+                const hand = buttons[key];
+                if (!hand) return null;
+                const active = hand.state.endsWith('_active');
+                const actions = data.gunActions?.filter(
+                  ({ gunRef }) => gunRef === hand.itemRef,
+                );
+                return (
+                  <div
+                    key={key}
+                    className="HumanToolbar__handSlot"
+                    data-gun-controls={!!actions?.length}
+                  >
+                    {button(key)}
+                    {!!actions?.length && (
+                      <div
+                        className="HumanToolbar__gunActions"
+                        role="group"
+                        aria-label="Held gun controls"
+                      >
+                        {actions.map(({ key, label, sprite, gunRef }) => (
+                          <button
+                            key={key}
+                            type="button"
+                            title={active ? label : `${label} · Select this hand to use`}
+                            aria-label={label}
+                            disabled={!active}
+                            onClick={(event) => {
+                              act('gunAction', { key, gunRef });
+                              if (event.detail) focusMap();
+                            }}
+                          >
+                            <img src={sprite} alt="" draggable={false} />
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+            {buttons.act_intent && (
+              <div
+                className="HumanToolbar__intents"
+                role="group"
+                aria-label="Action intent"
+              >
+                {Object.entries(intentIcons)
+                  .filter(([key]) => buttons[key])
+                  .map(([key, icon]) => {
+                    const selected = data.activeIntent
+                      ? data.activeIntent === key
+                      : buttons.act_intent.state === 'intent_' + key;
+                    return (
+                      <Button
+                        key={key}
+                        {...{ role: 'button' }}
+                        color="transparent"
+                        compact
+                        selected={selected}
+                        aria-pressed={selected}
+                        data-intent={key}
+                        onClick={(ev) => press(key, ev)}
+                      >
+                        <HudIcon name={icon} />
+                        {key}
+                      </Button>
+                    );
+                  })}
+              </div>
+            )}
+          </section>
+          <div className="HumanToolbar__middle">
+            {data.pullTarget && (
+              <button
+                type="button"
+                className="HumanToolbar__pullRelease"
+                aria-label={`Release ${data.pullTarget.name}`}
+                title={`Release ${data.pullTarget.name}`}
+                onClick={(event) => {
+                  act('releasePull', { ref: data.pullTarget?.ref });
+                  if (event.detail) focusMap();
+                }}
+              >
+                <span className="HumanToolbar__pullSprite">
+                  {data.pullTarget.sprite
+                    ? <img src={data.pullTarget.sprite} alt="" draggable={false} />
+                    : <Icon name="link" aria-hidden="true" />}
+                </span>
+                <span className="HumanToolbar__pullTarget">
+                  <small>Pulling</small>
+                  <strong>{data.pullTarget.name}</strong>
+                </span>
+                <span className="HumanToolbar__pullAction">
+                  <Icon name="xmark" aria-hidden="true" />
+                  Release
+                </span>
+              </button>
+            )}
+            {(!!data.itemActions?.length ||
+              !!data.powers?.abilities.length ||
+              data.powers?.psi ||
+              data.powers?.vampire ||
+              data.powers?.technomancer) && (
+              <PowerPanel itemActions={data.itemActions} powers={data.powers} />
+            )}
+            <div className="HumanToolbar__idle">{sidebarBackground('idle')}</div>
+          </div>
           {!!(data.storage?.length || data.pockets?.length) && (
             <CollapsibleSection
               className="HumanToolbar__storage"
@@ -1250,9 +1358,10 @@ export function HumanToolbar() {
             </CollapsibleSection>
           )}
         </div>
-        {buttons.equipment && (
-          <div className="HumanToolbar__gear">{button('equipment')}</div>
-        )}
+        <div className="HumanToolbar__gear">
+          <BackgroundSettingsMenu settings={backgrounds.settings} save={backgrounds.save} />
+          {button('equipment')}
+        </div>
       </Pane.Content>
     </Pane>
   );

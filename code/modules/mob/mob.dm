@@ -713,11 +713,14 @@
 	set name = "Stop Pulling"
 	set category = "IC"
 
+	var/was_pulling = !!pulling
 	if(pulling)
 		pulling.pulledby = null
 		pulling = null
 	if(pullin)
 		pullin.icon_state = "pull0"
+	if(was_pulling)
+		hud_used?.toolbar?.update_pull_target(src)
 
 /mob/proc/start_pulling(var/atom/movable/AM)
 
@@ -774,12 +777,12 @@
 			to_chat(src, SPAN_WARNING("It won't budge!"))
 			return
 
-	if(pulling)
-		var/pulling_old = pulling
+	// Pulling the same target again releases it.
+	if(pulling == AM)
 		stop_pulling()
-		// Are we pulling the same thing twice? Just stop pulling.
-		if(pulling_old == AM)
-			return
+		return
+	if(pulling)
+		pulling.pulledby = null
 
 	src.pulling = AM
 	AM.pulledby = src
@@ -787,6 +790,7 @@
 
 	if(pullin)
 		pullin.icon_state = "pull1"
+	hud_used?.toolbar?.update_pull_target(src)
 
 	if(ishuman(AM))
 		var/mob/living/carbon/human/H = AM

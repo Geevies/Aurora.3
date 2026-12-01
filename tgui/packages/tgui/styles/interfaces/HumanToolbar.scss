@@ -1,5 +1,39 @@
 @use '../chat-palette';
-@use '../flatus';
+
+@keyframes sidebar-status-label-in {
+  from { opacity: 0; transform: translateX(-3px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+
+@mixin sidebar-bevel {
+  --bevel-fill: var(--sidebar-bevel-face);
+  border: 1px solid var(--sidebar-bevel-edge);
+  border-radius: 3px;
+  &, &:hover {
+    background: linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--bevel-fill), var(--sidebar-bevel-highlight) 20%),
+      var(--bevel-fill) 65%
+    );
+  }
+  box-shadow: inset 0 1px var(--sidebar-bevel-highlight),
+    inset 0 -1px var(--sidebar-bevel-shadow), 0 1px var(--sidebar-bevel-edge);
+
+  &:hover {
+    --bevel-fill: var(--sidebar-bevel-hover);
+  }
+
+  &:active, &.Button--selected {
+    color: var(--sidebar-bevel-active-icon);
+    border-color: var(--sidebar-bevel-active-edge);
+    background-image: linear-gradient(
+      var(--sidebar-bevel-active-top),
+      var(--sidebar-bevel-active-face) 72%
+    );
+    box-shadow: inset 0 1px var(--sidebar-bevel-active-highlight),
+      inset 0 -1px var(--sidebar-bevel-active-shadow), 0 1px var(--sidebar-bevel-edge);
+  }
+}
 
 @keyframes oxygen-warning-pulse {
   0%, 100% {
@@ -30,27 +64,38 @@
   --sidebar-key-highlight: #49565d;
   --sidebar-key-shadow: #151d21;
   --sidebar-key-hover: #35444b;
+  --sidebar-bevel-face: #2c2935;
+  --sidebar-bevel-edge: #101014;
+  --sidebar-bevel-highlight: #494553;
+  --sidebar-bevel-shadow: #211e2a;
+  --sidebar-bevel-hover: #393543;
+  --sidebar-bevel-active-top: #375154;
+  --sidebar-bevel-active-face: #2d4146;
+  --sidebar-bevel-active-edge: #243536;
+  --sidebar-bevel-active-highlight: #557375;
+  --sidebar-bevel-active-shadow: #283a3d;
+  --sidebar-bevel-active-icon: #dcf4f2;
   --sidebar-hand: #141a1d;
   --sidebar-hand-tab: #222b30;
   --sidebar-hand-tab-active: #2e3d43;
   --sidebar-doll: #121c1a;
   --sidebar-doll-rule: #304840;
-  --sidebar-doll-control: #1c2928;
   --sidebar-meter-track: #283236;
   --sidebar-amber: #dba461;
   --sidebar-danger: #f08b85;
   --sidebar-alert-tint: white;
-  --sidebar-intent-help: #8ad39a;
-  --sidebar-intent-disarm: #8ebfff;
-  --sidebar-intent-grab: #e9cf79;
-  --sidebar-intent-harm: #ef9d96;
+  --sidebar-intent-help: #88d69b;
+  --sidebar-intent-disarm: #7fb7f5;
+  --sidebar-intent-grab: #e4c773;
+  --sidebar-intent-harm: #f08e89;
 
   display: flex;
   container-type: inline-size;
   flex-direction: column;
   align-items: stretch;
   gap: 5px;
-  padding: 12px clamp(8px, 5%, 12px) 8px;
+  --sidebar-inline-padding: clamp(8px, 5%, 12px);
+  padding: 12px var(--sidebar-inline-padding) 8px;
   background: var(--color-section);
   border-inline-end: 2px solid var(--tab-background-selected);
   color: var(--chat-text-color);
@@ -78,10 +123,8 @@
   --sidebar-hand: #f1f4f6;
   --sidebar-hand-tab: #e3e9ec;
   --sidebar-hand-tab-active: #d0e2e7;
-  --sidebar-hand-mark-active: brightness(0.55);
   --sidebar-doll: #e9f1ed;
   --sidebar-doll-rule: #a9beb4;
-  --sidebar-doll-control: #ddeae3;
   --sidebar-meter-track: #d8dfe3;
   --sidebar-amber: #875508;
   --sidebar-danger: #9c2631;
@@ -91,25 +134,17 @@
   --sidebar-intent-grab: #765309;
   --sidebar-intent-harm: #a12d35;
 
-  .HumanToolbar__vitalButton[data-status]:not([data-status='critical']),
-  .HumanToolbar__actionButtons > .Button,
-  .HumanToolbar__stamina > .Button {
-    border: 1px solid var(--sidebar-key-edge);
-    border-image: none;
-    background-color: var(--sidebar-key);
-    box-shadow: inset 1px 1px var(--sidebar-key-highlight),
-      inset -1px -1px var(--sidebar-key-shadow);
-
-    &:hover { background-color: var(--sidebar-key-hover); }
-    &:active, &.Button--selected {
-      background-color: var(--sidebar-selection);
-      box-shadow: inset 1px 1px var(--sidebar-key-shadow);
-    }
-  }
-
-  .HumanToolbar__vitalButton[data-status]:not([data-status='idle'], [data-status='critical']) {
-    background-color: color-mix(in srgb, var(--status-color) 17%, var(--sidebar-key));
-  }
+  --sidebar-bevel-face: #eae7ed;
+  --sidebar-bevel-edge: #aca6b2;
+  --sidebar-bevel-highlight: #fbf9fc;
+  --sidebar-bevel-shadow: #ccc6d2;
+  --sidebar-bevel-hover: #ded9e3;
+  --sidebar-bevel-active-top: #d8e7e9;
+  --sidebar-bevel-active-face: #bfd4d8;
+  --sidebar-bevel-active-edge: #7b979d;
+  --sidebar-bevel-active-highlight: #f1f7f7;
+  --sidebar-bevel-active-shadow: #9cb7bc;
+  --sidebar-bevel-active-icon: #23494c;
 }
 
 .HumanToolbar {
@@ -197,34 +232,52 @@
     &:not([open]) > summary { margin-bottom: 0; }
   }
   &__vitals {
+    container-type: inline-size;
     .HumanToolbar__heading {
       align-items: baseline;
       justify-content: space-between;
-      padding-bottom: 5px;
-      border-bottom: 1px solid var(--sidebar-rule);
+      padding-block-end: 6px;
       &::after { content: none; }
     }
   }
   &__condition {
+    --doll-size: min(57cqi, max(0px, 100cqi - 36px), 124px);
+    box-sizing: border-box;
+    aspect-ratio: 1;
+    position: relative;
+    isolation: isolate;
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(48px, 64px);
-    gap: 8px;
-  }
-  &__vitalKeys {
-    grid-column: 2;
-    display: grid;
-    grid-template-areas: 'food drink' 'air toxins' 'pressure temp' 'paralysis paralysis';
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: repeat(4, minmax(24px, 1fr));
-    gap: 3px;
+    grid-template-areas:
+      'food doll pressure'
+      'drink doll temp'
+      'blood doll air'
+      'paralysis doll toxins';
+    grid-template-columns: min(21cqi, 42px) minmax(0, 1fr) min(21cqi, 42px);
+    grid-template-rows: repeat(4, minmax(0, 1fr));
+    align-items: center;
+    background: var(--sidebar-doll);
+    border: 1px solid var(--sidebar-doll-rule);
 
     [data-vital='nutrition'] { grid-area: food; }
     [data-vital='thirst'] { grid-area: drink; }
+    [data-vital='blood loss'] { grid-area: blood; }
     [data-vital='oxygen'] { grid-area: air; }
     [data-vital='toxin'] { grid-area: toxins; }
     [data-vital='pressure'] { grid-area: pressure; }
     [data-vital='body temperature'] { grid-area: temp; }
     [data-vital='paralysis'] { grid-area: paralysis; }
+    button.HumanToolbar__vitalButton {
+      justify-self: center;
+      width: calc(100% - 4px);
+      height: calc(100% - 4px);
+      min-height: 0;
+
+      .HumanToolbar__icon {
+        width: min(14cqi, 20px);
+        height: auto;
+        max-height: 100%;
+      }
+    }
   }
   &__healthBadge {
     font-size: 12px;
@@ -235,38 +288,16 @@
   }
   &__doll {
     display: block;
-    width: 84px;
-    height: 84px;
+    width: var(--doll-size);
+    height: var(--doll-size);
     max-width: 100%;
     object-fit: contain;
   }
   &__healthTarget {
-    grid-column: 1;
-    grid-row: 1;
+    grid-area: doll;
     display: grid;
-    grid-template-rows: minmax(0, 1fr) auto;
-    justify-items: center;
-    align-items: center;
+    place-items: center;
     min-width: 0;
-    min-height: 115px;
-    background: var(--sidebar-doll);
-    border: 1px solid var(--sidebar-doll-rule);
-
-    select {
-      width: 100%;
-      min-height: 20px;
-      padding: 2px 4px;
-      border: 0;
-      border-top: 1px solid var(--sidebar-doll-rule);
-      background: var(--sidebar-doll-control);
-      color: inherit;
-      color-scheme: dark;
-      font: inherit;
-      font-size: 12px;
-      text-align: center;
-      cursor: pointer;
-      &:hover { background: var(--tab-background-hover); }
-    }
   }
   button#{&}__targetDoll {
     display: block;
@@ -276,10 +307,11 @@
     max-width: 100%;
 
     &:hover { background: var(--color-base); }
-    .HumanToolbar__picture { width: 84px; }
+    .HumanToolbar__picture { width: var(--doll-size); }
     img { object-fit: contain; }
   }
   &__splitDoll {
+    --doll-gap: min(2cqi, 3px);
     display: grid;
     grid-template-areas:
       '. head head .'
@@ -291,11 +323,11 @@
       '. r-leg l-leg .'
       '. . . .'
       '. r-foot l-foot .';
-    grid-template-rows: auto 3px auto 3px auto 2px auto 3px auto;
+    grid-template-rows: auto var(--doll-gap) auto var(--doll-gap) auto min(2cqi, 2px) auto var(--doll-gap) auto;
     column-gap: 2px;
     align-items: center;
     justify-items: center;
-    padding: 4px 0;
+    padding: 2px 0;
   }
   button#{&}__dollPart {
     --limb-rim: var(--tab-color-selected);
@@ -345,7 +377,7 @@
     image-rendering: pixelated;
   }
   button#{&}__vitalButton {
-    @include flatus.bevel;
+    @include sidebar-bevel;
     --status-color: color-mix(in srgb, var(--chat-text-color) 78%, var(--color-section));
     display: grid;
     place-items: center;
@@ -354,9 +386,6 @@
     padding: 0;
     &[data-status] { color: var(--status-color); }
     &[data-status='idle'] { opacity: 0.33; }
-
-    // Let the existing status fill and the oxygen pulse show through the bevel.
-    &[data-status]:not([data-status='idle']) { border-image-slice: 3; }
 
     &[data-status='info'] { --status-color: var(--chat-text-color); }
     &[data-status='active'] {
@@ -372,10 +401,10 @@
       --status-color: color-mix(in srgb, var(--color-red) 65%, var(--sidebar-alert-tint));
     }
     &[data-status]:not([data-status='idle'], [data-status='critical']) {
-      background: color-mix(in srgb, var(--status-color) 18%, var(--color-base));
+      --bevel-fill: color-mix(in srgb, var(--status-color) 18%, var(--sidebar-bevel-face));
     }
     &[data-status]:not([data-status='critical']):hover {
-      background: color-mix(in srgb, var(--status-color) 28%, var(--color-base));
+      --bevel-fill: color-mix(in srgb, var(--status-color) 28%, var(--sidebar-bevel-hover));
     }
     &[data-status='critical'] {
       --status-color: #fff4ef;
@@ -400,42 +429,99 @@
       }
     }
   }
-  &__pixelIcon {
+  &__icon {
     display: block;
     width: 20px;
     height: 20px;
     pointer-events: none;
   }
-  &__statuses {
-    margin-top: -9px;
-    &:has(.HumanToolbar__statusReveal[data-open='true']) { margin-top: 6px; }
-  }
-  &__statusReveal {
+  &__healthRow {
     display: grid;
-    grid-template-rows: 0fr;
-    opacity: 0;
-    transition: grid-template-rows 180ms ease, opacity 150ms ease;
+    grid-template-columns: minmax(0, 1fr) clamp(44px, 31%, 64px);
+    gap: 7px;
+  }
+  &__statusSummary {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    min-width: 0;
+  }
+  &__statusHeading {
+    padding-block-end: 6px;
 
-    &[data-open='true'] { grid-template-rows: 1fr; opacity: 1; }
-    > div { min-height: 0; overflow: hidden; }
+    &::after { content: none; }
+  }
+  &__statusPanel {
+    position: relative;
+    isolation: isolate;
+    background: var(--color-section);
+  }
+  &__statusList {
+    display: grid;
+    grid-template-columns: 30px;
+    gap: 3px 4px;
 
-    @media (prefers-reduced-motion: reduce) {
-      transition: none;
+    &[data-columns='2'] {
+      grid-template-columns: repeat(2, minmax(0, 30px));
+      grid-template-rows: repeat(4, auto);
+      grid-auto-flow: column;
+    }
+  }
+  &--statusOverlay.Layout__content {
+    padding: 0;
+    border: 0;
+    box-sizing: border-box;
+
+    .HumanToolbar__statusFold {
+      overflow: hidden;
+    }
+
+    [data-open='false'] .HumanToolbar__statusFold {
+      transition-property: width;
+      transition-timing-function: ease-in-out;
+      pointer-events: none;
+
+      @media (prefers-reduced-motion: reduce) { transition-property: none; }
+    }
+
+    .HumanToolbar__statusList {
+      grid-template-columns: minmax(30px, 1fr);
+
+      &[data-columns='2'] { grid-template-columns: repeat(2, minmax(30px, 1fr)); }
+    }
+
+    button.HumanToolbar__statusChip {
+      justify-content: flex-start;
+      padding-inline: 6px;
+      white-space: nowrap;
+
+      > * { pointer-events: none; }
+    }
+
+    [data-open='true'] .HumanToolbar__statusChip > span {
+      animation: sidebar-status-label-in 120ms ease-out both;
+
+      @media (prefers-reduced-motion: reduce) { animation: none; }
     }
   }
   button#{&}__statusChip {
     --chip-color: var(--chat-text-color);
     display: flex;
     align-items: center;
-    gap: 7px;
+    justify-content: center;
+    gap: 4px;
     width: 100%;
-    min-height: 22px;
-    margin-top: 3px;
-    padding: 3px 7px;
+    min-height: 32px;
+    padding: 3px;
+    overflow: hidden;
     border-inline-start: 2px solid var(--chip-color);
     background: color-mix(in srgb, var(--chip-color) 10%, var(--color-section));
     color: var(--chip-color);
     text-align: left;
+
+    > .Icon {
+      flex: 0 0 14px;
+      text-align: center;
+    }
 
     &[data-tone='danger'] {
       --chip-color: color-mix(in srgb, var(--color-red) 65%, var(--sidebar-alert-tint));
@@ -446,19 +532,16 @@
   }
   &__actionButtons {
     display: flex;
-    gap: 3px;
-    padding: 3px;
-    background: var(--sidebar-module);
-    border: 1px solid var(--sidebar-rule);
+    gap: 5px;
+    padding-inline: 5px 0;
 
     > .Button {
-      @include flatus.bevel;
+      @include sidebar-bevel;
       flex: 1 1 0;
       min-width: 0;
       --button-height: 25px;
       margin: 0;
       padding: 0;
-      background: var(--color-section);
 
       > .Button__content {
         display: grid;
@@ -470,46 +553,62 @@
   &__intents {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 3px;
-    padding: 3px;
+    gap: 4px;
+    padding: 4px;
     border: 1px solid var(--sidebar-rule);
     background: var(--sidebar-module);
 
     > .Button {
-      position: relative;
-      display: grid;
-      place-items: center;
+      --intent-base: color-mix(in srgb, var(--sidebar-key) 75%, var(--sidebar-module));
+      --intent-face: color-mix(in srgb, var(--intent-accent) 19%, var(--intent-base));
+      display: flex;
+      align-items: center;
+      justify-content: center;
       margin: 0;
       text-align: center;
-      min-height: 25px;
-      padding: 2px 20px;
+      min-height: 28px;
+      padding: 3px 5px;
       border: 1px solid var(--sidebar-key-edge);
       border-radius: 2px;
-      background: var(--sidebar-key);
+      background: var(--intent-face);
+      color: color-mix(in srgb, var(--intent-accent) 36%, var(--chat-text-color));
       box-shadow: inset 0 1px var(--sidebar-key-highlight), inset 0 -2px var(--sidebar-key-shadow), 0 1px var(--sidebar-key-edge);
       text-transform: capitalize;
+      transition: none;
 
-      &:hover { background: var(--sidebar-key-hover); }
+      &:hover { background: color-mix(in srgb, var(--intent-accent) 17%, var(--sidebar-key-hover)); }
 
       &[data-intent='help'] { --intent-accent: var(--sidebar-intent-help); }
       &[data-intent='disarm'] { --intent-accent: var(--sidebar-intent-disarm); }
       &[data-intent='grab'] { --intent-accent: var(--sidebar-intent-grab); }
       &[data-intent='harm'] { --intent-accent: var(--sidebar-intent-harm); }
 
-      &.Button--selected {
-        background: color-mix(in srgb, var(--intent-accent) 25%, var(--sidebar-hand));
-        box-shadow: inset 0 1px var(--sidebar-key-shadow),
-          inset 0 -1px color-mix(in srgb, var(--intent-accent) 72%, var(--sidebar-hand));
+      > .Button__content {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
 
-        .HumanToolbar__pixelIcon {
-          position: absolute;
-          inset-block: 0;
-          inset-inline-end: 4px;
-          width: 16px;
-          height: 16px;
-          margin-block: auto;
-          color: var(--intent-accent);
-        }
+      .HumanToolbar__icon {
+        flex: 0 0 16px;
+        width: 16px;
+        height: 16px;
+        color: var(--intent-accent);
+        opacity: 0.52;
+      }
+
+      &.Button--selected {
+        background: linear-gradient(
+          0deg,
+          color-mix(in srgb, var(--intent-accent) 48%, var(--intent-base)),
+          var(--intent-face) 78%
+        );
+        box-shadow: inset 0 1px color-mix(in srgb, var(--sidebar-key-highlight) 80%, transparent),
+          inset 0 -2px var(--intent-accent);
+        color: color-mix(in srgb, var(--tab-color-selected) 65%, var(--sidebar-alert-tint));
+        font-weight: 650;
+
+        .HumanToolbar__icon { opacity: 1; }
       }
     }
   }
@@ -553,27 +652,28 @@
   }
   &__stamina {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto auto;
     align-items: center;
     gap: 4px;
     > span:first-child { font-weight: 700; }
     > .Button {
-      @include flatus.bevel;
+      @include sidebar-bevel;
       --button-height: 24px;
-      grid-column: 2;
+      grid-column: 3;
       grid-row: 1;
-      min-width: 88px;
+      min-width: 24px;
       margin: 0;
-      padding: 0 6px;
-      background: var(--color-section);
+      padding: 0 4px;
 
       > .Button__content {
         display: flex;
         align-items: center;
         justify-content: center;
-        gap: 4px;
         min-height: var(--button-height);
       }
+    }
+    > .HumanToolbar__maneuverButton {
+      grid-column: 2;
     }
     .ProgressBar {
       --progress-bar-background: var(--tab-background-selected);
@@ -601,15 +701,18 @@
   &__permissions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px; }
   &__permissions:not(:empty) { margin-top: 4px; }
   &__hands {
+    position: relative;
+    isolation: isolate;
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1px;
-    padding: 1px;
-    background: var(--sidebar-rule);
+    border: 1px solid var(--sidebar-rule);
+    background: var(--sidebar-hand);
   }
   &__handSlot {
     position: relative;
     min-width: 0;
+
+    & + & { border-inline-start: 1px solid var(--sidebar-rule); }
 
     &[data-gun-controls='true'] > button .HumanToolbar__held {
       padding-inline-end: 24px;
@@ -625,13 +728,16 @@
     height: 98px;
     padding: 0;
     border-radius: 0;
-    background: var(--sidebar-hand);
+    background: transparent;
     box-shadow: none;
     text-align: center;
 
-    &:hover .HumanToolbar__held { background: var(--sidebar-control); }
+    &:is(:hover, :active) { background: transparent; }
+    &:hover .HumanToolbar__held {
+      background: color-mix(in srgb, var(--sidebar-control) 60%, transparent);
+    }
     &[aria-pressed='true'] {
-      background: var(--sidebar-hand);
+      background: transparent;
       color: inherit;
       box-shadow: none;
     }
@@ -639,7 +745,7 @@
       background: var(--sidebar-hand-tab-active);
       box-shadow: inset 0 -1px var(--sidebar-indicator);
 
-      img { filter: var(--sidebar-hand-mark-active, brightness(1.6)); opacity: 1; }
+      svg { color: var(--sidebar-indicator); }
     }
     &[aria-pressed='true'] .HumanToolbar__held::after {
       content: '';
@@ -657,11 +763,16 @@
     .HumanToolbar__picture { width: 64px; }
     .HumanToolbar__picture img { object-fit: contain; }
     .HumanToolbar__picture .HumanToolbar__handPlaceholder {
+      position: absolute;
       inset: 50% auto auto 50%;
       width: min(45px, 100%);
       height: auto;
+      color: var(--sidebar-muted);
       transform: translate(-50%, -50%);
-      image-rendering: pixelated;
+      pointer-events: none;
+    }
+    &[data-hand='left'] .HumanToolbar__handPlaceholder {
+      transform: translate(-50%, -50%) scaleX(-1);
     }
   }
   &__handTab {
@@ -671,12 +782,10 @@
     padding: 1px 5px 2px;
     background: var(--sidebar-hand-tab);
 
-    img {
-      display: block;
-      width: auto;
+    svg {
+      width: 10px;
       height: 10px;
-      opacity: .8;
-      image-rendering: pixelated;
+      color: var(--sidebar-muted);
     }
   }
   &__held {
@@ -701,10 +810,177 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  &__middle {
+    container-type: size;
+    display: flex;
+    flex: 1 1 0;
+    flex-direction: column;
+    min-height: 0;
+  }
+  button#{&}__pullRelease {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+    width: 100%;
+    height: 36px;
+    margin-block-end: 6px;
+    padding-inline: 6px;
+    border: 1px solid var(--sidebar-rule);
+    border-inline-start: 2px solid var(--sidebar-amber);
+    border-radius: 2px;
+    background: color-mix(in srgb, var(--sidebar-amber) 9%, var(--sidebar-control));
+    box-shadow: inset 0 1px color-mix(in srgb, var(--sidebar-amber) 16%, transparent);
+    text-align: start;
+
+    &:hover, &:active {
+      background: color-mix(in srgb, var(--sidebar-amber) 17%, var(--sidebar-control));
+    }
+  }
+  &__pullSprite {
+    display: grid;
+    place-items: center;
+    flex: 0 0 24px;
+    height: 24px;
+    color: var(--sidebar-amber);
+
+    img { width: 100%; height: 100%; object-fit: contain; }
+  }
+  &__pullTarget {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+    line-height: 1.1;
+
+    small { color: var(--sidebar-amber); font-size: 10px; }
+
+    strong {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      font-size: 12px;
+
+      &::first-letter { text-transform: uppercase; }
+    }
+  }
+  &__pullAction {
+    display: flex;
+    align-items: center;
+    align-self: stretch;
+    gap: 5px;
+    padding-inline-start: 7px;
+    border-inline-start: 1px solid var(--sidebar-rule);
+    font-size: 12px;
+  }
+  &__idle {
+    position: relative;
+    isolation: isolate;
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: hidden;
+
+    &:has(> .HumanToolbar__background) {
+      margin-inline: calc(-1 * var(--sidebar-inline-padding));
+    }
+
+    .HumanToolbar__powersScroll + & {
+      mask-image: linear-gradient(transparent, black min(10px, 20%));
+    }
+  }
+  &__background {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+
+    .HumanToolbar__idle > & {
+      inset-block-start: auto;
+      block-size: 100cqh;
+    }
+
+    .HumanToolbar__idle > &,
+    .HumanToolbar__statusPanel > & {
+      --fade-inline: min(22px, 20%);
+      --fade-block: min(36px, 15%);
+      mask-image:
+        linear-gradient(to right, transparent, black var(--fade-inline), black calc(100% - var(--fade-inline)), transparent),
+        linear-gradient(to bottom, transparent, black var(--fade-block), black calc(100% - var(--fade-block)), transparent);
+      mask-composite: intersect;
+    }
+
+    canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+    }
+  }
+  &__particleSettings {
+    font-size: 12px;
+
+    > summary {
+      display: grid;
+      place-items: center;
+      box-sizing: border-box;
+      height: 100%;
+      min-height: 28px;
+      width: 28px;
+      padding: 0;
+      background: var(--sidebar-key);
+      border: 1px solid var(--sidebar-rule);
+      color: var(--sidebar-muted);
+      cursor: pointer;
+      list-style: none;
+
+      &::-webkit-details-marker { display: none; }
+      &:is(:hover, :focus-visible) { color: var(--chat-text-color); }
+    }
+
+    &[open] > summary { color: var(--chat-text-color); }
+  }
+  &__particleSettingsPanel {
+    position: absolute;
+    inset: auto 0 calc(100% + 3px);
+    z-index: 3;
+    display: grid;
+    gap: 4px;
+    max-height: calc(100vh - 50px);
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 6px;
+    background: var(--color-section);
+    border: 1px solid var(--sidebar-rule);
+
+    label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 5px;
+    }
+    input[type='range'] {
+      width: 50%;
+      min-width: 0;
+      accent-color: var(--sidebar-indicator);
+    }
+    select {
+      max-width: 65%;
+      background: var(--sidebar-key);
+      color: inherit;
+    }
+
+    output {
+      min-width: 2ch;
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+
+    button { padding-block: 4px; }
+  }
   &__powersScroll {
     $scrollbar-gap: 5px;
 
-    flex: 1 1 0;
+    flex: 0 1 auto;
     min-height: 0;
     margin-inline-end: -$scrollbar-gap;
     padding-inline-end: $scrollbar-gap;
@@ -818,6 +1094,9 @@
     }
     li + li { border-top: 1px solid var(--sidebar-rule); }
   }
+  &__middle:has(> .HumanToolbar__idle > .HumanToolbar__background) + &__storage {
+    padding-top: 0;
+  }
   &__storageShortcut.Button {
     display: block;
     width: 100%;
@@ -881,10 +1160,13 @@
     &::first-letter { text-transform: uppercase; }
   }
   &__gear {
+    position: relative;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 4px;
     flex: none;
-    border-top: 1px solid var(--sidebar-rule);
   }
-  &__gear button {
+  &__gear > button {
     width: 100%;
     min-height: 28px;
     justify-content: space-between;

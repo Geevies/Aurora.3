@@ -1196,50 +1196,58 @@
 			SEND_SIGNAL(src, COMSIG_HUMAN_HUD_STATUS_CHANGED)
 
 		if(client)
-			var/has_drunk_status = LAZYISIN(status_overlays, DRUNK_STRING)
-			if(is_drunk())
-				if(!has_drunk_status)
-					add_status_to_hud(DRUNK_STRING, SPAN_GOOD("You are drunk. Your words are slurred, and your movements are uncoordinated."))
-			else if(has_drunk_status)
-				remove_status_from_hud(DRUNK_STRING)
-
-			var/has_stasis_status = LAZYISIN(status_overlays, STASIS_STRING)
-			if(InStasis())
-				if(!has_stasis_status)
-					add_status_to_hud(STASIS_STRING, "Your biological functions are slowed. You can't interact with much in this state.")
-			else if(has_stasis_status)
-				remove_status_from_hud(STASIS_STRING)
-
-			var/has_bleeding_limb = FALSE
-			var/has_bleeding_status = LAZYISIN(status_overlays, BLEEDING_STRING)
-			for(var/obj/item/organ/external/damaged_limb as anything in bad_external_organs)
-				if(damaged_limb.status & ORGAN_BLEEDING)
-					has_bleeding_limb = TRUE
-					break
-			if(has_bleeding_limb)
-				if(!has_bleeding_status)
-					add_status_to_hud(BLEEDING_STRING, SPAN_HIGHDANGER("Blood gushes from one of your bodyparts, inspect yourself and seal the wound."))
-			else if(has_bleeding_status)
-				remove_status_from_hud(BLEEDING_STRING)
-
-			var/has_posing_status = LAZYISIN(status_overlays, POSING_STRING)
-			if(pose)
-				if(!has_posing_status)
-					add_status_to_hud(POSING_STRING, SPAN_NOTICE("You are posing. Your current pose is \"[pose]\""))
-			else if(has_posing_status)
-				remove_status_from_hud(POSING_STRING)
-
-			UNSETEMPTY(status_overlays)
+			update_drunk_hud_status()
+			update_stasis_hud_status()
+			update_bleeding_hud_status()
+			update_pose_hud_status()
 		else
 			for(var/status in status_overlays)
 				qdel(status_overlays[status])
 			status_overlays = null
 	return 1
 
+/mob/living/carbon/human/proc/update_bleeding_hud_status()
+	if(!client || stat == DEAD || QDELETED(src))
+		return
+	for(var/obj/item/organ/external/limb as anything in organs)
+		if(limb.owner == src && !QDELETED(limb) && (limb.status & ORGAN_BLEEDING))
+			set_hud_status(BLEEDING_STRING, TRUE, SPAN_HIGHDANGER("Blood gushes from one of your bodyparts, inspect yourself and seal the wound."))
+			return
+	set_hud_status(BLEEDING_STRING, FALSE)
+
+/mob/living/carbon/human/proc/update_drunk_hud_status()
+	if(client && species && stat != DEAD && !QDELETED(src))
+		set_hud_status(DRUNK_STRING, is_drunk(), SPAN_GOOD("You are drunk. Your words are slurred, and your movements are uncoordinated."))
+
+/mob/living/carbon/human/proc/update_stasis_hud_status()
+	if(client && stat != DEAD && !QDELETED(src))
+		// InStasis() identifies skipped Life ticks. The icon stays on for the whole treatment.
+		set_hud_status(STASIS_STRING, stasis_value > 1, "Your biological functions are slowed. You can't interact with much in this state.")
+
+/mob/living/carbon/human/UpdateStasis()
+	..()
+	update_stasis_hud_status()
+
+/mob/living/carbon/human/proc/update_pose_hud_status()
+	if(client && stat != DEAD && !QDELETED(src))
+		set_hud_status(POSING_STRING, !!pose, SPAN_NOTICE("You are posing. Your current pose is \"[pose]\""))
+
+/mob/living/carbon/human/proc/set_hud_status(key, enabled, message)
+	var/atom/movable/screen/status/existing = LAZYACCESS(status_overlays, key)
+	if(enabled)
+		if(!existing)
+			add_status_to_hud(key, message)
+		else if(existing.status_message != message)
+			existing.status_message = message
+			hud_used?.toolbar?.update_statuses(src)
+	else if(existing)
+		remove_status_from_hud(key)
+
 #undef DRUNK_STRING
 #undef BLEEDING_STRING
 #undef POSING_STRING
 #undef STASIS_STRING
+
 
 /mob/living/carbon/human/proc/add_status_to_hud(var/set_overlay, var/set_status_message)
 	var/atom/movable/screen/status/new_status = new /atom/movable/screen/status(null, ui_style2icon(client.prefs.UI_style), set_overlay, set_status_message)
@@ -1250,14 +1258,15 @@
 		new_status.invisibility = INVISIBILITY_ABSTRACT
 	client.screen += new_status
 	LAZYSET(status_overlays, set_overlay, new_status)
-	SEND_SIGNAL(src, COMSIG_HUMAN_HUD_STATUS_CHANGED)
+	hud_used?.toolbar?.update_statuses(src)
 
 /mob/living/carbon/human/proc/remove_status_from_hud(key)
 	var/atom/movable/screen/status/status = status_overlays[key]
 	client.screen -= status
 	qdel(status)
 	status_overlays -= key
-	SEND_SIGNAL(src, COMSIG_HUMAN_HUD_STATUS_CHANGED)
+	UNSETEMPTY(status_overlays)
+	hud_used?.toolbar?.update_statuses(src)
 
 /mob/living/carbon/human/proc/get_status_loc(var/placement)
 	var/col = ((placement - 1)%(13)) + 1

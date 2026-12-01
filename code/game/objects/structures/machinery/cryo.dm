@@ -309,7 +309,7 @@
 										SPAN_NOTICE("<span class='notice'>You put [L] into [src]."), vision_distance = 3)
 
 				if(user.pulling == L)
-					user.pulling = null
+					user.stop_pulling()
 			addtimer(CALLBACK(src, TYPE_PROC_REF(/atom, update_icon)), 2.5 SECONDS)
 
 /obj/structure/machinery/atmospherics/unary/cryo_cell/update_icon(var/only_pickle = FALSE)

@@ -78,7 +78,7 @@
 					occupant.vessel.trans_to_obj(beaker, pumped + 1)
 					if(occupant.intoxication)
 						//Removes alcohol in the bloodstream if present
-						occupant.intoxication -= min(occupant.intoxication, (seconds_per_tick * intoxication_removal_rate))
+						occupant.set_intoxication(occupant.intoxication - min(occupant.intoxication, (seconds_per_tick * intoxication_removal_rate)))
 		else
 			toggle_filter()
 	if(pump)

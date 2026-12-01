@@ -119,7 +119,7 @@
 	if (occupant)
 		to_chat(usr, SPAN_WARNING("The scanner is already occupied!"))
 		return
-	usr.pulling = null
+	usr.stop_pulling()
 	usr.client.perspective = EYE_PERSPECTIVE
 	usr.client.eye = src
 	usr.forceMove(src)

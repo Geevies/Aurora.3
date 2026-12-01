@@ -188,7 +188,7 @@
 	if(ismob(pulledby))
 		var/mob/M = pulledby
 		if(M.pulling == src)
-			M.pulling = null
+			M.stop_pulling()
 		pulledby = null
 
 	QDEL_NULL(bound_overlay)
