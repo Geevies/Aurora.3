@@ -31,7 +31,7 @@
 	color_type - a typepath (subtyped from /datum/client_color)
 	returns true if instance was found, false otherwise
 */
-/mob/proc/remove_client_color(color_type, remove_disability = FALSE)
+/mob/proc/remove_client_color(color_type, remove_disability = FALSE, fade_to_default = FALSE)
 	if(!ispath(/datum/client_color))
 		return FALSE
 
@@ -45,7 +45,7 @@
 			client_colors -= CC
 			qdel(CC)
 			break
-	update_client_color()
+	update_client_color(fade_to_default = fade_to_default)
 	return result
 
 
@@ -53,11 +53,14 @@
 	Resets the mob's client.color to null, and then sets it to the highest priority
 	client_color datum, if one exists
 */
-/mob/proc/update_client_color(no_animate = FALSE)
+/mob/proc/update_client_color(no_animate = FALSE, fade_to_default = FALSE)
 	if(!client)
 		return
 	if(!client_colors.len)
-		client.color = null
+		if(fade_to_default && !no_animate)
+			animate(client, color = null, time = 1 SECONDS)
+		else
+			client.color = null
 		return
 	var/list/c = list(1,0,0, 0,1,0, 0,0,1) //Star at normal
 	for(var/datum/client_color/CC in client_colors)

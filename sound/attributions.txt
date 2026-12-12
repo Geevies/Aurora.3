@@ -228,3 +228,18 @@ sound/items/movement/gear_jiggle1 to 4.ogg -- github.com/budg3/CDDA-Soundpack/en
 sound/items/rattle_* --
 sound/effects/creatures/spider_walk.ogg -- https://freesound.org/people/dasrealized/sounds/266014, licensed under CC0
 ATTRIBUTIONS SECTOR END
+
+ATTRIBUTIONS SECTION START
+sound/effects/interdiction/cc0/spacecraft_hum.ogg - "ambient spacecraft hum" by AlaskaRobotics, CC0 1.0. The public Freesound audio was downmixed to mono, crossfaded for looping, and level-matched. https://freesound.org/people/AlaskaRobotics/sounds/221570/
+sound/effects/interdiction/cc0/alien_fleet_loop.ogg - "Alien Ship Idle Loop" by Qvantor, CC0 1.0. The public Freesound audio was downmixed to mono, crossfaded for looping, and level-matched. https://freesound.org/people/Qvantor/sounds/883868/
+sound/effects/interdiction/field_charge_loop.ogg - "Force field electric hum" by Hansjörg Malthaner (https://opengameart.org/users/varkalandar), used under CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/). The sustained portion was downmixed to mono, crossfaded for looping, and level-matched. https://opengameart.org/content/force-field-electric-hum
+ATTRIBUTIONS SECTION END
+
+ATTRIBUTIONS SECTION START
+sound/effects/interdiction/cc-by-4.0/magnetic_implosion.ogg - "Magnetic Implosion" by Zeno Sounds (zenosounds), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). The public Freesound audio was shortened, downmixed to mono, faded, and level-matched. https://freesound.org/people/zenosounds/sounds/877695/
+sound/effects/interdiction/cc-by-4.0/blackhole_inhale.ogg - "Blackhole Inhale" by Zeno Sounds (zenosounds), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). The public Freesound audio was shortened, downmixed to mono, faded, and level-matched. https://freesound.org/people/zenosounds/sounds/877689/
+ATTRIBUTIONS SECTION END
+
+ATTRIBUTIONS SECTION START
+sound/effects/interdiction/enter_darkness.ogg - "Enter Darkness" (2009) by Waterflame, CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/). Converted from the official Newgrounds release to OGG, level-matched, and given short edge fades. https://www.newgrounds.com/audio/listen/1598900
+ATTRIBUTIONS SECTION END

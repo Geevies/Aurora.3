@@ -97,3 +97,15 @@
 							"/obj/item/stock_parts/capacitor" = 1,
 							"/obj/item/stack/cable_coil" = 1,
 							"/obj/item/stock_parts/console_screen" = 1)
+
+/obj/item/circuitboard/bluespace_interdictor
+	name = T_BOARD("bluespace interdictor")
+	build_path = /obj/structure/machinery/bluespace_interdictor
+	board_type = BOARD_MACHINE
+	origin_tech = list(TECH_DATA = 4, TECH_BLUESPACE = 4, TECH_ENGINEERING = 3)
+	req_components = list(
+		"/obj/item/bluespace_crystal" = 2,
+		"/obj/item/stock_parts/capacitor" = 2,
+		"/obj/item/stock_parts/micro_laser" = 1,
+		"/obj/item/stack/cable_coil" = 5
+	)

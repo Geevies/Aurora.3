@@ -46,6 +46,8 @@
 
 	/// Weakref to the beacon that potentially spawned us.
 	var/datum/weakref/parent_beacon
+	/// Set by the bluespace interdictor on hivebots drawn from the convoy.
+	var/salvage_type
 
 /mob/living/simple_animal/hostile/hivebot/Initialize(mapload, mob/living/simple_animal/hostile/hivebotbeacon/beacon)
 	. = ..()
@@ -88,6 +90,11 @@
 	if(!current_turf)
 		QDEL_IN(src, 0)
 		return
+
+	if(salvage_type)
+		var/drop_type = salvage_type
+		salvage_type = null
+		new drop_type(current_turf)
 
 	var/robot_gib_type = /obj/effect/decal/cleanable/blood/gibs/robot
 	var/atom/turf_gibs = locate(robot_gib_type) in current_turf
@@ -310,3 +317,111 @@
 		return
 	src.visible_message("\The [src] constructs a hivebot!", "You construct a hivebot!")
 	new /mob/living/simple_animal/hostile/hivebot(get_turf(src))
+
+/mob/living/simple_animal/hostile/hivebot/convoy_hauler
+	name = "hivebot convoy hauler"
+	desc = "A heavily plated cargo drone with a bluespace drive. Its armored hold is loaded with refined materials."
+	icon_state = "hivebotharvester"
+	health = 90
+	maxhealth = 90
+	speed = 6
+	wander = FALSE
+	destroy_surroundings = FALSE
+	var/obj/effect/temp_visual/phase/rift/hivebot_breach/escape/escape_rift
+	var/jump_ready_at
+	var/escaped = FALSE
+
+/mob/living/simple_animal/hostile/hivebot/convoy_hauler/proc/begin_escape(turf/exit_turf)
+	escape_rift = new /obj/effect/temp_visual/phase/rift/hivebot_breach/escape(exit_turf)
+	jump_ready_at = world.time + 25 SECONDS
+
+/mob/living/simple_animal/hostile/hivebot/convoy_hauler/think()
+	// The hauler prioritizes its escape route over pursuing attackers.
+	if(QDELETED(escape_rift) || stat == DEAD || stop_thinking || !canmove || incapacitated() || stance == HOSTILE_STANCE_TIRED)
+		GLOB.move_manager.stop_looping(src)
+		return
+
+	if(loc != escape_rift.loc)
+		GLOB.move_manager.jps_move(src, escape_rift, delay = speed, repath_delay = 1 SECOND, max_path_length = 20, minimum_distance = 0, simulated_only = TRUE, skip_first = TRUE, diagonal_handling = DIAGONAL_REMOVE_CLUNKY)
+		return
+
+	GLOB.move_manager.stop_looping(src)
+	if(world.time < jump_ready_at)
+		return
+
+	escaped = TRUE
+	new /obj/effect/temp_visual/interdiction_particles(get_turf(src))
+	playsound(src, 'sound/effects/teleport.ogg', 34, FALSE, ignore_walls = FALSE)
+	qdel(src)
+
+/mob/living/simple_animal/hostile/hivebot/convoy_hauler/Destroy()
+	QDEL_NULL(escape_rift)
+	return ..()
+
+/obj/item/hivebot_salvage
+	name = "hivebot chassis"
+	desc = "The battered frame of a hivebot, with steel plates and glass panels still fastened to it."
+	icon = 'icons/obj/robot_parts.dmi'
+	icon_state = "chest"
+	w_class = WEIGHT_CLASS_NORMAL
+	var/list/salvage_sheets = list(
+		/obj/item/stack/material/steel = 4,
+		/obj/item/stack/material/glass = 4
+	)
+
+/obj/item/hivebot_salvage/mechanics_hints(mob/user, distance, is_adjacent)
+	. = ..()
+	. += "Use a crowbar to pry this apart and recover usable material sheets."
+
+/obj/item/hivebot_salvage/attackby(obj/item/attacking_item, mob/user, params)
+	if(attacking_item.tool_behaviour != TOOL_CROWBAR)
+		return ..()
+
+	to_chat(user, SPAN_NOTICE("You begin prying apart \the [src]."))
+	if(!attacking_item.use_tool(src, user, 2 SECONDS, volume = 50) || QDELETED(src))
+		return TRUE
+
+	var/turf/drop_turf = get_turf(src)
+	if(!drop_turf)
+		return TRUE
+
+	for(var/sheet_type in salvage_sheets)
+		new sheet_type(drop_turf, salvage_sheets[sheet_type])
+	to_chat(user, SPAN_NOTICE("You recover usable materials from \the [src]."))
+	qdel(src)
+	return TRUE
+
+/obj/item/hivebot_salvage/targeting_assembly
+	name = "hivebot targeting assembly"
+	desc = "A damaged targeting module in a steel case, with glass optics and silver contacts."
+	icon_state = "head"
+	salvage_sheets = list(
+		/obj/item/stack/material/steel = 2,
+		/obj/item/stack/material/glass = 2,
+		/obj/item/stack/material/silver = 3
+	)
+
+/obj/item/hivebot_salvage/rapid_fire_assembly
+	name = "hivebot rapid-fire assembly"
+	desc = "A reinforced hivebot weapons assembly with gold circuitry and a sealed phoron reservoir."
+	icon_state = "head"
+	salvage_sheets = list(
+		/obj/item/stack/material/steel = 4,
+		/obj/item/stack/material/glass = 4,
+		/obj/item/stack/material/plasteel = 4,
+		/obj/item/stack/material/gold = 3,
+		/obj/item/stack/material/phoron = 4
+	)
+
+/obj/item/hivebot_salvage/armored_core
+	name = "hivebot armored core"
+	desc = "An intact power core encased in plasteel, with gold circuitry and a small phoron reservoir."
+	salvage_sheets = list(
+		/obj/item/stack/material/plasteel = 7,
+		/obj/item/stack/material/gold = 4,
+		/obj/item/stack/material/phoron = 2
+	)
+
+/obj/item/hivebot_salvage/armored_core/convoy
+	name = "hivebot convoy cargo core"
+	desc = "An armored cargo module packed with gold circuitry and sealed phoron reserves."
