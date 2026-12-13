@@ -1,0 +1,10 @@
+#autowiki-filter { margin: 1.25rem 0; }
+#autowiki-filter label { display: block; font-weight: 650; }
+#autowiki-filter input {
+  width: min(100%, 30rem);
+  padding: .5rem .7rem;
+  border-radius: .35rem;
+}
+#autowiki-status { color: var(--muted); margin: .25rem 0; }
+.wiki-content td { vertical-align: top; }
+.wiki-content td ul { margin: 0; padding-left: 1.25rem; }
