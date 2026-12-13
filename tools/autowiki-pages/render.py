@@ -85,6 +85,7 @@ STYLE = """#autowiki-filter { margin: 1.25rem 0; }
   gap: 1rem;
 }
 .autowiki-guns { align-items: stretch; }
+.autowiki-guns > .autowiki-card { display: flex; flex-direction: column; }
 .autowiki-card {
   min-width: 0;
   border: 1px solid var(--edge);
@@ -131,6 +132,7 @@ STYLE = """#autowiki-filter { margin: 1.25rem 0; }
   object-fit: fill;
 }
 .autowiki-card-description { color: var(--muted); margin: .65rem 0; font-size: .9rem; }
+.autowiki-ammo-profiles { margin-top: auto; }
 .autowiki-ammo-profile { margin-top: .75rem; }
 .autowiki-ammo-profile + .autowiki-ammo-profile { border-top: 1px solid var(--edge); padding-top: .75rem; }
 .autowiki-stat-label { overflow-wrap: anywhere; margin: 0 0 .35rem; color: var(--muted); font-size: .82rem; }
@@ -288,7 +290,7 @@ def gun_card(gun, sprites):
         f'<article class="autowiki-card" data-autowiki-entry{(" data-projectile-stats" if any(profile["ap"] for profile in profiles) else "")}>'
         f'<header class="autowiki-card-header">{icon}<h3>{escape(name)}</h3></header>'
         f'<p class="autowiki-card-description">{description}</p>'
-        f'{gun_ammo_profiles(gun, profiles)}</article>'
+        f'<div class="autowiki-ammo-profiles">{gun_ammo_profiles(gun, profiles)}</div></article>'
     )
 
 
