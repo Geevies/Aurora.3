@@ -84,6 +84,7 @@ STYLE = """#autowiki-filter { margin: 1.25rem 0; }
   align-items: start;
   gap: 1rem;
 }
+.autowiki-guns { align-items: stretch; }
 .autowiki-card {
   min-width: 0;
   border: 1px solid var(--edge);
@@ -134,10 +135,10 @@ STYLE = """#autowiki-filter { margin: 1.25rem 0; }
 .autowiki-ammo-profile + .autowiki-ammo-profile { border-top: 1px solid var(--edge); padding-top: .75rem; }
 .autowiki-stat-label { overflow-wrap: anywhere; margin: 0 0 .35rem; color: var(--muted); font-size: .82rem; }
 .autowiki-stat-label strong { color: var(--text); }
-.autowiki-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 4.2rem), 1fr)); gap: .45rem; margin: 0; }
-.autowiki-stats div { background: var(--background); border-radius: .35rem; padding: .35rem .55rem; }
+.autowiki-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .45rem; margin: 0; }
+.autowiki-stats div { min-height: 3.25rem; background: var(--background); border-radius: .35rem; padding: .35rem .55rem; }
 .autowiki-stats dt { color: var(--muted); font-size: .75rem; }
-.autowiki-stats dd { margin: 0; color: var(--aurora); font-weight: 700; font-variant-numeric: tabular-nums; }
+.autowiki-stats dd { margin: 0; color: var(--aurora); font-weight: 700; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .autowiki-card details { margin-top: .45rem; border-top: 1px solid var(--edge); padding-top: .45rem; }
 .autowiki-card summary { cursor: pointer; color: var(--aurora); font-size: .86rem; }
 .autowiki-card details ul { margin: .45rem 0 0; padding-left: 1.15rem; font-size: .85rem; }
@@ -246,16 +247,17 @@ def ammo_profile(profile, capacities):
     suffix = f" · {escape(projectile)}" if projectile else ""
     damage, ap = stat_values(profile)
     counts = capacities.get(magazine)
-    ammo = ""
+    ammo = "—"
     if counts:
         count = " or ".join(sorted(counts, key=lambda value: (not value.isdecimal(), int(value) if value.isdecimal() else value)))
         unit = "round" if count == "1" else "rounds"
-        ammo = f'<div><dt>Ammo</dt><dd>{escape(count)} {unit}</dd></div>'
+        ammo = f"{count} {unit}"
     return (
         '<section class="autowiki-ammo-profile">'
         f'<p class="autowiki-stat-label"><strong>{escape(heading)}</strong>{suffix}</p>'
         f'<dl class="autowiki-stats"><div><dt>Damage</dt><dd>{damage}</dd></div>'
-        f'<div><dt><abbr title="Armor penetration">AP</abbr></dt><dd>{ap}</dd></div>{ammo}</dl></section>'
+        f'<div><dt><abbr title="Armor penetration">AP</abbr></dt><dd>{ap}</dd></div>'
+        f'<div><dt>Ammo</dt><dd>{escape(ammo)}</dd></div></dl></section>'
     )
 
 
