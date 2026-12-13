@@ -41,9 +41,7 @@ STYLE = """#autowiki-filter { margin: 1.25rem 0; }
   font: inherit;
 }
 #autowiki-status { color: var(--muted); margin: .25rem 0; }
-.wiki-content td { vertical-align: top; }
-.wiki-content td ul { margin: 0; padding-left: 1.25rem; }
-.autowiki-guns {
+.autowiki-guns, .autowiki-recipes {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
   align-items: start;
@@ -77,7 +75,6 @@ STYLE = """#autowiki-filter { margin: 1.25rem 0; }
   object-fit: contain;
   image-rendering: pixelated;
 }
-.autowiki-recipe-icon { width: 2.1rem; height: 2.1rem; padding: .1rem; margin-right: .45rem; vertical-align: middle; }
 .autowiki-card-description { color: var(--muted); margin: .65rem 0; font-size: .9rem; }
 .autowiki-stat-label { overflow-wrap: anywhere; margin: .75rem 0 .35rem; color: var(--muted); font-size: .78rem; }
 .autowiki-stats { display: grid; grid-template-columns: 1fr 1fr; gap: .45rem; margin: 0 0 .75rem; }
@@ -88,6 +85,11 @@ STYLE = """#autowiki-filter { margin: 1.25rem 0; }
 .autowiki-card summary { cursor: pointer; color: var(--aurora); font-size: .86rem; }
 .autowiki-card details ul { margin: .45rem 0 0; padding-left: 1.15rem; font-size: .85rem; }
 .autowiki-card details li { margin: .25rem 0; }
+.autowiki-recipe-facts { margin: .8rem 0 0; }
+.autowiki-recipe-facts dt { color: var(--muted); font-size: .78rem; font-weight: 650; }
+.autowiki-recipe-facts dd { margin: .15rem 0 .65rem; font-size: .9rem; }
+.autowiki-recipe-facts ul { margin: 0; padding-left: 1.15rem; }
+.autowiki-recipe-warning { margin: .65rem 0 0; color: var(--muted); font-size: .8rem; }
 """
 
 
@@ -116,7 +118,7 @@ def magazine_list(gun):
     return f'<details><summary>Compatible magazines</summary><ul>{"".join(entries)}</ul></details>' if entries else ""
 
 
-def sprite(entry, sprites, recipe=False):
+def sprite(entry, sprites):
     if not entry.has("icon"):
         return ""
     key = asset_key(f'Autowiki-{entry.get("icon").value.strip()}.png')
@@ -126,8 +128,7 @@ def sprite(entry, sprites, recipe=False):
     file = record["file"]
     if not re.fullmatch(r"[a-f0-9]{64}\.png", file):
         raise ValueError(f"Invalid sprite filename: {file}")
-    classes = "autowiki-sprite autowiki-recipe-icon" if recipe else "autowiki-sprite"
-    return f'<span class="{classes}"><img src="assets/autowiki-sprites/{file}" alt="" loading="lazy" decoding="async"></span>'
+    return f'<span class="autowiki-sprite"><img src="assets/autowiki-sprites/{file}" alt="" loading="lazy" decoding="async"></span>'
 
 
 def projectile_profiles(gun):
@@ -191,18 +192,37 @@ def gun_section(guns, sprites):
     )
 
 
-def table(title, anchor, headings, entries):
-    header = "".join(f'<th scope="col">{name}</th>' for name in headings)
-    body = []
-    for name, icon, *details in entries:
-        cells = "".join(f"<td>{value or '—'}</td>" for value in details)
-        body.append(f'<tr data-autowiki-entry><th scope="row">{icon}{escape(name)}</th>{cells}</tr>')
+def recipe_list(value):
+    if not value:
+        return "—"
+    items = re.split(r", (?=\d+(?:\.\d+)?[xu] )", value)
+    return "<ul>" + "".join(f"<li>{escape(item)}</li>" for item in items) + "</ul>"
+
+
+def recipe_card(recipe, sprites, unverified):
+    name = field(recipe, "name")
+    icon = sprite(recipe, sprites)
+    ingredients = recipe_list(field(recipe, "ingredients"))
+    appliances = escape(field(recipe, "appliances") or "—")
+    reagents = recipe_list(field(recipe, "result_reagents"))
+    warning = ""
+    if name.casefold() in unverified:
+        warning = '<p class="autowiki-recipe-warning">Result reagents unverified due to a reagent-mixing error in the generator.</p>'
     return (
-        f'<h2 id="{anchor}">{title} ({len(entries)})</h2>'
-        f'<div class="table-scroll" role="region" aria-labelledby="{anchor}" tabindex="0">'
-        f'<table aria-labelledby="{anchor}"><thead><tr>{header}</tr></thead>'
-        f'<tbody>{"".join(body)}</tbody></table></div>'
+        '<article class="autowiki-card autowiki-recipe" data-autowiki-entry>'
+        f'<header class="autowiki-card-header">{icon}<h3>{escape(name)}</h3></header>'
+        f'<dl class="autowiki-recipe-facts"><dt>Ingredients</dt><dd>{ingredients}</dd>'
+        f'<dt>Appliances</dt><dd>{appliances}</dd></dl>'
+        f'<details><summary>Result reagents</summary>{reagents}</details>{warning}</article>'
     )
+
+
+def recipe_section(recipes, sprites, unverified):
+    cards = "\n".join(
+        recipe_card(recipe, sprites, unverified)
+        for recipe in sorted(recipes, key=lambda recipe: field(recipe, "name").casefold())
+    )
+    return f'<h2 id="recipes">Food recipes ({len(recipes)})</h2><div class="autowiki-recipes">{cards}</div>'
 
 
 def add_tab(html, prefix):
@@ -229,15 +249,8 @@ def render(site, edits, revision, date, unverified=()):
         '<p>Existing sprites from the Aurora wiki. <a href="assets/autowiki-sprites/sources.json">Sprite sources</a></p>'
         if sprites else ""
     )
-    recipes = []
-    for recipe in templates(content[RECIPES], "Autowiki/FoodRecipe"):
-        name = field(recipe, "name")
-        result = escape(field(recipe, "result_reagents"))
-        if name.casefold() in unverified:
-            result = (result + "<br>" if result else "") + "<small>Unverified. The generator logged a reagent-mixing error.</small>"
-        recipes.append((name, sprite(recipe, sprites, recipe=True), escape(field(recipe, "ingredients")),
-                        escape(field(recipe, "appliances")), result))
-    if not guns or not recipes or any(not field(gun, "name") for gun in guns) or any(not row[0] for row in recipes):
+    recipes = templates(content[RECIPES], "Autowiki/FoodRecipe")
+    if not guns or not recipes or any(not field(entry, "name") for entry in guns + recipes):
         raise ValueError("The Auto-Wiki output contains an empty section or an unnamed entry.")
     source = f"https://github.com/Geevies/Aurora.3/tree/{revision}"
     output = site / "auto-wiki.html"
@@ -262,7 +275,7 @@ def render(site, edits, revision, date, unverified=()):
   </div>
   <section class="wiki-content">
     {gun_section(guns, sprites)}
-    {table("Food recipes", "recipes", ["Recipe", "Ingredients", "Appliances", "Result reagents"], recipes)}
+    {recipe_section(recipes, sprites, unverified)}
   </section>
 </main>
 <footer><div class="frame footer-inner">

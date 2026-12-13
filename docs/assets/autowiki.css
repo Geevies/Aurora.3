@@ -10,9 +10,7 @@
   font: inherit;
 }
 #autowiki-status { color: var(--muted); margin: .25rem 0; }
-.wiki-content td { vertical-align: top; }
-.wiki-content td ul { margin: 0; padding-left: 1.25rem; }
-.autowiki-guns {
+.autowiki-guns, .autowiki-recipes {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
   align-items: start;
@@ -46,7 +44,6 @@
   object-fit: contain;
   image-rendering: pixelated;
 }
-.autowiki-recipe-icon { width: 2.1rem; height: 2.1rem; padding: .1rem; margin-right: .45rem; vertical-align: middle; }
 .autowiki-card-description { color: var(--muted); margin: .65rem 0; font-size: .9rem; }
 .autowiki-stat-label { overflow-wrap: anywhere; margin: .75rem 0 .35rem; color: var(--muted); font-size: .78rem; }
 .autowiki-stats { display: grid; grid-template-columns: 1fr 1fr; gap: .45rem; margin: 0 0 .75rem; }
@@ -57,3 +54,8 @@
 .autowiki-card summary { cursor: pointer; color: var(--aurora); font-size: .86rem; }
 .autowiki-card details ul { margin: .45rem 0 0; padding-left: 1.15rem; font-size: .85rem; }
 .autowiki-card details li { margin: .25rem 0; }
+.autowiki-recipe-facts { margin: .8rem 0 0; }
+.autowiki-recipe-facts dt { color: var(--muted); font-size: .78rem; font-weight: 650; }
+.autowiki-recipe-facts dd { margin: .15rem 0 .65rem; font-size: .9rem; }
+.autowiki-recipe-facts ul { margin: 0; padding-left: 1.15rem; }
+.autowiki-recipe-warning { margin: .65rem 0 0; color: var(--muted); font-size: .8rem; }
