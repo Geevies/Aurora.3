@@ -15,6 +15,7 @@ from fetch_sprites import asset_key
 
 GUNS = "Template:Autowiki/Content/GunData"
 RECIPES = "Template:Autowiki/Content/FoodRecipeData"
+SITE_STYLESHEET = re.compile(r'(<link rel="stylesheet" href="(?:\.\./)?assets/site\.css)(?:\?v=[a-f0-9]+)?(">)')
 NAV = re.compile(r'<nav aria-label="Primary">.*?</nav>')
 GUN_CATEGORIES = (
     ("sidearms", "Sidearms"),
@@ -433,8 +434,11 @@ def render(site, edits, revision, date, recipe_sources, unverified=()):
     if not guns or not recipes or any(not field(entry, "name") for entry in guns + recipes):
         raise ValueError("The Auto-Wiki output contains an empty section or an unnamed entry.")
     source = f"https://github.com/Geevies/Aurora.3/tree/{revision}"
+    site_style_version = hashlib.sha256((site / "assets/site.css").read_bytes()).hexdigest()[:12]
+    site_style_link = rf"\g<1>?v={site_style_version}\2"
     directory = site / "articles.html"
     header = directory.read_text(encoding="utf-8").split('<main id="main"', 1)[0]
+    header = SITE_STYLESHEET.sub(site_style_link, header)
     header = add_tab(header, "").replace('<a href="auto-wiki.html">', '<a href="auto-wiki.html" aria-current="page">')
     pages = (
         ("auto-wiki.html", "Auto-Wiki", "", choices(sprites)),
@@ -476,6 +480,7 @@ def render(site, edits, revision, date, recipe_sources, unverified=()):
             continue
         original = page.read_text(encoding="utf-8")
         updated = add_tab(original, "" if page.parent == site else "../")
+        updated = SITE_STYLESHEET.sub(site_style_link, updated)
         if updated != original:
             page.write_text(updated, encoding="utf-8", newline="\n")
     for asset in ("autowiki-selector.css", "autowiki-catalog.js"):
