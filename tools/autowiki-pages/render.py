@@ -419,6 +419,8 @@ def render(site, edits, revision, date, recipe_sources, unverified=()):
     sprites = json.loads(manifest.read_text(encoding="utf-8")) if manifest.is_file() else {}
     sheet_manifest = site / "assets/autowiki-sprites/food-sheets.json"
     sheets = json.loads(sheet_manifest.read_text(encoding="utf-8"))["recipes"] if sheet_manifest.is_file() else {}
+    styles = STYLE + sheet_css(sheets)
+    style_version = hashlib.sha256(styles.encode()).hexdigest()[:12]
     sprite_credit = (
         '<p>Existing sprites from the Aurora wiki. <a href="assets/autowiki-sprites/sources.json">Sprite sources</a></p>'
         if sprites else ""
@@ -445,7 +447,7 @@ def render(site, edits, revision, date, recipe_sources, unverified=()):
         links = (
             '<link rel="stylesheet" href="assets/autowiki-selector.css">'
             if path == "auto-wiki.html" else
-            '<link rel="stylesheet" href="assets/autowiki.css">\n'
+            f'<link rel="stylesheet" data-autowiki-styles href="assets/autowiki.css?v={style_version}">\n'
             '<script type="module" src="assets/autowiki-catalog.js"></script>'
         )
         page_header = header.replace("<title>All articles", f"<title>{title}", 1).replace("</head>", f"{links}\n</head>", 1)
@@ -476,7 +478,7 @@ def render(site, edits, revision, date, recipe_sources, unverified=()):
             page.write_text(updated, encoding="utf-8", newline="\n")
     for asset in ("autowiki-selector.css", "autowiki-catalog.js"):
         (site / "assets" / asset).write_bytes(Path(__file__).with_name(asset).read_bytes())
-    (site / "assets/autowiki.css").write_text(STYLE + sheet_css(sheets), encoding="utf-8", newline="\n")
+    (site / "assets/autowiki.css").write_text(styles, encoding="utf-8", newline="\n")
     print(f"Rendered {len(guns)} guns and {len(recipes)} food recipes.")
 
 
