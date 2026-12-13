@@ -369,13 +369,11 @@ def render(site, edits, revision, date, recipe_sources, unverified=()):
             '<script type="module" src="assets/autowiki-catalog.js"></script>'
         )
         page_header = header.replace("<title>All articles", f"<title>{title}", 1).replace("</head>", f"{links}\n</head>", 1)
-        back = "" if path == "auto-wiki.html" else '<p class="breadcrumb"><a href="auto-wiki.html">Auto-Wiki</a></p>'
-        intro = f"<p>{subtitle}</p>" if subtitle else ""
+        back = "" if path == "auto-wiki.html" else '  <p class="breadcrumb"><a href="auto-wiki.html">Auto-Wiki</a></p>\n'
+        intro = f"\n    <p>{subtitle}</p>" if subtitle else ""
         body = f"""<main id="main" class="frame article-page" tabindex="-1">
-  {back}
-  <div class="article-heading">
-    <h1>{title}</h1>
-    {intro}
+{back}  <div class="article-heading">
+    <h1>{title}</h1>{intro}
   </div>
   {content}
 </main>
