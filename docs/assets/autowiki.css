@@ -10,6 +10,21 @@
   font: inherit;
 }
 #autowiki-status { color: var(--muted); margin: .25rem 0; }
+.autowiki-categories { display: flex; flex-wrap: wrap; gap: .5rem; }
+.autowiki-categories a {
+  padding: .35rem .6rem;
+  border: 1px solid var(--edge);
+  border-radius: .45rem;
+  background: var(--surface);
+  color: var(--muted);
+  text-decoration: none;
+}
+.autowiki-categories a:hover, .autowiki-categories a[aria-current] {
+  border-color: var(--aurora);
+  color: var(--aurora);
+}
+.autowiki-categories a span { margin-left: .35rem; font-size: .76rem; }
+.autowiki-category { margin-top: 1.3rem; }
 .autowiki-guns, .autowiki-recipes {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));

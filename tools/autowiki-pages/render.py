@@ -3,6 +3,7 @@
 import argparse
 import json
 import re
+from collections import defaultdict
 from html import escape
 from pathlib import Path
 
@@ -14,21 +15,41 @@ from fetch_sprites import asset_key
 GUNS = "Template:Autowiki/Content/GunData"
 RECIPES = "Template:Autowiki/Content/FoodRecipeData"
 NAV = re.compile(r'<nav aria-label="Primary">.*?</nav>')
-SCRIPT = """const filter = document.querySelector("#autowiki-filter");
-const rows = [...document.querySelectorAll("[data-autowiki-entry]")];
-const entries = rows.map((row) => [row, row.textContent.toLocaleLowerCase()]);
-const status = document.querySelector("#autowiki-status");
-filter.hidden = false;
-filter.addEventListener("input", () => {
-  const terms = filter.querySelector("input").value.toLocaleLowerCase().trim().split(/\\s+/);
-  let visible = 0;
-  for (const [row, text] of entries) {
-    row.hidden = !terms.every((term) => text.includes(term));
-    if (!row.hidden) visible++;
-  }
-  status.textContent = `${visible} of ${rows.length} entries`;
-});
-"""
+GUN_CATEGORIES = (
+    ("sidearms", "Sidearms"),
+    ("automatics", "Automatic firearms"),
+    ("rifles", "Rifles & precision guns"),
+    ("shotguns", "Shotguns"),
+    ("heavy-ballistic", "Heavy ballistic weapons"),
+    ("lasers", "Lasers & energy rifles"),
+    ("utility-energy", "Stun & utility energy guns"),
+    ("other-energy", "Other energy weapons"),
+    ("mining", "Kinetic accelerators & mining tools"),
+    ("launchers", "Launchers"),
+    ("props", "Props & training"),
+    ("other-guns", "Other guns"),
+)
+FOOD_GROUPS = (
+    ("breads", "Bread & dough", {"breads"}),
+    ("burgers", "Burgers & sandwiches", {"burger"}),
+    ("baked", "Baked dishes & pizza", {"baked", "pizza"}),
+    ("meat", "Meat & grilled dishes", {"meat", "grill"}),
+    ("seafood", "Fish & seafood", {"fish"}),
+    ("fried", "Fried dishes", {"fryer"}),
+    ("soups", "Soups & stews", {"soup"}),
+    ("pasta", "Noodles & pasta", {"noodles"}),
+    ("eggs", "Egg dishes", {"eggs"}),
+    ("sweets", "Pastries, sweets & confectionery", {"pastries", "confections"}),
+    ("mixed", "Mixed dishes", {"mix"}),
+    ("human", "Human cuisine", {"human", "mexican"}),
+    ("tajara", "Tajara cuisine", {"tajara"}),
+    ("unathi", "Unathi cuisine", {"unathi"}),
+    ("skrell", "Skrell cuisine", {"skrell"}),
+    ("vaurca", "Vaurca cuisine", {"vaurca"}),
+    ("dionae", "Dionae cuisine", {"dionae"}),
+    ("preparations", "Ingredients & preparations", {"ingredients", "processed"}),
+    ("other-recipes", "Other recipes", set()),
+)
 STYLE = """#autowiki-filter { margin: 1.25rem 0; }
 #autowiki-filter label { display: block; font-weight: 650; }
 #autowiki-filter input {
@@ -41,6 +62,21 @@ STYLE = """#autowiki-filter { margin: 1.25rem 0; }
   font: inherit;
 }
 #autowiki-status { color: var(--muted); margin: .25rem 0; }
+.autowiki-categories { display: flex; flex-wrap: wrap; gap: .5rem; }
+.autowiki-categories a {
+  padding: .35rem .6rem;
+  border: 1px solid var(--edge);
+  border-radius: .45rem;
+  background: var(--surface);
+  color: var(--muted);
+  text-decoration: none;
+}
+.autowiki-categories a:hover, .autowiki-categories a[aria-current] {
+  border-color: var(--aurora);
+  color: var(--aurora);
+}
+.autowiki-categories a span { margin-left: .35rem; font-size: .76rem; }
+.autowiki-category { margin-top: 1.3rem; }
 .autowiki-guns, .autowiki-recipes {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
@@ -182,14 +218,34 @@ def gun_card(gun, sprites):
     )
 
 
-def gun_section(guns, sprites):
-    cards = "\n".join(gun_card(gun, sprites) for gun in sorted(guns, key=lambda gun: field(gun, "name").casefold()))
-    return (
-        f'<h2 id="guns">Guns ({len(guns)})</h2>'
-        '<p>Base values per projectile. Ammo and fire modes can change damage and armor penetration. '
-        'Open <strong>Loadouts</strong> to compare the available values.</p>'
-        f'<div class="autowiki-guns">{cards}</div>'
-    )
+def gun_category(gun):
+    path = field(gun, "source_type").removeprefix("/obj/item/gun/").split("/")
+    root, family = (path + [""])[:2]
+    if root == "bang" or family in {"lasertag", "practice"}:
+        return "props"
+    if root == "launcher":
+        return "launchers"
+    if root == "custom_ka" or family in {"plasmacutter", "kinetic_accelerator", "mining"}:
+        return "mining"
+    if root == "energy":
+        if family in {"laser", "lasercannon", "rifle", "sniperrifle", "pulse", "repeater", "mountedplasma"}:
+            return "lasers"
+        if family in {"taser", "stunrevolver", "temperature", "freeze", "floragun", "gravity_gun", "net"}:
+            return "utility-energy"
+        return "other-energy"
+    if root == "projectile":
+        if family in {"pistol", "revolver", "colt", "deagle", "gyropistol", "improvised_handgun",
+                      "peac", "silenced", "xanupistol", "dartgun", "tanto"}:
+            return "sidearms"
+        if family == "automatic":
+            return "automatics"
+        if family == "shotgun":
+            return "shotguns"
+        if family in {"cannon", "gauss", "nuke", "plasma", "recoilless_rifle"}:
+            return "heavy-ballistic"
+        if family:
+            return "rifles"
+    return "other-guns"
 
 
 def recipe_list(value):
@@ -217,12 +273,52 @@ def recipe_card(recipe, sprites, unverified):
     )
 
 
-def recipe_section(recipes, sprites, unverified):
-    cards = "\n".join(
-        recipe_card(recipe, sprites, unverified)
-        for recipe in sorted(recipes, key=lambda recipe: field(recipe, "name").casefold())
+def recipe_category(recipe, sources):
+    group = sources.get(field(recipe, "source_type"))
+    return next((key for key, _, groups in FOOD_GROUPS if group in groups), "other-recipes")
+
+
+def catalog(entries, categories, group_of, card_for, kind, label):
+    grouped = defaultdict(list)
+    for entry in sorted(entries, key=lambda entry: field(entry, "name").casefold()):
+        grouped[group_of(entry)].append(entry)
+    links = []
+    sections = []
+    for key, name in categories:
+        group = grouped[key]
+        if not group:
+            continue
+        links.append(f'<a href="#{key}">{escape(name)} <span>{len(group)}</span></a>')
+        cards = "\n".join(card_for(entry) for entry in group)
+        sections.append(
+            f'<section class="autowiki-category" id="{key}" data-autowiki-category>'
+            f'<h2>{escape(name)} ({len(group)})</h2><div class="autowiki-{kind}">{cards}</div></section>'
+        )
+    return f"""<div data-autowiki-catalog>
+  <nav class="autowiki-categories" aria-label="{label} categories">{"".join(links)}</nav>
+  <div id="autowiki-filter" hidden>
+    <label for="autowiki-query">Find {label.lower()}</label>
+    <input id="autowiki-query" type="search" autocomplete="off">
+    <p id="autowiki-status" role="status"></p>
+  </div>
+  <div class="wiki-content">{"".join(sections)}</div>
+</div>"""
+
+
+def choices(sprites):
+    items = (
+        ("guns", "guns", "Guns", "Compare damage, armor penetration, and ammunition.", "autowiki-laser carbine.png"),
+        ("recipes", "food", "Food recipes", "Browse dishes by category and see what to cook with.", "autowiki-cuban fish sandwich.png"),
     )
-    return f'<h2 id="recipes">Food recipes ({len(recipes)})</h2><div class="autowiki-recipes">{cards}</div>'
+    cards = []
+    for anchor, route, title, description, sprite_key in items:
+        record = sprites.get(sprite_key)
+        image = f'<img src="assets/autowiki-sprites/{record["file"]}" alt="">' if record else ""
+        cards.append(
+            f'<a class="autowiki-choice" id="{anchor}" href="auto-wiki-{route}.html">'
+            f'{image}<h2>{title}</h2><p>{description}</p><span>Browse {title.lower()} →</span></a>'
+        )
+    return f'<nav class="autowiki-choices" aria-label="Choose an Auto-Wiki catalog">{"".join(cards)}</nav>'
 
 
 def add_tab(html, prefix):
@@ -237,7 +333,7 @@ def add_tab(html, prefix):
     return NAV.sub(update, html, count=1)
 
 
-def render(site, edits, revision, date, unverified=()):
+def render(site, edits, revision, date, recipe_sources, unverified=()):
     updates = [json.loads(line) for line in edits.read_text(encoding="utf-8-sig").splitlines() if line.strip()]
     content = {entry["title"]: entry["text"] for entry in updates}
     if len(updates) != 2 or content.keys() != {GUNS, RECIPES}:
@@ -253,48 +349,55 @@ def render(site, edits, revision, date, unverified=()):
     if not guns or not recipes or any(not field(entry, "name") for entry in guns + recipes):
         raise ValueError("The Auto-Wiki output contains an empty section or an unnamed entry.")
     source = f"https://github.com/Geevies/Aurora.3/tree/{revision}"
-    output = site / "auto-wiki.html"
     directory = site / "articles.html"
     header = directory.read_text(encoding="utf-8").split('<main id="main"', 1)[0]
     header = add_tab(header, "").replace('<a href="auto-wiki.html">', '<a href="auto-wiki.html" aria-current="page">')
-    header = header.replace("<title>All articles", "<title>Auto-Wiki", 1)
-    header = header.replace(
-        "</head>", '  <link rel="stylesheet" href="assets/autowiki.css">\n'
-        '  <script type="module" src="assets/autowiki.js"></script>\n</head>', 1
+    pages = (
+        ("auto-wiki.html", "Auto-Wiki", "", choices(sprites)),
+        ("auto-wiki-guns.html", "Guns", "Base damage and armor penetration by projectile and loadout.",
+         catalog(guns, GUN_CATEGORIES, gun_category, lambda entry: gun_card(entry, sprites), "guns", "Guns")),
+        ("auto-wiki-food.html", "Food recipes", "Ingredients, appliances, and result reagents.",
+         catalog(recipes, [(key, label) for key, label, _ in FOOD_GROUPS], lambda entry: recipe_category(entry, recipe_sources),
+                 lambda entry: recipe_card(entry, sprites, unverified), "recipes", "Recipes")),
     )
-    body = f"""<main id="main" class="frame article-page" tabindex="-1">
+    for path, title, subtitle, content in pages:
+        output = site / path
+        links = (
+            '<link rel="stylesheet" href="assets/autowiki-selector.css">'
+            if path == "auto-wiki.html" else
+            '<link rel="stylesheet" href="assets/autowiki.css">\n'
+            '<script type="module" src="assets/autowiki-catalog.js"></script>'
+        )
+        page_header = header.replace("<title>All articles", f"<title>{title}", 1).replace("</head>", f"{links}\n</head>", 1)
+        back = "" if path == "auto-wiki.html" else '<p class="breadcrumb"><a href="auto-wiki.html">Auto-Wiki</a></p>'
+        intro = f"<p>{subtitle}</p>" if subtitle else ""
+        body = f"""<main id="main" class="frame article-page" tabindex="-1">
+  {back}
   <div class="article-heading">
-    <h1>Auto-Wiki</h1>
-    <p>In-game gun and food recipe data generated from the historical <a href="{source}">autowiki branch</a> as of <time datetime="{date}">{date}</time>.</p>
+    <h1>{title}</h1>
+    {intro}
   </div>
-  <nav aria-label="Auto-Wiki sections"><a href="#guns">Guns</a> · <a href="#recipes">Food recipes</a></nav>
-  <div id="autowiki-filter" hidden>
-    <label for="autowiki-query">Filter guns and recipes</label>
-    <input id="autowiki-query" type="search" autocomplete="off">
-    <p id="autowiki-status" role="status">{len(guns) + len(recipes)} entries</p>
-  </div>
-  <section class="wiki-content">
-    {gun_section(guns, sprites)}
-    {recipe_section(recipes, sprites, unverified)}
-  </section>
+  {content}
 </main>
 <footer><div class="frame footer-inner">
   <p><a href="index.html">Aurora Information Uplink</a> · <a href="articles.html">All wiki articles</a></p>
-  <div><p><a href="{source}">Auto-Wiki generator and game data at {revision[:10]}</a></p>
+  <div><p><a href="{source}">Auto-Wiki source at {revision[:10]}</a> · <time datetime="{date}">{date}</time></p>
   {sprite_credit}</div>
 </div></footer>
 </body>
 </html>
 """
+        output.write_text(page_header + body, encoding="utf-8", newline="\n")
+    outputs = {site / page[0] for page in pages}
     for page in site.rglob("*.html"):
-        if page == output:
+        if page in outputs:
             continue
         original = page.read_text(encoding="utf-8")
         updated = add_tab(original, "" if page.parent == site else "../")
         if updated != original:
             page.write_text(updated, encoding="utf-8", newline="\n")
-    output.write_text(header + body, encoding="utf-8", newline="\n")
-    (site / "assets/autowiki.js").write_text(SCRIPT, encoding="utf-8", newline="\n")
+    for asset in ("autowiki-selector.css", "autowiki-catalog.js"):
+        (site / "assets" / asset).write_bytes(Path(__file__).with_name(asset).read_bytes())
     (site / "assets/autowiki.css").write_text(STYLE, encoding="utf-8", newline="\n")
     print(f"Rendered {len(guns)} guns and {len(recipes)} food recipes.")
 
@@ -305,8 +408,10 @@ if __name__ == "__main__":
     parser.add_argument("edits", type=Path)
     parser.add_argument("--revision", required=True)
     parser.add_argument("--date", required=True)
+    parser.add_argument("--recipe-sources", type=Path, required=True)
     parser.add_argument("--unverified-result", action="append", default=[], help="flag a recipe result reported in the run log")
     args = parser.parse_args()
     if not re.fullmatch(r"[a-f0-9]{40}", args.revision) or not re.fullmatch(r"\d{4}-\d{2}-\d{2}", args.date):
         parser.error("Expected a full Git commit ID and a source date in YYYY-MM-DD format.")
-    render(args.site, args.edits, args.revision, args.date, {name.casefold() for name in args.unverified_result})
+    sources = json.loads(args.recipe_sources.read_text(encoding="utf-8"))
+    render(args.site, args.edits, args.revision, args.date, sources, {name.casefold() for name in args.unverified_result})
