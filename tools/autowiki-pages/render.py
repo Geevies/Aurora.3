@@ -130,8 +130,11 @@ STYLE = """#autowiki-filter { margin: 1.25rem 0; }
   object-fit: fill;
 }
 .autowiki-card-description { color: var(--muted); margin: .65rem 0; font-size: .9rem; }
-.autowiki-stat-label { overflow-wrap: anywhere; margin: .75rem 0 .35rem; color: var(--muted); font-size: .78rem; }
-.autowiki-stats { display: grid; grid-template-columns: 1fr 1fr; gap: .45rem; margin: 0 0 .75rem; }
+.autowiki-ammo-profile { margin-top: .75rem; }
+.autowiki-ammo-profile + .autowiki-ammo-profile { border-top: 1px solid var(--edge); padding-top: .75rem; }
+.autowiki-stat-label { overflow-wrap: anywhere; margin: 0 0 .35rem; color: var(--muted); font-size: .82rem; }
+.autowiki-stat-label strong { color: var(--text); }
+.autowiki-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 4.2rem), 1fr)); gap: .45rem; margin: 0; }
 .autowiki-stats div { background: var(--background); border-radius: .35rem; padding: .35rem .55rem; }
 .autowiki-stats dt { color: var(--muted); font-size: .75rem; }
 .autowiki-stats dd { margin: 0; color: var(--aurora); font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -160,16 +163,16 @@ def templates(markup, name):
     )
 
 
-def magazine_list(gun):
+def magazine_capacities(gun):
+    capacities = defaultdict(list)
     if not gun.has("ammo_types"):
-        return ""
-    entries = []
+        return capacities
     for magazine in templates(gun.get("ammo_types").value, "Autowiki/AmmoMagazine"):
         name = field(magazine, "name")
         capacity = field(magazine, "capacity")
-        details = f"{name} ({capacity})" if capacity else name
-        entries.append(f"<li>{escape(details)}</li>")
-    return f'<details><summary>Compatible magazines</summary><ul>{"".join(entries)}</ul></details>' if entries else ""
+        if capacity and capacity not in capacities[name]:
+            capacities[name].append(capacity)
+    return capacities
 
 
 def sprite(entry, sprites):
@@ -235,36 +238,55 @@ def stat_values(profile):
     return escape(damage), escape(profile["ap"] + "%" if profile["ap"] else "—")
 
 
+def ammo_profile(profile, capacities):
+    label = profile["loadout"]
+    magazine = label.removeprefix("Magazine: ") if label.startswith("Magazine: ") else ""
+    heading = magazine or label.removeprefix("Casing: ")
+    projectile = profile["name"]
+    suffix = f" · {escape(projectile)}" if projectile else ""
+    damage, ap = stat_values(profile)
+    counts = capacities.get(magazine)
+    ammo = ""
+    if counts:
+        count = " or ".join(sorted(counts, key=lambda value: (not value.isdecimal(), int(value) if value.isdecimal() else value)))
+        unit = "round" if count == "1" else "rounds"
+        ammo = f'<div><dt>Ammo</dt><dd>{escape(count)} {unit}</dd></div>'
+    return (
+        '<section class="autowiki-ammo-profile">'
+        f'<p class="autowiki-stat-label"><strong>{escape(heading)}</strong>{suffix}</p>'
+        f'<dl class="autowiki-stats"><div><dt>Damage</dt><dd>{damage}</dd></div>'
+        f'<div><dt><abbr title="Armor penetration">AP</abbr></dt><dd>{ap}</dd></div>{ammo}</dl></section>'
+    )
+
+
+def gun_ammo_profiles(gun, profiles):
+    capacities = magazine_capacities(gun)
+    comparable = ("name", "damage", "damage_type", "ap")
+    alternatives = {tuple(p[field] for field in comparable) for p in profiles if p["loadout"] != "Default load"}
+    options = [
+        p for p in profiles
+        if p["loadout"] != "Default load" or tuple(p[field] for field in comparable) not in alternatives
+    ]
+    represented = {p["loadout"].removeprefix("Magazine: ") for p in options if p["loadout"].startswith("Magazine: ")}
+    options.extend(
+        {"loadout": f"Magazine: {name}", "name": "", "damage": "", "damage_type": "", "ap": ""}
+        for name in capacities if name not in represented
+    )
+    if not options:
+        options = [{"loadout": "Values unavailable for this gun", "name": "", "damage": "", "damage_type": "", "ap": ""}]
+    return "".join(ammo_profile(option, capacities) for option in options)
+
+
 def gun_card(gun, sprites):
     name = field(gun, "name")
     icon = sprite(gun, sprites)
     description = escape(field(gun, "desc"))
     profiles = projectile_profiles(gun)
-    details = ""
-    status = "Values unavailable for this gun"
-    damage, ap = "—", "—"
-    if profiles:
-        lead = next((profile for profile in profiles if profile["loadout"].startswith("Default")), profiles[0])
-        damage, ap = stat_values(lead)
-        status = lead["loadout"]
-        if lead["name"]:
-            status += f' · {lead["name"]}'
-        items = []
-        for profile in profiles:
-            profile_damage, profile_ap = stat_values(profile)
-            items.append(
-                f'<li><strong>{escape(profile["loadout"])}</strong> · {escape(profile["name"])}'
-                f'<br>{profile_damage} damage · {profile_ap} AP</li>'
-            )
-        details = f'<details><summary>Loadouts ({len(profiles)})</summary><ul>{"".join(items)}</ul></details>'
     return (
         f'<article class="autowiki-card" data-autowiki-entry{(" data-projectile-stats" if any(profile["ap"] for profile in profiles) else "")}>'
         f'<header class="autowiki-card-header">{icon}<h3>{escape(name)}</h3></header>'
         f'<p class="autowiki-card-description">{description}</p>'
-        f'<p class="autowiki-stat-label">{escape(status)}</p><dl class="autowiki-stats">'
-        f'<div><dt>Damage</dt><dd>{damage}</dd></div>'
-        f'<div><dt><abbr title="Armor penetration">AP</abbr></dt><dd>{ap}</dd></div></dl>'
-        f'{details}{magazine_list(gun)}</article>'
+        f'{gun_ammo_profiles(gun, profiles)}</article>'
     )
 
 
@@ -410,7 +432,7 @@ def render(site, edits, revision, date, recipe_sources, unverified=()):
     header = add_tab(header, "").replace('<a href="auto-wiki.html">', '<a href="auto-wiki.html" aria-current="page">')
     pages = (
         ("auto-wiki.html", "Auto-Wiki", "", choices(sprites)),
-        ("auto-wiki-guns.html", "Guns", "Base damage and armor penetration by projectile and loadout.",
+        ("auto-wiki-guns.html", "Guns", "Damage and armor penetration per projectile, with ammo counts for compatible magazines.",
          catalog(guns, GUN_CATEGORIES, gun_category, lambda entry: gun_card(entry, sprites), "guns", "Guns")),
         ("auto-wiki-food.html", "Food recipes", "Ingredients, appliances, and result reagents.",
          catalog(recipes, [(key, label) for key, label, _ in FOOD_GROUPS], lambda entry: recipe_category(entry, recipe_sources),
