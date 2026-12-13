@@ -8,6 +8,8 @@ from pathlib import Path
 
 import mwparserfromhell
 
+from fetch_sprites import asset_key
+
 
 GUNS = "Template:Autowiki/Content/GunData"
 RECIPES = "Template:Autowiki/Content/FoodRecipeData"
@@ -32,11 +34,60 @@ STYLE = """#autowiki-filter { margin: 1.25rem 0; }
 #autowiki-filter input {
   width: min(100%, 30rem);
   padding: .5rem .7rem;
+  border: 1px solid var(--edge);
   border-radius: .35rem;
+  background: var(--surface);
+  color: inherit;
+  font: inherit;
 }
 #autowiki-status { color: var(--muted); margin: .25rem 0; }
 .wiki-content td { vertical-align: top; }
 .wiki-content td ul { margin: 0; padding-left: 1.25rem; }
+.autowiki-guns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  align-items: start;
+  gap: 1rem;
+}
+.autowiki-card {
+  min-width: 0;
+  border: 1px solid var(--edge);
+  border-radius: .65rem;
+  background: var(--surface);
+  padding: .95rem;
+}
+.autowiki-card-header { display: flex; align-items: center; gap: .7rem; }
+.autowiki-card-header h3 { margin: 0; overflow-wrap: anywhere; }
+.autowiki-sprite {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 3.75rem;
+  height: 3.75rem;
+  padding: .35rem;
+  border: 1px solid var(--edge);
+  border-radius: .4rem;
+  background: var(--background);
+}
+.autowiki-sprite img {
+  max-width: 100%;
+  max-height: 100%;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.autowiki-recipe-icon { width: 2.1rem; height: 2.1rem; padding: .1rem; margin-right: .45rem; vertical-align: middle; }
+.autowiki-card-description { color: var(--muted); margin: .65rem 0; font-size: .9rem; }
+.autowiki-stat-label { overflow-wrap: anywhere; margin: .75rem 0 .35rem; color: var(--muted); font-size: .78rem; }
+.autowiki-stats { display: grid; grid-template-columns: 1fr 1fr; gap: .45rem; margin: 0 0 .75rem; }
+.autowiki-stats div { background: var(--background); border-radius: .35rem; padding: .35rem .55rem; }
+.autowiki-stats dt { color: var(--muted); font-size: .75rem; }
+.autowiki-stats dd { margin: 0; color: var(--aurora); font-weight: 700; font-variant-numeric: tabular-nums; }
+.autowiki-card details { margin-top: .45rem; border-top: 1px solid var(--edge); padding-top: .45rem; }
+.autowiki-card summary { cursor: pointer; color: var(--aurora); font-size: .86rem; }
+.autowiki-card details ul { margin: .45rem 0 0; padding-left: 1.15rem; font-size: .85rem; }
+.autowiki-card details li { margin: .25rem 0; }
 """
 
 
@@ -62,15 +113,90 @@ def magazine_list(gun):
         capacity = field(magazine, "capacity")
         details = f"{name} ({capacity})" if capacity else name
         entries.append(f"<li>{escape(details)}</li>")
-    return f'<ul>{"".join(entries)}</ul>' if entries else ""
+    return f'<details><summary>Compatible magazines</summary><ul>{"".join(entries)}</ul></details>' if entries else ""
+
+
+def sprite(entry, sprites, recipe=False):
+    if not entry.has("icon"):
+        return ""
+    key = asset_key(f'Autowiki-{entry.get("icon").value.strip()}.png')
+    record = sprites.get(key)
+    if not record:
+        return ""
+    file = record["file"]
+    if not re.fullmatch(r"[a-f0-9]{64}\.png", file):
+        raise ValueError(f"Invalid sprite filename: {file}")
+    classes = "autowiki-sprite autowiki-recipe-icon" if recipe else "autowiki-sprite"
+    return f'<span class="{classes}"><img src="assets/autowiki-sprites/{file}" alt="" loading="lazy" decoding="async"></span>'
+
+
+def projectile_profiles(gun):
+    if not gun.has("projectile_stats"):
+        return []
+    profiles = []
+    for projectile in templates(gun.get("projectile_stats").value, "Autowiki/ProjectileStats"):
+        details = {key: field(projectile, key) for key in ("loadout", "name", "damage", "damage_type", "ap")}
+        if details not in profiles:
+            profiles.append(details)
+    return profiles
+
+
+def stat_values(profile):
+    damage = profile["damage"] or "—"
+    if damage not in {"Variable", "—"} and profile["damage_type"]:
+        damage += f' {profile["damage_type"]}'
+    return escape(damage), escape(profile["ap"] + "%" if profile["ap"] else "—")
+
+
+def gun_card(gun, sprites):
+    name = field(gun, "name")
+    icon = sprite(gun, sprites)
+    description = escape(field(gun, "desc"))
+    profiles = projectile_profiles(gun)
+    details = ""
+    status = "Values unavailable for this gun"
+    damage, ap = "—", "—"
+    if profiles:
+        lead = next((profile for profile in profiles if profile["loadout"].startswith("Default")), profiles[0])
+        damage, ap = stat_values(lead)
+        status = lead["loadout"]
+        if lead["name"]:
+            status += f' · {lead["name"]}'
+        items = []
+        for profile in profiles:
+            profile_damage, profile_ap = stat_values(profile)
+            items.append(
+                f'<li><strong>{escape(profile["loadout"])}</strong> · {escape(profile["name"])}'
+                f'<br>{profile_damage} damage · {profile_ap} AP</li>'
+            )
+        details = f'<details><summary>Loadouts ({len(profiles)})</summary><ul>{"".join(items)}</ul></details>'
+    return (
+        f'<article class="autowiki-card" data-autowiki-entry{(" data-projectile-stats" if any(profile["ap"] for profile in profiles) else "")}>'
+        f'<header class="autowiki-card-header">{icon}<h3>{escape(name)}</h3></header>'
+        f'<p class="autowiki-card-description">{description}</p>'
+        f'<p class="autowiki-stat-label">{escape(status)}</p><dl class="autowiki-stats">'
+        f'<div><dt>Damage</dt><dd>{damage}</dd></div>'
+        f'<div><dt><abbr title="Armor penetration">AP</abbr></dt><dd>{ap}</dd></div></dl>'
+        f'{details}{magazine_list(gun)}</article>'
+    )
+
+
+def gun_section(guns, sprites):
+    cards = "\n".join(gun_card(gun, sprites) for gun in sorted(guns, key=lambda gun: field(gun, "name").casefold()))
+    return (
+        f'<h2 id="guns">Guns ({len(guns)})</h2>'
+        '<p>Base values per projectile. Ammo and fire modes can change damage and armor penetration. '
+        'Open <strong>Loadouts</strong> to compare the available values.</p>'
+        f'<div class="autowiki-guns">{cards}</div>'
+    )
 
 
 def table(title, anchor, headings, entries):
     header = "".join(f'<th scope="col">{name}</th>' for name in headings)
     body = []
-    for name, *details in entries:
+    for name, icon, *details in entries:
         cells = "".join(f"<td>{value or '—'}</td>" for value in details)
-        body.append(f'<tr data-autowiki-entry><th scope="row">{escape(name)}</th>{cells}</tr>')
+        body.append(f'<tr data-autowiki-entry><th scope="row">{icon}{escape(name)}</th>{cells}</tr>')
     return (
         f'<h2 id="{anchor}">{title} ({len(entries)})</h2>'
         f'<div class="table-scroll" role="region" aria-labelledby="{anchor}" tabindex="0">'
@@ -96,18 +222,22 @@ def render(site, edits, revision, date, unverified=()):
     content = {entry["title"]: entry["text"] for entry in updates}
     if len(updates) != 2 or content.keys() != {GUNS, RECIPES}:
         raise ValueError("Expected exactly the historical gun and food recipe templates.")
-    guns = [
-        (field(gun, "name"), escape(field(gun, "desc")), magazine_list(gun))
-        for gun in templates(content[GUNS], "Autowiki/Gun")
-    ]
+    guns = templates(content[GUNS], "Autowiki/Gun")
+    manifest = site / "assets/autowiki-sprites/sources.json"
+    sprites = json.loads(manifest.read_text(encoding="utf-8")) if manifest.is_file() else {}
+    sprite_credit = (
+        '<p>Existing sprites from the Aurora wiki. <a href="assets/autowiki-sprites/sources.json">Sprite sources</a></p>'
+        if sprites else ""
+    )
     recipes = []
     for recipe in templates(content[RECIPES], "Autowiki/FoodRecipe"):
         name = field(recipe, "name")
         result = escape(field(recipe, "result_reagents"))
         if name.casefold() in unverified:
             result = (result + "<br>" if result else "") + "<small>Unverified. The generator logged a reagent-mixing error.</small>"
-        recipes.append((name, escape(field(recipe, "ingredients")), escape(field(recipe, "appliances")), result))
-    if not guns or not recipes or any(not row[0] for row in guns + recipes):
+        recipes.append((name, sprite(recipe, sprites, recipe=True), escape(field(recipe, "ingredients")),
+                        escape(field(recipe, "appliances")), result))
+    if not guns or not recipes or any(not field(gun, "name") for gun in guns) or any(not row[0] for row in recipes):
         raise ValueError("The Auto-Wiki output contains an empty section or an unnamed entry.")
     source = f"https://github.com/Geevies/Aurora.3/tree/{revision}"
     output = site / "auto-wiki.html"
@@ -131,13 +261,14 @@ def render(site, edits, revision, date, unverified=()):
     <p id="autowiki-status" role="status">{len(guns) + len(recipes)} entries</p>
   </div>
   <section class="wiki-content">
-    {table("Guns", "guns", ["Name", "In-game description", "Compatible magazines"], guns)}
+    {gun_section(guns, sprites)}
     {table("Food recipes", "recipes", ["Recipe", "Ingredients", "Appliances", "Result reagents"], recipes)}
   </section>
 </main>
 <footer><div class="frame footer-inner">
   <p><a href="index.html">Aurora Information Uplink</a> · <a href="articles.html">All wiki articles</a></p>
-  <p><a href="{source}">Auto-Wiki generator and game data at {revision[:10]}</a></p>
+  <div><p><a href="{source}">Auto-Wiki generator and game data at {revision[:10]}</a></p>
+  {sprite_credit}</div>
 </div></footer>
 </body>
 </html>
