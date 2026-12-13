@@ -11,6 +11,9 @@ from urllib.parse import urlsplit
 import mwparserfromhell
 
 
+SOURCE_ALIASES = {"lortl.png": "autowiki-lortl.png"}
+
+
 def asset_key(name):
     return name.replace("_", " ").casefold()
 
@@ -49,9 +52,14 @@ def copy_sprites(edits, image_index, out):
             continue
         name, url = fields[:2]
         key = asset_key(name)
+        requested = SOURCE_ALIASES.get(key, key)
         address = urlsplit(url)
-        if key in names and address.scheme == "https" and address.netloc == "wiki.aurorastation.org" and address.path.startswith("/images/"):
-            urls[key] = url
+        if requested not in names or address.scheme != "https" or address.netloc != "wiki.aurorastation.org" or not address.path.startswith("/images/"):
+            continue
+        if requested == key:
+            urls[requested] = url
+        else:
+            urls.setdefault(requested, url)
     out.mkdir(parents=True, exist_ok=True)
     manifest = {}
     with ThreadPoolExecutor(max_workers=4) as pool:
