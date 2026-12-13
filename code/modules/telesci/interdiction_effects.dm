@@ -1,9 +1,15 @@
 #define INTERDICTION_PROJECTION_ALPHA 140
 #define INTERDICTION_AFTERIMAGE_ALPHA 48
 #define INTERDICTION_AFTERIMAGE_OFFSET 20
+#define INTERDICTION_PASS_EDGE 260
+#define INTERDICTION_PASS_ENTRY_DISTANCE 45
 #define INTERDICTION_PASS_FADE_IN (0.7 SECONDS)
 #define INTERDICTION_PASS_GLIDE (4.8 SECONDS)
 #define INTERDICTION_PASS_FADE_OUT (0.7 SECONDS)
+#define INTERDICTION_BREAKUP_INTERVAL (0.4 SECONDS)
+#define INTERDICTION_BREAKUP_HUNTER_DELAY (1 SECOND)
+#define INTERDICTION_HUNTER_REVEAL (0.2 SECONDS)
+#define INTERDICTION_HUNTER_GLIDE (1.5 SECONDS)
 
 /datum/client_color/interdiction
 	client_color = list(0.62, 0.06, 0.16, 0.02, 0.83, 0.13, 0.01, 0.06, 1.04)
@@ -135,33 +141,94 @@
 	QDEL_NULL(charge_sound)
 
 /datum/interdiction_effects/proc/show_passing_convoy(horizontal, ship_count, start_delay = 0)
+	// One roll per fleet: one outcome for breakup and five for stalking.
+	var/incident_roll = rand(1, 100)
+	var/destroyed_in_transit = incident_roll == 1
+	var/pursued = incident_roll >= 2 && incident_roll <= 6
 	var/travel_sign = pick(-1, 1)
 	var/lane = pick(-4, -3, 3, 4) * world.icon_size
+	var/travel_direction = horizontal ? (travel_sign > 0 ? EAST : WEST) : (travel_sign > 0 ? NORTH : SOUTH)
+	var/breakup_span = (ship_count - 1) * INTERDICTION_BREAKUP_INTERVAL
+	var/first_breakup_at = INTERDICTION_PASS_FADE_IN + (INTERDICTION_PASS_GLIDE - breakup_span) / 2
+	var/glide_distance = 2 * INTERDICTION_PASS_EDGE - INTERDICTION_PASS_ENTRY_DISTANCE
 	for(var/index in 1 to ship_count)
 		var/offset = (index - 1) * 20
 		var/cross_offset = lane + (index % 2) * 15
-		var/start_offset = -travel_sign * (260 + offset)
-		var/end_offset = travel_sign * (260 - offset)
+		var/start_offset = -travel_sign * (INTERDICTION_PASS_EDGE + offset)
+		var/end_offset = travel_sign * (INTERDICTION_PASS_EDGE - offset)
 		var/appearance_state = pick(passing_sprites)
-		show_passing_ship(appearance_state, horizontal, cross_offset, start_offset, end_offset, travel_sign, INTERDICTION_PROJECTION_ALPHA, start_delay, lead_ship = (index == 1))
-		if(index % 2)
-			var/trail_offset = INTERDICTION_AFTERIMAGE_OFFSET * travel_sign
-			show_passing_ship(appearance_state, horizontal, cross_offset, start_offset - trail_offset, end_offset - trail_offset, travel_sign, INTERDICTION_AFTERIMAGE_ALPHA, start_delay)
+		var/obj/effect/temp_visual/interdiction_projection/ship = show_passing_ship(appearance_state, horizontal, cross_offset, start_offset, end_offset, travel_sign, INTERDICTION_PROJECTION_ALPHA, start_delay, lead_ship = (index == 1))
+		var/trail_offset = INTERDICTION_AFTERIMAGE_OFFSET * travel_sign
+		var/obj/effect/temp_visual/interdiction_projection/trail = show_passing_ship(appearance_state, horizontal, cross_offset, start_offset - trail_offset, end_offset - trail_offset, travel_sign, INTERDICTION_AFTERIMAGE_ALPHA, start_delay)
+		if(destroyed_in_transit)
+			// The tail goes first. Place each burst at that ship's position when its timer expires.
+			var/breakup_at = first_breakup_at + (ship_count - index) * INTERDICTION_BREAKUP_INTERVAL
+			var/glide_progress = (breakup_at - INTERDICTION_PASS_FADE_IN) / INTERDICTION_PASS_GLIDE
+			var/flight_offset = start_offset + travel_sign * (INTERDICTION_PASS_ENTRY_DISTANCE + glide_distance * glide_progress)
+			addtimer(CALLBACK(src, PROC_REF(break_up_passing_ship), ship, trail, horizontal, cross_offset, flight_offset, index == 1), start_delay + breakup_at, TIMER_DELETE_ME)
 
-/datum/interdiction_effects/proc/show_passing_ship(appearance_state, horizontal, lane, start_offset, end_offset, travel_sign, opacity, start_delay, lead_ship = FALSE)
-	var/entry_offset = start_offset + 45 * travel_sign
-	var/obj/effect/temp_visual/interdiction_projection/projection = new /obj/effect/temp_visual/interdiction_projection(origin, appearance_state)
+	if(destroyed_in_transit)
+		var/hunter_delay = start_delay + first_breakup_at + breakup_span + INTERDICTION_BREAKUP_HUNTER_DELAY
+		addtimer(CALLBACK(src, PROC_REF(show_passing_hunter), horizontal, lane, travel_sign, travel_direction, 0, TRUE), hunter_delay, TIMER_DELETE_ME)
+		return
+	if(pursued)
+		var/fleet_length = (ship_count - 1) * 20
+		var/trail_distance = 5 * world.icon_size
+		var/pursuit_delay = (fleet_length + trail_distance) * INTERDICTION_PASS_GLIDE / glide_distance
+		show_passing_hunter(horizontal, lane, travel_sign, travel_direction, start_delay + pursuit_delay)
+
+/datum/interdiction_effects/proc/break_up_passing_ship(obj/effect/temp_visual/interdiction_projection/ship, obj/effect/temp_visual/interdiction_projection/trail, horizontal, lane, flight_offset, lead_ship)
+	if(QDELETED(ship))
+		return
+	var/obj/effect/temp_visual/interdiction_particles/burst = new(origin)
+	burst.pixel_x = horizontal ? flight_offset : lane
+	burst.pixel_y = horizontal ? lane : flight_offset
+	var/sound_x = origin.x + round(burst.pixel_x / world.icon_size + 0.5)
+	var/sound_y = origin.y + round(burst.pixel_y / world.icon_size + 0.5)
+	var/turf/breakup_turf = locate(sound_x, sound_y, origin.z) || origin
+	if(lead_ship)
+		playsound(breakup_turf, 'sound/effects/interdiction/cc-by-4.0/magnetic_implosion.ogg', 34, FALSE, ignore_walls = FALSE)
+	else
+		playsound(breakup_turf, 'sound/effects/sparks1.ogg', 20, FALSE, ignore_walls = FALSE)
+	passing_projections -= ship
+	qdel(ship)
+	if(trail)
+		passing_projections -= trail
+		qdel(trail)
+
+/datum/interdiction_effects/proc/show_passing_hunter(horizontal, lane, travel_sign, travel_direction, start_delay = 0, after_breakup = FALSE)
+	var/start_offset = -travel_sign * (after_breakup ? 4 * world.icon_size : INTERDICTION_PASS_EDGE)
+	var/end_offset = travel_sign * INTERDICTION_PASS_EDGE
+	var/entry_distance = after_breakup ? 0 : INTERDICTION_PASS_ENTRY_DISTANCE
+	var/reveal_time = after_breakup ? INTERDICTION_HUNTER_REVEAL : INTERDICTION_PASS_FADE_IN
+	var/glide_time = after_breakup ? INTERDICTION_HUNTER_GLIDE : INTERDICTION_PASS_GLIDE
+	var/trail_offset = INTERDICTION_AFTERIMAGE_OFFSET * travel_sign
+	show_passing_ship("hunter_seeker", horizontal, lane, start_offset, end_offset, travel_sign, INTERDICTION_PROJECTION_ALPHA, start_delay, appearance_icon = 'icons/mob/robots.dmi', direction = travel_direction, reveal_time = reveal_time, glide_time = glide_time, entry_distance = entry_distance)
+	show_passing_ship("hunter_seeker", horizontal, lane, start_offset - trail_offset, end_offset - trail_offset, travel_sign, INTERDICTION_AFTERIMAGE_ALPHA, start_delay, appearance_icon = 'icons/mob/robots.dmi', direction = travel_direction, reveal_time = reveal_time, glide_time = glide_time, entry_distance = entry_distance)
+
+/datum/interdiction_effects/proc/create_passing_projection(appearance_state, appearance_icon, direction)
+	var/obj/effect/temp_visual/interdiction_projection/projection = new(origin, appearance_state)
+	if(appearance_icon)
+		projection.icon = appearance_icon
+	if(direction)
+		projection.set_dir(direction)
 	projection.layer = BEAM_PROJECTILE_LAYER - 0.25
+	passing_projections += projection
+	return projection
+
+/datum/interdiction_effects/proc/show_passing_ship(appearance_state, horizontal, lane, start_offset, end_offset, travel_sign, opacity, start_delay, lead_ship = FALSE, appearance_icon, direction, reveal_time = INTERDICTION_PASS_FADE_IN, glide_time = INTERDICTION_PASS_GLIDE, entry_distance = INTERDICTION_PASS_ENTRY_DISTANCE)
+	var/entry_offset = start_offset + entry_distance * travel_sign
+	var/obj/effect/temp_visual/interdiction_projection/projection = create_passing_projection(appearance_state, appearance_icon, direction)
 	projection.pixel_x = horizontal ? start_offset : lane
 	projection.pixel_y = horizontal ? lane : start_offset
-	passing_projections += projection
 	animate(projection, alpha = 0, time = start_delay)
-	animate(pixel_x = horizontal ? entry_offset : lane, pixel_y = horizontal ? lane : entry_offset, alpha = opacity, time = INTERDICTION_PASS_FADE_IN)
-	animate(pixel_x = horizontal ? end_offset : lane, pixel_y = horizontal ? lane : end_offset, time = INTERDICTION_PASS_GLIDE, easing = LINEAR_EASING)
+	animate(pixel_x = horizontal ? entry_offset : lane, pixel_y = horizontal ? lane : entry_offset, alpha = opacity, time = reveal_time)
+	animate(pixel_x = horizontal ? end_offset : lane, pixel_y = horizontal ? lane : end_offset, time = glide_time, easing = LINEAR_EASING)
 	animate(alpha = 0, time = INTERDICTION_PASS_FADE_OUT)
 	if(lead_ship)
-		projection.start_flight_audio(horizontal, lane, start_offset, entry_offset, end_offset, INTERDICTION_PASS_FADE_IN, INTERDICTION_PASS_GLIDE, start_delay)
-	QDEL_IN(projection, start_delay + INTERDICTION_PASS_FADE_IN + INTERDICTION_PASS_GLIDE + INTERDICTION_PASS_FADE_OUT)
+		projection.start_flight_audio(horizontal, lane, start_offset, entry_offset, end_offset, reveal_time, glide_time, start_delay)
+	QDEL_IN(projection, start_delay + reveal_time + glide_time + INTERDICTION_PASS_FADE_OUT)
+	return projection
 
 /datum/interdiction_effects/proc/begin_arrival(list/wave_types, turf/hauler_exit, time_until_capture)
 	transit_active = TRUE
@@ -206,13 +273,13 @@
 		animate(pixel_x = horizontal ? glide_end : lane, pixel_y = horizontal ? lane : glide_end, time = glide_time, easing = LINEAR_EASING)
 		if(!order)
 			projection.start_flight_audio(horizontal, lane, start_offset, entry_offset, glide_end, fade_in_time, glide_time, volume = 40)
-		if(index % 2)
-			var/obj/effect/temp_visual/interdiction_projection/echo = new(origin, initial(bot_type.icon_state))
-			arrival_echoes += echo
-			echo.pixel_x = horizontal ? start_offset - INTERDICTION_AFTERIMAGE_OFFSET * travel_sign : lane
-			echo.pixel_y = horizontal ? lane : start_offset - INTERDICTION_AFTERIMAGE_OFFSET * travel_sign
-			animate(echo, pixel_x = horizontal ? entry_offset - INTERDICTION_AFTERIMAGE_OFFSET * travel_sign : lane, pixel_y = horizontal ? lane : entry_offset - INTERDICTION_AFTERIMAGE_OFFSET * travel_sign, alpha = INTERDICTION_AFTERIMAGE_ALPHA, time = fade_in_time)
-			animate(pixel_x = horizontal ? glide_end - INTERDICTION_AFTERIMAGE_OFFSET * travel_sign : lane, pixel_y = horizontal ? lane : glide_end - INTERDICTION_AFTERIMAGE_OFFSET * travel_sign, time = glide_time, easing = LINEAR_EASING)
+		var/trail_offset = INTERDICTION_AFTERIMAGE_OFFSET * travel_sign
+		var/obj/effect/temp_visual/interdiction_projection/echo = new(origin, initial(bot_type.icon_state))
+		arrival_echoes += echo
+		echo.pixel_x = horizontal ? start_offset - trail_offset : lane
+		echo.pixel_y = horizontal ? lane : start_offset - trail_offset
+		animate(echo, pixel_x = horizontal ? entry_offset - trail_offset : lane, pixel_y = horizontal ? lane : entry_offset - trail_offset, alpha = INTERDICTION_AFTERIMAGE_ALPHA, time = fade_in_time)
+		animate(pixel_x = horizontal ? glide_end - trail_offset : lane, pixel_y = horizontal ? lane : glide_end - trail_offset, time = glide_time, easing = LINEAR_EASING)
 
 /datum/interdiction_effects/proc/pull_in_convoy(list/marked_turfs)
 	landing_started = TRUE
@@ -352,6 +419,12 @@
 #undef INTERDICTION_PROJECTION_ALPHA
 #undef INTERDICTION_AFTERIMAGE_ALPHA
 #undef INTERDICTION_AFTERIMAGE_OFFSET
+#undef INTERDICTION_PASS_EDGE
+#undef INTERDICTION_PASS_ENTRY_DISTANCE
 #undef INTERDICTION_PASS_FADE_IN
 #undef INTERDICTION_PASS_GLIDE
 #undef INTERDICTION_PASS_FADE_OUT
+#undef INTERDICTION_BREAKUP_INTERVAL
+#undef INTERDICTION_BREAKUP_HUNTER_DELAY
+#undef INTERDICTION_HUNTER_REVEAL
+#undef INTERDICTION_HUNTER_GLIDE
