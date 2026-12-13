@@ -1,6 +1,7 @@
 """Add the historical Aurora Auto-Wiki data to a built static Pages snapshot."""
 
 import argparse
+import hashlib
 import json
 import re
 from collections import defaultdict
@@ -111,6 +112,23 @@ STYLE = """#autowiki-filter { margin: 1.25rem 0; }
   object-fit: contain;
   image-rendering: pixelated;
 }
+.autowiki-sprite-sheet[hidden] { display: inline-grid !important; }
+.autowiki-atlas-frame {
+  position: relative;
+  overflow: hidden;
+  width: min(100%, var(--cell-size));
+  aspect-ratio: var(--cell-ratio);
+}
+.autowiki-atlas-frame img {
+  position: absolute;
+  left: var(--sheet-left);
+  top: var(--sheet-top);
+  width: var(--sheet-width);
+  height: var(--sheet-height);
+  max-width: none;
+  max-height: none;
+  object-fit: fill;
+}
 .autowiki-card-description { color: var(--muted); margin: .65rem 0; font-size: .9rem; }
 .autowiki-stat-label { overflow-wrap: anywhere; margin: .75rem 0 .35rem; color: var(--muted); font-size: .78rem; }
 .autowiki-stats { display: grid; grid-template-columns: 1fr 1fr; gap: .45rem; margin: 0 0 .75rem; }
@@ -165,6 +183,38 @@ def sprite(entry, sprites):
     if not re.fullmatch(r"[a-f0-9]{64}\.png", file):
         raise ValueError(f"Invalid sprite filename: {file}")
     return f'<span class="autowiki-sprite"><img src="assets/autowiki-sprites/{file}" alt="" loading="lazy" decoding="async"></span>'
+
+
+def frame_class(record):
+    area = ",".join(map(str, record["rect"]))
+    digest = hashlib.sha256(f'{record["file"]}:{area}'.encode()).hexdigest()
+    return f"autowiki-cell-{digest[:16]}"
+
+
+def sheet_sprite(record):
+    file = record["file"]
+    if not re.fullmatch(r"[a-f0-9]{64}\.png", file):
+        raise ValueError(f"Invalid sprite sheet filename: {file}")
+    return (
+        '<span class="autowiki-sprite autowiki-sprite-sheet" hidden>'
+        f'<span class="autowiki-atlas-frame {frame_class(record)}">'
+        f'<img src="assets/autowiki-sprites/{file}" alt="" loading="lazy" decoding="async"></span></span>'
+    )
+
+
+def sheet_css(records):
+    rules = {}
+    for record in records.values():
+        x, y, sheet_width, sheet_height, width, height = record["rect"]
+        if not (width > 0 and height > 0 and 0 <= x <= sheet_width - width and 0 <= y <= sheet_height - height):
+            raise ValueError(f"Invalid sprite sheet coordinates for {record['file']}")
+        token = frame_class(record)
+        rules[token] = (
+            f".{token} {{ --cell-ratio: {width}/{height}; --cell-size: {3 * min(1, width / height):.6f}rem; "
+            f"--sheet-left: {-100 * x / width:.6f}%; --sheet-top: {-100 * y / height:.6f}%; "
+            f"--sheet-width: {100 * sheet_width / width:.6f}%; --sheet-height: {100 * sheet_height / height:.6f}%; }}"
+        )
+    return "\n".join(rules.values()) + "\n" if rules else ""
 
 
 def projectile_profiles(gun):
@@ -255,9 +305,11 @@ def recipe_list(value):
     return "<ul>" + "".join(f"<li>{escape(item)}</li>" for item in items) + "</ul>"
 
 
-def recipe_card(recipe, sprites, unverified):
+def recipe_card(recipe, sprites, sheets, unverified):
     name = field(recipe, "name")
     icon = sprite(recipe, sprites)
+    if not icon and (record := sheets.get(field(recipe, "source_type"))):
+        icon = sheet_sprite(record)
     ingredients = recipe_list(field(recipe, "ingredients"))
     appliances = escape(field(recipe, "appliances") or "—")
     reagents = recipe_list(field(recipe, "result_reagents"))
@@ -341,10 +393,14 @@ def render(site, edits, revision, date, recipe_sources, unverified=()):
     guns = templates(content[GUNS], "Autowiki/Gun")
     manifest = site / "assets/autowiki-sprites/sources.json"
     sprites = json.loads(manifest.read_text(encoding="utf-8")) if manifest.is_file() else {}
+    sheet_manifest = site / "assets/autowiki-sprites/food-sheets.json"
+    sheets = json.loads(sheet_manifest.read_text(encoding="utf-8"))["recipes"] if sheet_manifest.is_file() else {}
     sprite_credit = (
         '<p>Existing sprites from the Aurora wiki. <a href="assets/autowiki-sprites/sources.json">Sprite sources</a></p>'
         if sprites else ""
     )
+    if sheets:
+        sprite_credit += '<p><a href="assets/autowiki-sprites/food-sheets.json">Original food sprite sheets</a></p>'
     recipes = templates(content[RECIPES], "Autowiki/FoodRecipe")
     if not guns or not recipes or any(not field(entry, "name") for entry in guns + recipes):
         raise ValueError("The Auto-Wiki output contains an empty section or an unnamed entry.")
@@ -358,7 +414,7 @@ def render(site, edits, revision, date, recipe_sources, unverified=()):
          catalog(guns, GUN_CATEGORIES, gun_category, lambda entry: gun_card(entry, sprites), "guns", "Guns")),
         ("auto-wiki-food.html", "Food recipes", "Ingredients, appliances, and result reagents.",
          catalog(recipes, [(key, label) for key, label, _ in FOOD_GROUPS], lambda entry: recipe_category(entry, recipe_sources),
-                 lambda entry: recipe_card(entry, sprites, unverified), "recipes", "Recipes")),
+                 lambda entry: recipe_card(entry, sprites, sheets, unverified), "recipes", "Recipes")),
     )
     for path, title, subtitle, content in pages:
         output = site / path
@@ -396,7 +452,7 @@ def render(site, edits, revision, date, recipe_sources, unverified=()):
             page.write_text(updated, encoding="utf-8", newline="\n")
     for asset in ("autowiki-selector.css", "autowiki-catalog.js"):
         (site / "assets" / asset).write_bytes(Path(__file__).with_name(asset).read_bytes())
-    (site / "assets/autowiki.css").write_text(STYLE, encoding="utf-8", newline="\n")
+    (site / "assets/autowiki.css").write_text(STYLE + sheet_css(sheets), encoding="utf-8", newline="\n")
     print(f"Rendered {len(guns)} guns and {len(recipes)} food recipes.")
 
 

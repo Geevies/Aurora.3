@@ -1,0 +1,3964 @@
+{
+  "recipes": {
+    "/singleton/recipe/appletart": {
+      "file": "ee9205f3c5b6b84f90b94e5c912aab74abacea78d3216c49143e918090371538.png",
+      "rect": [
+        0,
+        128,
+        320,
+        320,
+        32,
+        32
+      ],
+      "state": "gappletart"
+    },
+    "/singleton/recipe/aspicfatshouter": {
+      "file": "da5c1da564f4423e58590b3fac329205eff2ad2f17086f5b66f8ebcf6689b38c.png",
+      "rect": [
+        128,
+        224,
+        320,
+        288,
+        32,
+        32
+      ],
+      "state": "meatjello_cube"
+    },
+    "/singleton/recipe/bacon_oven": {
+      "file": "6cd6924c1ebed49e500fcdc4412bc0f11f0fafd94f13627dd70cf27e57ab0c01.png",
+      "rect": [
+        64,
+        32,
+        352,
+        320,
+        32,
+        32
+      ],
+      "state": "bacon"
+    },
+    "/singleton/recipe/bacon_pan": {
+      "file": "6cd6924c1ebed49e500fcdc4412bc0f11f0fafd94f13627dd70cf27e57ab0c01.png",
+      "rect": [
+        64,
+        32,
+        352,
+        320,
+        32,
+        32
+      ],
+      "state": "bacon"
+    },
+    "/singleton/recipe/bacon_stick": {
+      "file": "342565380faae09078c32e40928b3f8ef8e9c1d6d1885c9c6f4d5a119bda708f.png",
+      "rect": [
+        96,
+        32,
+        192,
+        160,
+        32,
+        32
+      ],
+      "state": "bacon_stick"
+    },
+    "/singleton/recipe/batwings": {
+      "file": "342565380faae09078c32e40928b3f8ef8e9c1d6d1885c9c6f4d5a119bda708f.png",
+      "rect": [
+        0,
+        64,
+        192,
+        160,
+        32,
+        32
+      ],
+      "state": "batwings"
+    },
+    "/singleton/recipe/bloodpudding": {
+      "file": "da5c1da564f4423e58590b3fac329205eff2ad2f17086f5b66f8ebcf6689b38c.png",
+      "rect": [
+        192,
+        0,
+        320,
+        288,
+        32,
+        32
+      ],
+      "state": "adhomian_sausage"
+    },
+    "/singleton/recipe/bloodsoup": {
+      "file": "ac0b9d731b2d62b0e8ba077684620aba0b18110121095e59c57a2ee69f02fffc.png",
+      "rect": [
+        32,
+        32,
+        224,
+        224,
+        32,
+        32
+      ],
+      "state": "tomatosoup"
+    },
+    "/singleton/recipe/breakfastcrepe": {
+      "file": "ba92991b7aa3acde3d071d26cedbde96b037743bc5a08416af9a74fce7e15ad5.png",
+      "rect": [
+        224,
+        192,
+        256,
+        256,
+        32,
+        32
+      ],
+      "state": "savorycrepe"
+    },
+    "/singleton/recipe/brudet": {
+      "file": "8f10faefb834fc00c5bf6190c52ff4ea8a016ed053bd59c798e972016d757f92.png",
+      "rect": [
+        64,
+        96,
+        288,
+        288,
+        32,
+        32
+      ],
+      "state": "brudet"
+    },
+    "/singleton/recipe/burrito": {
+      "file": "3ddd6ab9e62ece4619f7fadb22126aa73ddac21afc715c1edfc63584e3894b6e.png",
+      "rect": [
+        64,
+        96,
+        224,
+        192,
+        32,
+        32
+      ],
+      "state": "burrito"
+    },
+    "/singleton/recipe/burrito_cheese": {
+      "file": "3ddd6ab9e62ece4619f7fadb22126aa73ddac21afc715c1edfc63584e3894b6e.png",
+      "rect": [
+        160,
+        96,
+        224,
+        192,
+        32,
+        32
+      ],
+      "state": "burrito_cheese"
+    },
+    "/singleton/recipe/burrito_cheese_spicy": {
+      "file": "3ddd6ab9e62ece4619f7fadb22126aa73ddac21afc715c1edfc63584e3894b6e.png",
+      "rect": [
+        192,
+        96,
+        224,
+        192,
+        32,
+        32
+      ],
+      "state": "burrito_cheese_spicy"
+    },
+    "/singleton/recipe/burrito_hell": {
+      "file": "3ddd6ab9e62ece4619f7fadb22126aa73ddac21afc715c1edfc63584e3894b6e.png",
+      "rect": [
+        32,
+        128,
+        224,
+        192,
+        32,
+        32
+      ],
+      "state": "burrito_hell"
+    },
+    "/singleton/recipe/burrito_mystery": {
+      "file": "3ddd6ab9e62ece4619f7fadb22126aa73ddac21afc715c1edfc63584e3894b6e.png",
+      "rect": [
+        0,
+        128,
+        224,
+        192,
+        32,
+        32
+      ],
+      "state": "burrito_mystery"
+    },
+    "/singleton/recipe/burrito_spicy": {
+      "file": "3ddd6ab9e62ece4619f7fadb22126aa73ddac21afc715c1edfc63584e3894b6e.png",
+      "rect": [
+        128,
+        96,
+        224,
+        192,
+        32,
+        32
+      ],
+      "state": "burrito_spicy"
+    },
+    "/singleton/recipe/burrito_vegan": {
+      "file": "3ddd6ab9e62ece4619f7fadb22126aa73ddac21afc715c1edfc63584e3894b6e.png",
+      "rect": [
+        96,
+        96,
+        224,
+        192,
+        32,
+        32
+      ],
+      "state": "burrito_vegan"
+    },
+    "/singleton/recipe/cake": {
+      "file": "ee9205f3c5b6b84f90b94e5c912aab74abacea78d3216c49143e918090371538.png",
+      "rect": [
+        0,
+        0,
+        320,
+        320,
+        32,
+        32
+      ],
+      "state": "plaincake"
+    },
+    "/singleton/recipe/cake/lemon": {
+      "file": "ee9205f3c5b6b84f90b94e5c912aab74abacea78d3216c49143e918090371538.png",
+      "rect": [
+        0,
+        32,
+        320,
+        320,
+        32,
+        32
+      ],
+      "state": "lemoncake"
+    },
+    "/singleton/recipe/cake/lime": {
+      "file": "ee9205f3c5b6b84f90b94e5c912aab74abacea78d3216c49143e918090371538.png",
+      "rect": [
+        192,
+        0,
+        320,
+        320,
+        32,
+        32
+      ],
+      "state": "limecake"
+    },
+    "/singleton/recipe/cake/ntella_cheesecake": {
+      "file": "ee9205f3c5b6b84f90b94e5c912aab74abacea78d3216c49143e918090371538.png",
+      "rect": [
+        96,
+        256,
+        320,
+        320,
+        32,
+        32
+      ],
+      "state": "NTellacheesecake"
+    },
+    "/singleton/recipe/cake/orange": {
+      "file": "ee9205f3c5b6b84f90b94e5c912aab74abacea78d3216c49143e918090371538.png",
+      "rect": [
+        256,
+        0,
+        320,
+        320,
+        32,
+        32
+      ],
+      "state": "orangecake"
+    },
+    "/singleton/recipe/cake/starcake": {
+      "file": "ee9205f3c5b6b84f90b94e5c912aab74abacea78d3216c49143e918090371538.png",
+      "rect": [
+        128,
+        288,
+        320,
+        320,
+        32,
+        32
+      ],
+      "state": "starcake"
+    },
+    "/singleton/recipe/cheese_cracker": {
+      "file": "9aaf696ded2f527674aa9132680ff95d4b70f02056eb38a831f9fdad9cbdb3ba.png",
+      "rect": [
+        64,
+        128,
+        256,
+        256,
+        32,
+        32
+      ],
+      "state": "cheese_cracker"
+    },
+    "/singleton/recipe/cheesesauce": {
+      "file": "3ddd6ab9e62ece4619f7fadb22126aa73ddac21afc715c1edfc63584e3894b6e.png",
+      "rect": [
+        32,
+        64,
+        224,
+        192,
+        32,
+        32
+      ],
+      "state": "dip_cheese"
+    },
+    "/singleton/recipe/cherrysandwich": {
+      "file": "9aaf696ded2f527674aa9132680ff95d4b70f02056eb38a831f9fdad9cbdb3ba.png",
+      "rect": [
+        192,
+        128,
+        256,
+        256,
+        32,
+        32
+      ],
+      "state": "jellysandwich"
+    },
+    "/singleton/recipe/chocolatecrepe_fancy": {
+      "file": "ba92991b7aa3acde3d071d26cedbde96b037743bc5a08416af9a74fce7e15ad5.png",
+      "rect": [
+        128,
+        192,
+        256,
+        256,
+        32,
+        32
+      ],
+      "state": "chocolatecrepe_fancy"
+    },
+    "/singleton/recipe/clam_pasta": {
+      "file": "da5c1da564f4423e58590b3fac329205eff2ad2f17086f5b66f8ebcf6689b38c.png",
+      "rect": [
+        256,
+        160,
+        320,
+        288,
+        32,
+        32
+      ],
+      "state": "earthenroot_clambake"
+    },
+    "/singleton/recipe/clams_casino": {
+      "file": "8f10faefb834fc00c5bf6190c52ff4ea8a016ed053bd59c798e972016d757f92.png",
+      "rect": [
+        0,
+        160,
+        288,
+        288,
+        32,
+        32
+      ],
+      "state": "clamscasino"
+    },
+    "/singleton/recipe/crab_legs": {
+      "file": "8f10faefb834fc00c5bf6190c52ff4ea8a016ed053bd59c798e972016d757f92.png",
+      "rect": [
+        160,
+        32,
+        288,
+        288,
+        32,
+        32
+      ],
+      "state": "crablegs"
+    },
+    "/singleton/recipe/crozets": {
+      "file": "8f10faefb834fc00c5bf6190c52ff4ea8a016ed053bd59c798e972016d757f92.png",
+      "rect": [
+        160,
+        192,
+        288,
+        288,
+        32,
+        32
+      ],
+      "state": "crozets"
+    },
+    "/singleton/recipe/diona_roast": {
+      "file": "e93518230c2fadb98c17f6f862e3189e1e869f7a02443908c2d30cb2dfc0a452.png",
+      "rect": [
+        0,
+        0,
+        96,
+        64,
+        32,
+        32
+      ],
+      "state": "dionaroast"
+    },
+    "/singleton/recipe/dirt_roast": {
+      "file": "da5c1da564f4423e58590b3fac329205eff2ad2f17086f5b66f8ebcf6689b38c.png",
+      "rect": [
+        192,
+        128,
+        320,
+        288,
+        32,
+        32
+      ],
+      "state": "roast_dirtberries"
+    },
+    "/singleton/recipe/earthenroot_fries": {
+      "file": "da5c1da564f4423e58590b3fac329205eff2ad2f17086f5b66f8ebcf6689b38c.png",
+      "rect": [
+        64,
+        32,
+        320,
+        288,
+        32,
+        32
+      ],
+      "state": "earthenroot_fries"
+    },
+    "/singleton/recipe/earthenroot_mash": {
+      "file": "da5c1da564f4423e58590b3fac329205eff2ad2f17086f5b66f8ebcf6689b38c.png",
+      "rect": [
+        0,
+        32,
+        320,
+        288,
+        32,
+        32
+      ],
+      "state": "earthenroot_mash"
+    },
+    "/singleton/recipe/earthenroot_salad": {
+      "file": "da5c1da564f4423e58590b3fac329205eff2ad2f17086f5b66f8ebcf6689b38c.png",
+      "rect": [
+        128,
+        32,
+        320,
+        288,
+        32,
+        32
+      ],
+      "state": "earthenroot_salad"
+    },
+    "/singleton/recipe/earthenroot_soup": {
+      "file": "da5c1da564f4423e58590b3fac329205eff2ad2f17086f5b66f8ebcf6689b38c.png",
+      "rect": [
+        160,
+        0,
+        320,
+        288,
+        32,
+        32
+      ],
+      "state": "tajaran_soup"
+    },
+    "/singleton/recipe/earthenroot_wedges": {
+      "file": "da5c1da564f4423e58590b3fac329205eff2ad2f17086f5b66f8ebcf6689b38c.png",
+      "rect": [
+        96,
+        32,
+        320,
+        288,
+        32,
+        32
+      ],
+      "state": "earthenroot_wedges"
+    },
+    "/singleton/recipe/egg_pancake": {
+      "file": "342565380faae09078c32e40928b3f8ef8e9c1d6d1885c9c6f4d5a119bda708f.png",
+      "rect": [
+        64,
+        32,
+        192,
+        160,
+        32,
+        32
+      ],
+      "state": "egg_pancake"
+    },
+    "/singleton/recipe/egg_pie": {
+      "file": "342565380faae09078c32e40928b3f8ef8e9c1d6d1885c9c6f4d5a119bda708f.png",
+      "rect": [
+        32,
+        128,
+        192,
+        160,
+        32,
+        32
+      ],
+      "state": "egg_pie"
+    },
+    "/singleton/recipe/egginthebasket": {
+      "file": "9aaf696ded2f527674aa9132680ff95d4b70f02056eb38a831f9fdad9cbdb3ba.png",
+      "rect": [
+        128,
+        96,
+        256,
+        256,
+        32,
+        32
+      ],
+      "state": "egginthebasket"
+    },
+    "/singleton/recipe/eggplantparm": {
+      "file": "5db8a0b69422481d900d4a953d97ae5fa7682653c75f1dec5ea2e11ed614143a.png",
+      "rect": [
+        96,
+        0,
+        224,
+        192,
+        32,
+        32
+      ],
+      "state": "eggplantparm"
+    },
+    "/singleton/recipe/eggs_benedict": {
+      "file": "c9fba47d85340b9646c9931fdd8ed8e8749f3670c05860e3fe9a7cef2229b08e.png",
+      "rect": [
+        64,
+        256,
+        288,
+        288,
+        32,
+        32
+      ],
+      "state": "benedict"
+    },
+    "/singleton/recipe/enchiladas_new": {
+      "file": "3ddd6ab9e62ece4619f7fadb22126aa73ddac21afc715c1edfc63584e3894b6e.png",
+      "rect": [
+        0,
+        0,
+        224,
+        192,
+        32,
+        32
+      ],
+      "state": "enchiladas"
+    },
+    "/singleton/recipe/eyebowl": {
+      "file": "342565380faae09078c32e40928b3f8ef8e9c1d6d1885c9c6f4d5a119bda708f.png",
+      "rect": [
+        96,
+        96,
+        192,
+        160,
+        32,
+        32
+      ],
+      "state": "eyebowl"
+    },
+    "/singleton/recipe/fairy_bread": {
+      "file": "9aaf696ded2f527674aa9132680ff95d4b70f02056eb38a831f9fdad9cbdb3ba.png",
+      "rect": [
+        32,
+        128,
+        256,
+        256,
+        32,
+        32
+      ],
+      "state": "fairy_bread"
+    },
+    "/singleton/recipe/falafel": {
+      "file": "9aaf696ded2f527674aa9132680ff95d4b70f02056eb38a831f9fdad9cbdb3ba.png",
+      "rect": [
+        128,
+        192,
+        256,
+        256,
+        32,
+        32
+      ],
+      "state": "falafel"
+    },
+    "/singleton/recipe/falafel_alt": {
+      "file": "9aaf696ded2f527674aa9132680ff95d4b70f02056eb38a831f9fdad9cbdb3ba.png",
+      "rect": [
+        128,
+        192,
+        256,
+        256,
+        32,
+        32
+      ],
+      "state": "falafel"
+    },
+    "/singleton/recipe/falafelballs": {
+      "file": "557d24cff6b020ddd12e58e84bf758dd491320a69807fea2aa199f53ba691054.png",
+      "rect": [
+        0,
+        192,
+        224,
+        224,
+        32,
+        32
+      ],
+      "state": "falafelballs"
+    },
+    "/singleton/recipe/fatshouter_fillet": {
+      "file": "da5c1da564f4423e58590b3fac329205eff2ad2f17086f5b66f8ebcf6689b38c.png",
+      "rect": [
+        224,
+        128,
+        320,
+        288,
+        32,
+        32
+      ],
+      "state": "fatshouterfillet_full"
+    },
+    "/singleton/recipe/fatshouterbake": {
+      "file": "da5c1da564f4423e58590b3fac329205eff2ad2f17086f5b66f8ebcf6689b38c.png",
+      "rect": [
+        192,
+        224,
+        320,
+        288,
+        32,
+        32
+      ],
+      "state": "fatshouter_bake"
+    },
+    "/singleton/recipe/fermented_worm_sandwich": {
+      "file": "da5c1da564f4423e58590b3fac329205eff2ad2f17086f5b66f8ebcf6689b38c.png",
+      "rect": [
+        288,
+        0,
+        320,
+        288,
+        32,
+        32
+      ],
+      "state": "hardbread_fermented"
+    },
+    "/singleton/recipe/fettuccine_alfredo": {
+      "file": "15f474434dbf20f11c59ab6e770b4cc24d2eb24e1992b8acc0da5d6dd489d67f.png",
+      "rect": [
+        64,
+        96,
+        160,
+        128,
+        32,
+        32
+      ],
+      "state": "alfredo"
+    },
+    "/singleton/recipe/fire_loaf": {
+      "file": "8f10faefb834fc00c5bf6190c52ff4ea8a016ed053bd59c798e972016d757f92.png",
+      "rect": [
+        256,
+        224,
+        288,
+        288,
+        32,
+        32
+      ],
+      "state": "fireloaf"
+    },
+    "/singleton/recipe/fish_taco": {
+      "file": "3ddd6ab9e62ece4619f7fadb22126aa73ddac21afc715c1edfc63584e3894b6e.png",
+      "rect": [
+        64,
+        0,
+        224,
+        192,
+        32,
+        32
+      ],
+      "state": "fish_taco"
+    },
+    "/singleton/recipe/fishandchips": {
+      "file": "557d24cff6b020ddd12e58e84bf758dd491320a69807fea2aa199f53ba691054.png",
+      "rect": [
+        0,
+        64,
+        224,
+        224,
+        32,
+        32
+      ],
+      "state": "fishandchips"
+    },
+    "/singleton/recipe/fishburger": {
+      "file": "e622283a49b537a3f1d62a342b03ac2a0fc5fe42ccba2f570b2238d8f38d38ca.png",
+      "rect": [
+        160,
+        32,
+        256,
+        256,
+        32,
+        32
+      ],
+      "state": "fishburger"
+    },
+    "/singleton/recipe/fishfingers": {
+      "file": "557d24cff6b020ddd12e58e84bf758dd491320a69807fea2aa199f53ba691054.png",
+      "rect": [
+        64,
+        64,
+        224,
+        224,
+        32,
+        32
+      ],
+      "state": "fishfingers"
+    },
+    "/singleton/recipe/flatbread": {
+      "file": "9aaf696ded2f527674aa9132680ff95d4b70f02056eb38a831f9fdad9cbdb3ba.png",
+      "rect": [
+        192,
+        32,
+        256,
+        256,
+        32,
+        32
+      ],
+      "state": "flatbread"
+    },
+    "/singleton/recipe/floatingisland": {
+      "file": "ba92991b7aa3acde3d071d26cedbde96b037743bc5a08416af9a74fce7e15ad5.png",
+      "rect": [
+        160,
+        32,
+        256,
+        256,
+        32,
+        32
+      ],
+      "state": "floatingisland"
+    },
+    "/singleton/recipe/fortunecookie": {
+      "file": "ee9205f3c5b6b84f90b94e5c912aab74abacea78d3216c49143e918090371538.png",
+      "rect": [
+        64,
+        128,
+        320,
+        320,
+        32,
+        32
+      ],
+      "state": "fortune_cookie"
+    },
+    "/singleton/recipe/friedegg": {
+      "file": "c9fba47d85340b9646c9931fdd8ed8e8749f3670c05860e3fe9a7cef2229b08e.png",
+      "rect": [
+        192,
+        224,
+        288,
+        288,
+        32,
+        32
+      ],
+      "state": "friedegg"
+    },
+    "/singleton/recipe/friedegg_easy": {
+      "file": "c9fba47d85340b9646c9931fdd8ed8e8749f3670c05860e3fe9a7cef2229b08e.png",
+      "rect": [
+        192,
+        224,
+        288,
+        288,
+        32,
+        32
+      ],
+      "state": "friedegg"
+    },
+    "/singleton/recipe/friedkois": {
+      "file": "74b722e423c020ac105b8bc0d5a79918aecb0f2421d47838ee24e33f3edaea53.png",
+      "rect": [
+        64,
+        0,
+        224,
+        224,
+        32,
+        32
+      ],
+      "state": "friedkois"
+    },
+    "/singleton/recipe/friedmushroom": {
+      "file": "557d24cff6b020ddd12e58e84bf758dd491320a69807fea2aa199f53ba691054.png",
+      "rect": [
+        32,
+        32,
+        224,
+        224,
+        32,
+        32
+      ],
+      "state": "friedmushroom"
+    },
+    "/singleton/recipe/friedrice": {
+      "file": "8f10faefb834fc00c5bf6190c52ff4ea8a016ed053bd59c798e972016d757f92.png",
+      "rect": [
+        128,
+        0,
+        288,
+        288,
+        32,
+        32
+      ],
+      "state": "friedrice"
+    },
+    "/singleton/recipe/fries": {
+      "file": "557d24cff6b020ddd12e58e84bf758dd491320a69807fea2aa199f53ba691054.png",
+      "rect": [
+        0,
+        0,
+        224,
+        224,
+        32,
+        32
+      ],
+      "state": "fries"
+    },
+    "/singleton/recipe/fries_olympia_cheesy": {
+      "file": "557d24cff6b020ddd12e58e84bf758dd491320a69807fea2aa199f53ba691054.png",
+      "rect": [
+        32,
+        192,
+        224,
+        224,
+        32,
+        32
+      ],
+      "state": "fries_olympia_cheesy"
+    },
+    "/singleton/recipe/fries_olympia_no_cheese": {
+      "file": "557d24cff6b020ddd12e58e84bf758dd491320a69807fea2aa199f53ba691054.png",
+      "rect": [
+        64,
+        192,
+        224,
+        224,
+        32,
+        32
+      ],
+      "state": "fries_olympia_no_cheese"
+    },
+    "/singleton/recipe/fruit_salad": {
+      "file": "c0c533768627a4a64327a71104921291fad4945e81a8897f5819d8e3101baca5.png",
+      "rect": [
+        32,
+        64,
+        128,
+        128,
+        32,
+        32
+      ],
+      "state": "fruitsalad"
+    },
+    "/singleton/recipe/fruitgello": {
+      "file": "da5c1da564f4423e58590b3fac329205eff2ad2f17086f5b66f8ebcf6689b38c.png",
+      "rect": [
+        96,
+        224,
+        320,
+        288,
+        32,
+        32
+      ],
+      "state": "fruitgello_dessert"
+    },
+    "/singleton/recipe/fruitrikazu": {
+      "file": "da5c1da564f4423e58590b3fac329205eff2ad2f17086f5b66f8ebcf6689b38c.png",
+      "rect": [
+        64,
+        128,
+        320,
+        288,
+        32,
+        32
+      ],
+      "state": "rikazu_fruit"
+    },
+    "/singleton/recipe/fufu": {
+      "file": "8f10faefb834fc00c5bf6190c52ff4ea8a016ed053bd59c798e972016d757f92.png",
+      "rect": [
+        64,
+        128,
+        288,
+        288,
+        32,
+        32
+      ],
+      "state": "fufubowl"
+    },
+    "/singleton/recipe/funnelcake": {
+      "file": "557d24cff6b020ddd12e58e84bf758dd491320a69807fea2aa199f53ba691054.png",
+      "rect": [
+        96,
+        160,
+        224,
+        224,
+        32,
+        32
+      ],
+      "state": "funnelcake"
+    },
+    "/singleton/recipe/garlicbread": {
+      "file": "9aaf696ded2f527674aa9132680ff95d4b70f02056eb38a831f9fdad9cbdb3ba.png",
+      "rect": [
+        96,
+        96,
+        256,
+        256,
+        32,
+        32
+      ],
+      "state": "garlicbread"
+    },
+    "/singleton/recipe/giffypie": {
+      "file": "ee9205f3c5b6b84f90b94e5c912aab74abacea78d3216c49143e918090371538.png",
+      "rect": [
+        0,
+        192,
+        320,
+        320,
+        32,
+        32
+      ],
+      "state": "giffypie"
+    },
+    "/singleton/recipe/gnaqmi": {
+      "file": "bc177ebcd42bc1c6aa85278432cd2b8b88d7f0f24bfb03546491fd6d58817e7f.png",
+      "rect": [
+        0,
+        96,
+        160,
+        128,
+        32,
+        32
+      ],
+      "state": "gnaqmi"
+    },
+    "/singleton/recipe/greencurry": {
+      "file": "8f10faefb834fc00c5bf6190c52ff4ea8a016ed053bd59c798e972016d757f92.png",
+      "rect": [
+        32,
+        0,
+        288,
+        288,
+        32,
+        32
+      ],
+      "state": "greencurry"
+    },
+    "/singleton/recipe/grilled_carp": {
+      "file": "342565380faae09078c32e40928b3f8ef8e9c1d6d1885c9c6f4d5a119bda708f.png",
+      "rect": [
+        0,
+        32,
+        192,
+        160,
+        32,
+        32
+      ],
+      "state": "grilled_carp"
+    },
+    "/singleton/recipe/grilled_meat": {
+      "file": "6cd6924c1ebed49e500fcdc4412bc0f11f0fafd94f13627dd70cf27e57ab0c01.png",
+      "rect": [
+        64,
+        64,
+        352,
+        320,
+        32,
+        32
+      ],
+      "state": "steak"
+    },
+    "/singleton/recipe/grilled_meat_spicy": {
+      "file": "6cd6924c1ebed49e500fcdc4412bc0f11f0fafd94f13627dd70cf27e57ab0c01.png",
+      "rect": [
+        64,
+        64,
+        352,
+        320,
+        32,
+        32
+      ],
+      "state": "steak"
+    },
+    "/singleton/recipe/grilled_peppers": {
+      "file": "3ddd6ab9e62ece4619f7fadb22126aa73ddac21afc715c1edfc63584e3894b6e.png",
+      "rect": [
+        96,
+        160,
+        224,
+        192,
+        32,
+        32
+      ],
+      "state": "grilled_peppers"
+    },
+    "/singleton/recipe/grilled_xenomeat": {
+      "file": "6cd6924c1ebed49e500fcdc4412bc0f11f0fafd94f13627dd70cf27e57ab0c01.png",
+      "rect": [
+        32,
+        160,
+        352,
+        320,
+        32,
+        32
+      ],
+      "state": "xenosteak"
+    },
+    "/singleton/recipe/grilledcheese": {
+      "file": "9aaf696ded2f527674aa9132680ff95d4b70f02056eb38a831f9fdad9cbdb3ba.png",
+      "rect": [
+        128,
+        128,
+        256,
+        256,
+        32,
+        32
+      ],
+      "state": "toastedsandwich"
+    },
+    "/singleton/recipe/guac": {
+      "file": "3ddd6ab9e62ece4619f7fadb22126aa73ddac21afc715c1edfc63584e3894b6e.png",
+      "rect": [
+        64,
+        64,
+        224,
+        192,
+        32,
+        32
+      ],
+      "state": "dip_guac"
+    },
+    "/singleton/recipe/gukhefish": {
+      "file": "342565380faae09078c32e40928b3f8ef8e9c1d6d1885c9c6f4d5a119bda708f.png",
+      "rect": [
+        0,
+        96,
+        192,
+        160,
+        32,
+        32
+      ],
+      "state": "gukhe-fish"
+    },
+    "/singleton/recipe/guwan_gruel": {
+      "file": "342565380faae09078c32e40928b3f8ef8e9c1d6d1885c9c6f4d5a119bda708f.png",
+      "rect": [
+        0,
+        128,
+        192,
+        160,
+        32,
+        32
+      ],
+      "state": "guwan_gruel"
+    },
+    "/singleton/recipe/hakhmaparm": {
+      "file": "8f10faefb834fc00c5bf6190c52ff4ea8a016ed053bd59c798e972016d757f92.png",
+      "rect": [
+        32,
+        224,
+        288,
+        288,
+        32,
+        32
+      ],
+      "state": "parmsandwich"
+    },
+    "/singleton/recipe/hamcheesecrepe": {
+      "file": "ba92991b7aa3acde3d071d26cedbde96b037743bc5a08416af9a74fce7e15ad5.png",
+      "rect": [
+        0,
+        224,
+        256,
+        256,
+        32,
+        32
+      ],
+      "state": "hamcheesecrepe"
+    },
+    "/singleton/recipe/hardbread_pudding": {
+      "file": "da5c1da564f4423e58590b3fac329205eff2ad2f17086f5b66f8ebcf6689b38c.png",
+      "rect": [
+        0,
+        128,
+        320,
+        288,
+        32,
+        32
+      ],
+      "state": "hardbread_pudding_whole"
+    },
+    "/singleton/recipe/hash_browns": {
+      "file": "8f10faefb834fc00c5bf6190c52ff4ea8a016ed053bd59c798e972016d757f92.png",
+      "rect": [
+        96,
+        160,
+        288,
+        288,
+        32,
+        32
+      ],
+      "state": "hashbrowns"
+    },
+    "/singleton/recipe/hatchling_suprise": {
+      "file": "342565380faae09078c32e40928b3f8ef8e9c1d6d1885c9c6f4d5a119bda708f.png",
+      "rect": [
+        64,
+        0,
+        192,
+        160,
+        32,
+        32
+      ],
+      "state": "hatchling_suprise"
+    },
+    "/singleton/recipe/hengsharolls": {
+      "file": "c0c533768627a4a64327a71104921291fad4945e81a8897f5819d8e3101baca5.png",
+      "rect": [
+        32,
+        32,
+        128,
+        128,
+        32,
+        32
+      ],
+      "state": "hengsharolls"
+    },
+    "/singleton/recipe/honeybun": {
+      "file": "9aaf696ded2f527674aa9132680ff95d4b70f02056eb38a831f9fdad9cbdb3ba.png",
+      "rect": [
+        128,
+        64,
+        256,
+        256,
+        32,
+        32
+      ],
+      "state": "honeybun"
+    },
+    "/singleton/recipe/honeytoast": {
+      "file": "9aaf696ded2f527674aa9132680ff95d4b70f02056eb38a831f9fdad9cbdb3ba.png",
+      "rect": [
+        192,
+        96,
+        256,
+        256,
+        32,
+        32
+      ],
+      "state": "honeytoast"
+    },
+    "/singleton/recipe/hotchili": {
+      "file": "ac0b9d731b2d62b0e8ba077684620aba0b18110121095e59c57a2ee69f02fffc.png",
+      "rect": [
+        64,
+        160,
+        224,
+        224,
+        32,
+        32
+      ],
+      "state": "hotchili"
+    },
+    "/singleton/recipe/hotdog": {
+      "file": "6cd6924c1ebed49e500fcdc4412bc0f11f0fafd94f13627dd70cf27e57ab0c01.png",
+      "rect": [
+        128,
+        32,
+        352,
+        320,
+        32,
+        32
+      ],
+      "state": "hotdog"
+    },
+    "/singleton/recipe/hummus": {
+      "file": "3ddd6ab9e62ece4619f7fadb22126aa73ddac21afc715c1edfc63584e3894b6e.png",
+      "rect": [
+        96,
+        128,
+        224,
+        192,
+        32,
+        32
+      ],
+      "state": "hummus"
+    },
+    "/singleton/recipe/hummuspita": {
+      "file": "9aaf696ded2f527674aa9132680ff95d4b70f02056eb38a831f9fdad9cbdb3ba.png",
+      "rect": [
+        96,
+        160,
+        256,
+        256,
+        32,
+        32
+      ],
+      "state": "pita_hummus"
+    },
+    "/singleton/recipe/icecreamsandwich": {
+      "file": "ba92991b7aa3acde3d071d26cedbde96b037743bc5a08416af9a74fce7e15ad5.png",
+      "rect": [
+        0,
+        32,
+        256,
+        256,
+        32,
+        32
+      ],
+      "state": "icecreamsandwich"
+    },
+    "/singleton/recipe/imperial_pot": {
+      "file": "8f10faefb834fc00c5bf6190c52ff4ea8a016ed053bd59c798e972016d757f92.png",
+      "rect": [
+        192,
+        128,
+        288,
+        288,
+        32,
+        32
+      ],
+      "state": "imperialpotfull"
+    },
+    "/singleton/recipe/imperial_scallops": {
+      "file": "8f10faefb834fc00c5bf6190c52ff4ea8a016ed053bd59c798e972016d757f92.png",
+      "rect": [
+        256,
+        128,
+        288,
+        288,
+        32,
+        32
+      ],
+      "state": "imperialscallops"
+    },
+    "/singleton/recipe/izuixu": {
+      "file": "ba92991b7aa3acde3d071d26cedbde96b037743bc5a08416af9a74fce7e15ad5.png",
+      "rect": [
+        128,
+        32,
+        256,
+        256,
+        32,
+        32
+      ],
+      "state": "izuixu"
+    },
+    "/singleton/recipe/jadrica": {
+      "file": "8f10faefb834fc00c5bf6190c52ff4ea8a016ed053bd59c798e972016d757f92.png",
+      "rect": [
+        224,
+        128,
+        288,
+        288,
+        32,
+        32
+      ],
+      "state": "jadrica"
+    },
+    "/singleton/recipe/jelliedtoast": {
+      "file": "9aaf696ded2f527674aa9132680ff95d4b70f02056eb38a831f9fdad9cbdb3ba.png",
+      "rect": [
+        160,
+        96,
+        256,
+        256,
+        32,
+        32
+      ],
+      "state": "jellytoast"
+    },
+    "/singleton/recipe/jelliedtoast_alt": {
+      "file": "9aaf696ded2f527674aa9132680ff95d4b70f02056eb38a831f9fdad9cbdb3ba.png",
+      "rect": [
+        160,
+        96,
+        256,
+        256,
+        32,
+        32
+      ],
+      "state": "jellytoast"
+    },
+    "/singleton/recipe/jellyburger": {
+      "file": "e622283a49b537a3f1d62a342b03ac2a0fc5fe42ccba2f570b2238d8f38d38ca.png",
+      "rect": [
+        224,
+        32,
+        256,
+        256,
+        32,
+        32
+      ],
+      "state": "jellyburger"
+    },
+    "/singleton/recipe/jellydonut": {
+      "file": "557d24cff6b020ddd12e58e84bf758dd491320a69807fea2aa199f53ba691054.png",
+      "rect": [
+        96,
+        64,
+        224,
+        224,
+        32,
+        32
+      ],
+      "state": "jdonut1"
+    },
+    "/singleton/recipe/jellydonut/cherry": {
+      "file": "557d24cff6b020ddd12e58e84bf758dd491320a69807fea2aa199f53ba691054.png",
+      "rect": [
+        128,
+        64,
+        224,
+        224,
+        32,
+        32
+      ],
+      "state": "jdonut2"
+    },
+    "/singleton/recipe/jellydonut/slime": {
+      "file": "557d24cff6b020ddd12e58e84bf758dd491320a69807fea2aa199f53ba691054.png",
+      "rect": [
+        96,
+        64,
+        224,
+        224,
+        32,
+        32
+      ],
+      "state": "jdonut1"
+    },
+    "/singleton/recipe/jellystew": {
+      "file": "342565380faae09078c32e40928b3f8ef8e9c1d6d1885c9c6f4d5a119bda708f.png",
+      "rect": [
+        32,
+        64,
+        192,
+        160,
+        32,
+        32
+      ],
+      "state": "jellystew"
+    },
+    "/singleton/recipe/jpoppers": {
+      "file": "557d24cff6b020ddd12e58e84bf758dd491320a69807fea2aa199f53ba691054.png",
+      "rect": [
+        192,
+        0,
+        224,
+        224,
+        32,
+        32
+      ],
+      "state": "popper"
+    },
+    "/singleton/recipe/jungle_salad": {
+      "file": "c0c533768627a4a64327a71104921291fad4945e81a8897f5819d8e3101baca5.png",
+      "rect": [
+        96,
+        64,
+        128,
+        128,
+        32,
+        32
+      ],
+      "state": "junglesalad"
+    },
+    "/singleton/recipe/jyalrafresh": {
+      "file": "bc177ebcd42bc1c6aa85278432cd2b8b88d7f0f24bfb03546491fd6d58817e7f.png",
+      "rect": [
+        32,
+        96,
+        160,
+        128,
+        32,
+        32
+      ],
+      "state": "jyalrafresh"
+    },
+    "/singleton/recipe/keylimepie": {
+      "file": "ee9205f3c5b6b84f90b94e5c912aab74abacea78d3216c49143e918090371538.png",
+      "rect": [
+        0,
+        64,
+        320,
+        320,
+        32,
+        32
+      ],
+      "state": "keylimepie"
+    },
+    "/singleton/recipe/koicomb": {
+      "file": "74b722e423c020ac105b8bc0d5a79918aecb0f2421d47838ee24e33f3edaea53.png",
+      "rect": [
+        64,
+        192,
+        224,
+        224,
+        32,
+        32
+      ],
+      "state": "koicomb"
+    },
+    "/singleton/recipe/koisburger": {
+      "file": "74b722e423c020ac105b8bc0d5a79918aecb0f2421d47838ee24e33f3edaea53.png",
+      "rect": [
+        96,
+        64,
+        224,
+        224,
+        32,
+        32
+      ],
+      "state": "kois_burger"
+    },
+    "/singleton/recipe/koisdonut": {
+      "file": "74b722e423c020ac105b8bc0d5a79918aecb0f2421d47838ee24e33f3edaea53.png",
+      "rect": [
+        32,
+        32,
+        224,
+        224,
+        32,
+        32
+      ],
+      "state": "kois_donut"
+    },
+    "/singleton/recipe/koisjelly": {
+      "file": "74b722e423c020ac105b8bc0d5a79918aecb0f2421d47838ee24e33f3edaea53.png",
+      "rect": [
+        192,
+        0,
+        224,
+        224,
+        32,
+        32
+      ],
+      "state": "koisjelly"
+    },
+    "/singleton/recipe/koismuffin": {
+      "file": "74b722e423c020ac105b8bc0d5a79918aecb0f2421d47838ee24e33f3edaea53.png",
+      "rect": [
+        128,
+        64,
+        224,
+        224,
+        32,
+        32
+      ],
+      "state": "kois_muffin"
+    },
+    "/singleton/recipe/koisroulade": {
+      "file": "74b722e423c020ac105b8bc0d5a79918aecb0f2421d47838ee24e33f3edaea53.png",
+      "rect": [
+        192,
+        160,
+        224,
+        224,
+        32,
+        32
+      ],
+      "state": "koisroulade"
+    },
+    "/singleton/recipe/koissteak": {
+      "file": "74b722e423c020ac105b8bc0d5a79918aecb0f2421d47838ee24e33f3edaea53.png",
+      "rect": [
+        0,
+        32,
+        224,
+        224,
+        32,
+        32
+      ],
+      "state": "kois_steak"
+    },
+    "/singleton/recipe/koiswaffles": {
+      "file": "74b722e423c020ac105b8bc0d5a79918aecb0f2421d47838ee24e33f3edaea53.png",
+      "rect": [
+        0,
+        0,
+        224,
+        224,
+        32,
+        32
+      ],
+      "state": "koiswaffles"
+    },
+    "/singleton/recipe/konaqu": {
+      "file": "bc177ebcd42bc1c6aa85278432cd2b8b88d7f0f24bfb03546491fd6d58817e7f.png",
+      "rect": [
+        96,
+        96,
+        160,
+        128,
+        32,
+        32
+      ],
+      "state": "konaqu1"
+    },
+    "/singleton/recipe/krakensoup": {
+      "file": "ac0b9d731b2d62b0e8ba077684620aba0b18110121095e59c57a2ee69f02fffc.png",
+      "rect": [
+        0,
+        192,
+        224,
+        224,
+        32,
+        32
+      ],
+      "state": "krakensoup"
+    },
+    "/singleton/recipe/lady_lulaine": {
+      "file": "8f10faefb834fc00c5bf6190c52ff4ea8a016ed053bd59c798e972016d757f92.png",
+      "rect": [
+        64,
+        160,
+        288,
+        288,
+        32,
+        32
+      ],
+      "state": "ladylulaine"
+    },
+    "/singleton/recipe/lardwich": {
+      "file": "da5c1da564f4423e58590b3fac329205eff2ad2f17086f5b66f8ebcf6689b38c.png",
+      "rect": [
+        128,
+        160,
+        320,
+        288,
+        32,
+        32
+      ],
+      "state": "lardwich"
+    },
+    "/singleton/recipe/loadedbakedpotato": {
+      "file": "5db8a0b69422481d900d4a953d97ae5fa7682653c75f1dec5ea2e11ed614143a.png",
+      "rect": [
+        0,
+        0,
+        224,
+        192,
+        32,
+        32
+      ],
+      "state": "loadedbakedpotato"
+    },
+    "/singleton/recipe/lomein": {
+      "file": "15f474434dbf20f11c59ab6e770b4cc24d2eb24e1992b8acc0da5d6dd489d67f.png",
+      "rect": [
+        0,
+        32,
+        160,
+        128,
+        32,
+        32
+      ],
+      "state": "lomein"
+    },
+    "/singleton/recipe/macandcheese": {
+      "file": "15f474434dbf20f11c59ab6e770b4cc24d2eb24e1992b8acc0da5d6dd489d67f.png",
+      "rect": [
+        96,
+        64,
+        160,
+        128,
+        32,
+        32
+      ],
+      "state": "macandcheese"
+    },
+    "/singleton/recipe/maeuntang": {
+      "file": "8f10faefb834fc00c5bf6190c52ff4ea8a016ed053bd59c798e972016d757f92.png",
+      "rect": [
+        256,
+        32,
+        288,
+        288,
+        32,
+        32
+      ],
+      "state": "maeuntang"
+    },
+    "/singleton/recipe/mashedpotato": {
+      "file": "4c5f89f2f72f8f5c64f06b59a60b77700d3c4fafca49e1b6ff06a5d675d2e582.png",
+      "rect": [
+        0,
+        96,
+        160,
+        128,
+        32,
+        32
+      ],
+      "state": "mashedpotato"
+    },
+    "/singleton/recipe/matsuul": {
+      "file": "15f474434dbf20f11c59ab6e770b4cc24d2eb24e1992b8acc0da5d6dd489d67f.png",
+      "rect": [
+        32,
+        32,
+        160,
+        128,
+        32,
+        32
+      ],
+      "state": "matsuul"
+    },
+    "/singleton/recipe/meat_lasagna_tray": {
+      "file": "5db8a0b69422481d900d4a953d97ae5fa7682653c75f1dec5ea2e11ed614143a.png",
+      "rect": [
+        96,
+        64,
+        224,
+        192,
+        32,
+        32
+      ],
+      "state": "lasagnatray_meat"
+    },
+    "/singleton/recipe/meat_pocket": {
+      "file": "5db8a0b69422481d900d4a953d97ae5fa7682653c75f1dec5ea2e11ed614143a.png",
+      "rect": [
+        128,
+        0,
+        224,
+        192,
+        32,
+        32
+      ],
+      "state": "meat_pocket"
+    },
+    "/singleton/recipe/meatball": {
+      "file": "6cd6924c1ebed49e500fcdc4412bc0f11f0fafd94f13627dd70cf27e57ab0c01.png",
+      "rect": [
+        96,
+        0,
+        352,
+        320,
+        32,
+        32
+      ],
+      "state": "meatball"
+    },
+    "/singleton/recipe/meatballs_and_peas": {
+      "file": "6cd6924c1ebed49e500fcdc4412bc0f11f0fafd94f13627dd70cf27e57ab0c01.png",
+      "rect": [
+        288,
+        256,
+        352,
+        320,
+        32,
+        32
+      ],
+      "state": "meatballpeas"
+    },
+    "/singleton/recipe/meatballsoup": {
+      "file": "ac0b9d731b2d62b0e8ba077684620aba0b18110121095e59c57a2ee69f02fffc.png",
+      "rect": [
+        0,
+        0,
+        224,
+        224,
+        32,
+        32
+      ],
+      "state": "meatballsoup"
+    },
+    "/singleton/recipe/meatballspaghetti": {
+      "file": "15f474434dbf20f11c59ab6e770b4cc24d2eb24e1992b8acc0da5d6dd489d67f.png",
+      "rect": [
+        96,
+        0,
+        160,
+        128,
+        32,
+        32
+      ],
+      "state": "meatballspaghetti"
+    },
+    "/singleton/recipe/meatbread": {
+      "file": "9aaf696ded2f527674aa9132680ff95d4b70f02056eb38a831f9fdad9cbdb3ba.png",
+      "rect": [
+        128,
+        0,
+        256,
+        256,
+        32,
+        32
+      ],
+      "state": "meatbread"
+    },
+    "/singleton/recipe/meatbun": {
+      "file": "8f10faefb834fc00c5bf6190c52ff4ea8a016ed053bd59c798e972016d757f92.png",
+      "rect": [
+        64,
+        32,
+        288,
+        288,
+        32,
+        32
+      ],
+      "state": "meatbun"
+    },
+    "/singleton/recipe/meatpie": {
+      "file": "ee9205f3c5b6b84f90b94e5c912aab74abacea78d3216c49143e918090371538.png",
+      "rect": [
+        128,
+        96,
+        320,
+        320,
+        32,
+        32
+      ],
+      "state": "meatpie"
+    },
+    "/singleton/recipe/meatpizza": {
+      "file": "993affc5e875b25203aaca41b9ab753005301e5754647d557b2bed24c1349fc6.png",
+      "rect": [
+        64,
+        0,
+        128,
+        128,
+        32,
+        32
+      ],
+      "state": "meatpizza"
+    },
+    "/singleton/recipe/meatrikazu": {
+      "file": "da5c1da564f4423e58590b3fac329205eff2ad2f17086f5b66f8ebcf6689b38c.png",
+      "rect": [
+        96,
+        128,
+        320,
+        288,
+        32,
+        32
+      ],
+      "state": "rikazu_meat"
+    },
+    "/singleton/recipe/meatsteak": {
+      "file": "6cd6924c1ebed49e500fcdc4412bc0f11f0fafd94f13627dd70cf27e57ab0c01.png",
+      "rect": [
+        64,
+        64,
+        352,
+        320,
+        32,
+        32
+      ],
+      "state": "steak"
+    },
+    "/singleton/recipe/minerpie": {
+      "file": "8f10faefb834fc00c5bf6190c52ff4ea8a016ed053bd59c798e972016d757f92.png",
+      "rect": [
+        256,
+        192,
+        288,
+        288,
+        32,
+        32
+      ],
+      "state": "minerpie"
+    },
+    "/singleton/recipe/miniavah": {
+      "file": "da5c1da564f4423e58590b3fac329205eff2ad2f17086f5b66f8ebcf6689b38c.png",
+      "rect": [
+        160,
+        64,
+        320,
+        288,
+        32,
+        32
+      ],
+      "state": "miniavahs_3"
+    },
+    "/singleton/recipe/mint": {
+      "file": "bc6bd31ef5888d449723f5ccd7f7374d47335d4e1cc0a8246226d199da6dd595.png",
+      "rect": [
+        192,
+        128,
+        320,
+        288,
+        32,
+        32
+      ],
+      "state": "mint"
+    },
+    "/singleton/recipe/misosoup": {
+      "file": "ac0b9d731b2d62b0e8ba077684620aba0b18110121095e59c57a2ee69f02fffc.png",
+      "rect": [
+        96,
+        32,
+        224,
+        224,
+        32,
+        32
+      ],
+      "state": "miso_soup"
+    },
+    "/singleton/recipe/miyeokguk": {
+      "file": "8f10faefb834fc00c5bf6190c52ff4ea8a016ed053bd59c798e972016d757f92.png",
+      "rect": [
+        0,
+        64,
+        288,
+        288,
+        32,
+        32
+      ],
+      "state": "miyeokguk"
+    },
+    "/singleton/recipe/monkeykabob": {
+      "file": "c0c533768627a4a64327a71104921291fad4945e81a8897f5819d8e3101baca5.png",
+      "rect": [
+        0,
+        0,
+        128,
+        128,
+        32,
+        32
+      ],
+      "state": "kabob"
+    },
+    "/singleton/recipe/moroz_flatbread": {
+      "file": "8f10faefb834fc00c5bf6190c52ff4ea8a016ed053bd59c798e972016d757f92.png",
+      "rect": [
+        32,
+        96,
+        288,
+        288,
+        32,
+        32
+      ],
+      "state": "moroz_flatbread"
+    },
+    "/singleton/recipe/moss_dumplings": {
+      "file": "8f10faefb834fc00c5bf6190c52ff4ea8a016ed053bd59c798e972016d757f92.png",
+      "rect": [
+        224,
+        32,
+        288,
+        288,
+        32,
+        32
+      ],
+      "state": "moss_dumplings"
+    },
+    "/singleton/recipe/mossbowl": {
+      "file": "8f10faefb834fc00c5bf6190c52ff4ea8a016ed053bd59c798e972016d757f92.png",
+      "rect": [
+        192,
+        32,
+        288,
+        288,
+        32,
+        32
+      ],
+      "state": "mossbowl"
+    },
+    "/singleton/recipe/mouseburger": {
+      "file": "e622283a49b537a3f1d62a342b03ac2a0fc5fe42ccba2f570b2238d8f38d38ca.png",
+      "rect": [
+        224,
+        128,
+        256,
+        256,
+        32,
+        32
+      ],
+      "state": "ratburger"
+    },
+    "/singleton/recipe/muffin": {
+      "file": "ee9205f3c5b6b84f90b94e5c912aab74abacea78d3216c49143e918090371538.png",
+      "rect": [
+        32,
+        160,
+        320,
+        320,
+        32,
+        32
+      ],
+      "state": "muffin"
+    },
+    "/singleton/recipe/muffin/meat": {
+      "file": "ee9205f3c5b6b84f90b94e5c912aab74abacea78d3216c49143e918090371538.png",
+      "rect": [
+        256,
+        160,
+        320,
+        320,
+        32,
+        32
+      ],
+      "state": "muffin_meat"
+    },
+    "/singleton/recipe/muffin/meat/meatsnack": {
+      "file": "ee9205f3c5b6b84f90b94e5c912aab74abacea78d3216c49143e918090371538.png",
+      "rect": [
+        256,
+        160,
+        320,
+        320,
+        32,
+        32
+      ],
+      "state": "muffin_meat"
+    },
+    "/singleton/recipe/muffin/raisin": {
+      "file": "ee9205f3c5b6b84f90b94e5c912aab74abacea78d3216c49143e918090371538.png",
+      "rect": [
+        224,
+        160,
+        320,
+        320,
+        32,
+        32
+      ],
+      "state": "muffin_raisin"
+    },
+    "/singleton/recipe/muffin/whitechocolate": {
+      "file": "ee9205f3c5b6b84f90b94e5c912aab74abacea78d3216c49143e918090371538.png",
+      "rect": [
+        128,
+        160,
+        320,
+        320,
+        32,
+        32
+      ],
+      "state": "muffin_whitechocolate"
+    },
+    "/singleton/recipe/mushroompizza": {
+      "file": "993affc5e875b25203aaca41b9ab753005301e5754647d557b2bed24c1349fc6.png",
+      "rect": [
+        0,
+        32,
+        128,
+        128,
+        32,
+        32
+      ],
+      "state": "mushroompizza"
+    },
+    "/singleton/recipe/mysterysoup": {
+      "file": "ac0b9d731b2d62b0e8ba077684620aba0b18110121095e59c57a2ee69f02fffc.png",
+      "rect": [
+        128,
+        32,
+        224,
+        224,
+        32,
+        32
+      ],
+      "state": "mysterysoup"
+    },
+    "/singleton/recipe/nachos": {
+      "file": "3ddd6ab9e62ece4619f7fadb22126aa73ddac21afc715c1edfc63584e3894b6e.png",
+      "rect": [
+        160,
+        0,
+        224,
+        192,
+        32,
+        32
+      ],
+      "state": "nachos"
+    },
+    "/singleton/recipe/nakarka_burger": {
+      "file": "74b722e423c020ac105b8bc0d5a79918aecb0f2421d47838ee24e33f3edaea53.png",
+      "rect": [
+        128,
+        192,
+        224,
+        224,
+        32,
+        32
+      ],
+      "state": "nakarka_burger"
+    },
+    "/singleton/recipe/nakarka_hamburger": {
+      "file": "e622283a49b537a3f1d62a342b03ac2a0fc5fe42ccba2f570b2238d8f38d38ca.png",
+      "rect": [
+        192,
+        224,
+        256,
+        256,
+        32,
+        32
+      ],
+      "state": "nakarkaburger"
+    },
+    "/singleton/recipe/nakarka_hamburger_alt": {
+      "file": "e622283a49b537a3f1d62a342b03ac2a0fc5fe42ccba2f570b2238d8f38d38ca.png",
+      "rect": [
+        192,
+        224,
+        256,
+        256,
+        32,
+        32
+      ],
+      "state": "nakarkaburger"
+    },
+    "/singleton/recipe/nakarka_mousse_berry": {
+      "file": "ba92991b7aa3acde3d071d26cedbde96b037743bc5a08416af9a74fce7e15ad5.png",
+      "rect": [
+        96,
+        224,
+        256,
+        256,
+        32,
+        32
+      ],
+      "state": "nakarkamousse"
+    },
+    "/singleton/recipe/nakarka_mousse_cherry": {
+      "file": "ba92991b7aa3acde3d071d26cedbde96b037743bc5a08416af9a74fce7e15ad5.png",
+      "rect": [
+        96,
+        224,
+        256,
+        256,
+        32,
+        32
+      ],
+      "state": "nakarkamousse"
+    },
+    "/singleton/recipe/nakarka_omelette": {
+      "file": "c9fba47d85340b9646c9931fdd8ed8e8749f3670c05860e3fe9a7cef2229b08e.png",
+      "rect": [
+        96,
+        256,
+        288,
+        288,
+        32,
+        32
+      ],
+      "state": "omelette_nakarka"
+    },
+    "/singleton/recipe/neaeracandy": {
+      "file": "bc177ebcd42bc1c6aa85278432cd2b8b88d7f0f24bfb03546491fd6d58817e7f.png",
+      "rect": [
+        64,
+        32,
+        160,
+        128,
+        32,
+        32
+      ],
+      "state": "neaera_candied_eyes20"
+    },
+    "/singleton/recipe/neaerakabob": {
+      "file": "bc177ebcd42bc1c6aa85278432cd2b8b88d7f0f24bfb03546491fd6d58817e7f.png",
+      "rect": [
+        96,
+        64,
+        160,
+        128,
+        32,
+        32
+      ],
+      "state": "neaera_skewer"
+    },
+    "/singleton/recipe/neaeraloaf": {
+      "file": "bc177ebcd42bc1c6aa85278432cd2b8b88d7f0f24bfb03546491fd6d58817e7f.png",
+      "rect": [
+        0,
+        32,
+        160,
+        128,
+        32,
+        32
+      ],
+      "state": "neaera_brain_loaf"
+    },
+    "/singleton/recipe/neaerastew": {
+      "file": "bc177ebcd42bc1c6aa85278432cd2b8b88d7f0f24bfb03546491fd6d58817e7f.png",
+      "rect": [
+        96,
+        0,
+        160,
+        128,
+        32,
+        32
+      ],
+      "state": "neaera_stew"
+    },
+    "/singleton/recipe/nettlesoup": {
+      "file": "ac0b9d731b2d62b0e8ba077684620aba0b18110121095e59c57a2ee69f02fffc.png",
+      "rect": [
+        32,
+        0,
+        224,
+        224,
+        32,
+        32
+      ],
+      "state": "nettlesoup"
+    },
+    "/singleton/recipe/nomadskewer": {
+      "file": "da5c1da564f4423e58590b3fac329205eff2ad2f17086f5b66f8ebcf6689b38c.png",
+      "rect": [
+        224,
+        0,
+        320,
+        288,
+        32,
+        32
+      ],
+      "state": "nomad_skewer"
+    },
+    "/singleton/recipe/north60squid": {
+      "file": "557d24cff6b020ddd12e58e84bf758dd491320a69807fea2aa199f53ba691054.png",
+      "rect": [
+        160,
+        160,
+        224,
+        224,
+        32,
+        32
+      ],
+      "state": "north60squid"
+    },
+    "/singleton/recipe/ntella_bread": {
+      "file": "9aaf696ded2f527674aa9132680ff95d4b70f02056eb38a831f9fdad9cbdb3ba.png",
+      "rect": [
+        0,
+        128,
+        256,
+        256,
+        32,
+        32
+      ],
+      "state": "chocobread"
+    },
+    "/singleton/recipe/ntmuffin": {
+      "file": "e622283a49b537a3f1d62a342b03ac2a0fc5fe42ccba2f570b2238d8f38d38ca.png",
+      "rect": [
+        96,
+        224,
+        256,
+        256,
+        32,
+        32
+      ],
+      "state": "nt_muffin"
+    },
+    "/singleton/recipe/oatmeal": {
+      "file": "ac0b9d731b2d62b0e8ba077684620aba0b18110121095e59c57a2ee69f02fffc.png",
+      "rect": [
+        32,
+        192,
+        224,
+        224,
+        32,
+        32
+      ],
+      "state": "oatmeal"
+    },
+    "/singleton/recipe/omelette": {
+      "file": "c9fba47d85340b9646c9931fdd8ed8e8749f3670c05860e3fe9a7cef2229b08e.png",
+      "rect": [
+        160,
+        224,
+        288,
+        288,
+        32,
+        32
+      ],
+      "state": "omelette"
+    },
+    "/singleton/recipe/omelette_pita": {
+      "file": "9aaf696ded2f527674aa9132680ff95d4b70f02056eb38a831f9fdad9cbdb3ba.png",
+      "rect": [
+        64,
+        224,
+        256,
+        256,
+        32,
+        32
+      ],
+      "state": "omelettepita"
+    },
+    "/singleton/recipe/onionrings": {
+      "file": "557d24cff6b020ddd12e58e84bf758dd491320a69807fea2aa199f53ba691054.png",
+      "rect": [
+        128,
+        32,
+        224,
+        224,
+        32,
+        32
+      ],
+      "state": "onionrings"
+    },
+    "/singleton/recipe/onionsoup": {
+      "file": "ac0b9d731b2d62b0e8ba077684620aba0b18110121095e59c57a2ee69f02fffc.png",
+      "rect": [
+        128,
+        0,
+        224,
+        224,
+        32,
+        32
+      ],
+      "state": "onionsoup"
+    },
+    "/singleton/recipe/orszi": {
+      "file": "342565380faae09078c32e40928b3f8ef8e9c1d6d1885c9c6f4d5a119bda708f.png",
+      "rect": [
+        96,
+        128,
+        192,
+        160,
+        32,
+        32
+      ],
+      "state": "orszi"
+    },
+    "/singleton/recipe/pancakes": {
+      "file": "ee9205f3c5b6b84f90b94e5c912aab74abacea78d3216c49143e918090371538.png",
+      "rect": [
+        160,
+        256,
+        320,
+        320,
+        32,
+        32
+      ],
+      "state": "pancakes"
+    },
+    "/singleton/recipe/paneer_gadpathur": {
+      "file": "8f10faefb834fc00c5bf6190c52ff4ea8a016ed053bd59c798e972016d757f92.png",
+      "rect": [
+        192,
+        224,
+        288,
+        288,
+        32,
+        32
+      ],
+      "state": "paneer"
+    },
+    "/singleton/recipe/pastatomato": {
+      "file": "15f474434dbf20f11c59ab6e770b4cc24d2eb24e1992b8acc0da5d6dd489d67f.png",
+      "rect": [
+        64,
+        0,
+        160,
+        128,
+        32,
+        32
+      ],
+      "state": "pastatomato"
+    },
+    "/singleton/recipe/pazillo": {
+      "file": "8f10faefb834fc00c5bf6190c52ff4ea8a016ed053bd59c798e972016d757f92.png",
+      "rect": [
+        192,
+        160,
+        288,
+        288,
+        32,
+        32
+      ],
+      "state": "pazillo"
+    },
+    "/singleton/recipe/pbjsandwich": {
+      "file": "9aaf696ded2f527674aa9132680ff95d4b70f02056eb38a831f9fdad9cbdb3ba.png",
+      "rect": [
+        224,
+        128,
+        256,
+        256,
+        32,
+        32
+      ],
+      "state": "pbjsandwich"
+    },
+    "/singleton/recipe/pbtoast": {
+      "file": "9aaf696ded2f527674aa9132680ff95d4b70f02056eb38a831f9fdad9cbdb3ba.png",
+      "rect": [
+        224,
+        96,
+        256,
+        256,
+        32,
+        32
+      ],
+      "state": "pbtoast"
+    },
+    "/singleton/recipe/pbtoast_alt": {
+      "file": "9aaf696ded2f527674aa9132680ff95d4b70f02056eb38a831f9fdad9cbdb3ba.png",
+      "rect": [
+        224,
+        96,
+        256,
+        256,
+        32,
+        32
+      ],
+      "state": "pbtoast"
+    },
+    "/singleton/recipe/peanut_butter_pita": {
+      "file": "9aaf696ded2f527674aa9132680ff95d4b70f02056eb38a831f9fdad9cbdb3ba.png",
+      "rect": [
+        32,
+        224,
+        256,
+        256,
+        32,
+        32
+      ],
+      "state": "pbpita"
+    },
+    "/singleton/recipe/peasoup": {
+      "file": "ac0b9d731b2d62b0e8ba077684620aba0b18110121095e59c57a2ee69f02fffc.png",
+      "rect": [
+        64,
+        192,
+        224,
+        224,
+        32,
+        32
+      ],
+      "state": "peasoup"
+    },
+    "/singleton/recipe/pepperoni": {
+      "file": "6cd6924c1ebed49e500fcdc4412bc0f11f0fafd94f13627dd70cf27e57ab0c01.png",
+      "rect": [
+        192,
+        32,
+        352,
+        320,
+        32,
+        32
+      ],
+      "state": "pepperoni"
+    },
+    "/singleton/recipe/pepperonipizza": {
+      "file": "993affc5e875b25203aaca41b9ab753005301e5754647d557b2bed24c1349fc6.png",
+      "rect": [
+        64,
+        96,
+        128,
+        128,
+        32,
+        32
+      ],
+      "state": "pepperonipizza"
+    },
+    "/singleton/recipe/phoron_river_loaf": {
+      "file": "74b722e423c020ac105b8bc0d5a79918aecb0f2421d47838ee24e33f3edaea53.png",
+      "rect": [
+        32,
+        192,
+        224,
+        224,
+        32,
+        32
+      ],
+      "state": "phoron_river_loaf"
+    },
+    "/singleton/recipe/pie/plump": {
+      "file": "ee9205f3c5b6b84f90b94e5c912aab74abacea78d3216c49143e918090371538.png",
+      "rect": [
+        224,
+        96,
+        320,
+        320,
+        32,
+        32
+      ],
+      "state": "plump_pie"
+    },
+    "/singleton/recipe/pie/pumpkin": {
+      "file": "ee9205f3c5b6b84f90b94e5c912aab74abacea78d3216c49143e918090371538.png",
+      "rect": [
+        256,
+        32,
+        320,
+        320,
+        32,
+        32
+      ],
+      "state": "pumpkinpie"
+    },
+    "/singleton/recipe/pigs_in_a_blanket": {
+      "file": "5db8a0b69422481d900d4a953d97ae5fa7682653c75f1dec5ea2e11ed614143a.png",
+      "rect": [
+        32,
+        96,
+        224,
+        192,
+        32,
+        32
+      ],
+      "state": "pig_blanket"
+    },
+    "/singleton/recipe/pineapplepizza": {
+      "file": "993affc5e875b25203aaca41b9ab753005301e5754647d557b2bed24c1349fc6.png",
+      "rect": [
+        64,
+        64,
+        128,
+        128,
+        32,
+        32
+      ],
+      "state": "pineapple_pizza"
+    },
+    "/singleton/recipe/pisanggoreng": {
+      "file": "557d24cff6b020ddd12e58e84bf758dd491320a69807fea2aa199f53ba691054.png",
+      "rect": [
+        160,
+        0,
+        224,
+        224,
+        32,
+        32
+      ],
+      "state": "pisanggoreng"
+    },
+    "/singleton/recipe/pita": {
+      "file": "9aaf696ded2f527674aa9132680ff95d4b70f02056eb38a831f9fdad9cbdb3ba.png",
+      "rect": [
+        64,
+        160,
+        256,
+        256,
+        32,
+        32
+      ],
+      "state": "pita"
+    },
+    "/singleton/recipe/pizzacrunch_1": {
+      "file": "993affc5e875b25203aaca41b9ab753005301e5754647d557b2bed24c1349fc6.png",
+      "rect": [
+        0,
+        64,
+        128,
+        128,
+        32,
+        32
+      ],
+      "state": "pizzacrunch"
+    },
+    "/singleton/recipe/pizzacrunch_2": {
+      "file": "993affc5e875b25203aaca41b9ab753005301e5754647d557b2bed24c1349fc6.png",
+      "rect": [
+        0,
+        64,
+        128,
+        128,
+        32,
+        32
+      ],
+      "state": "pizzacrunch"
+    },
+    "/singleton/recipe/pizzamargherita": {
+      "file": "993affc5e875b25203aaca41b9ab753005301e5754647d557b2bed24c1349fc6.png",
+      "rect": [
+        0,
+        0,
+        128,
+        128,
+        32,
+        32
+      ],
+      "state": "pizzamargherita"
+    },
+    "/singleton/recipe/plaincrepe": {
+      "file": "4c5f89f2f72f8f5c64f06b59a60b77700d3c4fafca49e1b6ff06a5d675d2e582.png",
+      "rect": [
+        64,
+        96,
+        160,
+        128,
+        32,
+        32
+      ],
+      "state": "plaincrepe"
+    },
+    "/singleton/recipe/plumphelmetbiscuit": {
+      "file": "5db8a0b69422481d900d4a953d97ae5fa7682653c75f1dec5ea2e11ed614143a.png",
+      "rect": [
+        32,
+        0,
+        224,
+        192,
+        32,
+        32
+      ],
+      "state": "phelmbiscuit"
+    },
+    "/singleton/recipe/poachedegg": {
+      "file": "c9fba47d85340b9646c9931fdd8ed8e8749f3670c05860e3fe9a7cef2229b08e.png",
+      "rect": [
+        0,
+        256,
+        288,
+        288,
+        32,
+        32
+      ],
+      "state": "poachedegg"
+    },
+    "/singleton/recipe/popcorn": {
+      "file": "bc6bd31ef5888d449723f5ccd7f7374d47335d4e1cc0a8246226d199da6dd595.png",
+      "rect": [
+        288,
+        96,
+        320,
+        288,
+        32,
+        32
+      ],
+      "state": "popcorn"
+    },
+    "/singleton/recipe/poppypretzel": {
+      "file": "9aaf696ded2f527674aa9132680ff95d4b70f02056eb38a831f9fdad9cbdb3ba.png",
+      "rect": [
+        64,
+        64,
+        256,
+        256,
+        32,
+        32
+      ],
+      "state": "poppypretzel"
+    },
+    "/singleton/recipe/porkbowl": {
+      "file": "8f10faefb834fc00c5bf6190c52ff4ea8a016ed053bd59c798e972016d757f92.png",
+      "rect": [
+        128,
+        32,
+        288,
+        288,
+        32,
+        32
+      ],
+      "state": "porkbowl"
+    },
+    "/singleton/recipe/potato_salad": {
+      "file": "c0c533768627a4a64327a71104921291fad4945e81a8897f5819d8e3101baca5.png",
+      "rect": [
+        0,
+        64,
+        128,
+        128,
+        32,
+        32
+      ],
+      "state": "potatosalad"
+    },
+    "/singleton/recipe/puffpuffs": {
+      "file": "8f10faefb834fc00c5bf6190c52ff4ea8a016ed053bd59c798e972016d757f92.png",
+      "rect": [
+        0,
+        128,
+        288,
+        288,
+        32,
+        32
+      ],
+      "state": "puffpuffbowl"
+    },
+    "/singleton/recipe/qilvo": {
+      "file": "bc177ebcd42bc1c6aa85278432cd2b8b88d7f0f24bfb03546491fd6d58817e7f.png",
+      "rect": [
+        0,
+        0,
+        160,
+        128,
+        32,
+        32
+      ],
+      "state": "qilvo"
+    },
+    "/singleton/recipe/qlguabi": {
+      "file": "bc177ebcd42bc1c6aa85278432cd2b8b88d7f0f24bfb03546491fd6d58817e7f.png",
+      "rect": [
+        64,
+        96,
+        160,
+        128,
+        32,
+        32
+      ],
+      "state": "qlguabi"
+    },
+    "/singleton/recipe/quiche": {
+      "file": "ee9205f3c5b6b84f90b94e5c912aab74abacea78d3216c49143e918090371538.png",
+      "rect": [
+        64,
+        64,
+        320,
+        320,
+        32,
+        32
+      ],
+      "state": "quiche"
+    },
+    "/singleton/recipe/ramenbowl": {
+      "file": "15f474434dbf20f11c59ab6e770b4cc24d2eb24e1992b8acc0da5d6dd489d67f.png",
+      "rect": [
+        96,
+        32,
+        160,
+        128,
+        32,
+        32
+      ],
+      "state": "ramenbowl"
+    },
+    "/singleton/recipe/ravioli_nakarka": {
+      "file": "15f474434dbf20f11c59ab6e770b4cc24d2eb24e1992b8acc0da5d6dd489d67f.png",
+      "rect": [
+        32,
+        96,
+        160,
+        128,
+        32,
+        32
+      ],
+      "state": "ravioli_nakarka"
+    },
+    "/singleton/recipe/ravioliearthenroot": {
+      "file": "15f474434dbf20f11c59ab6e770b4cc24d2eb24e1992b8acc0da5d6dd489d67f.png",
+      "rect": [
+        64,
+        64,
+        160,
+        128,
+        32,
+        32
+      ],
+      "state": "veganravioli"
+    },
+    "/singleton/recipe/raviolimeat": {
+      "file": "15f474434dbf20f11c59ab6e770b4cc24d2eb24e1992b8acc0da5d6dd489d67f.png",
+      "rect": [
+        32,
+        64,
+        160,
+        128,
+        32,
+        32
+      ],
+      "state": "raviolimeat"
+    },
+    "/singleton/recipe/razirnoodles": {
+      "file": "342565380faae09078c32e40928b3f8ef8e9c1d6d1885c9c6f4d5a119bda708f.png",
+      "rect": [
+        96,
+        64,
+        192,
+        160,
+        32,
+        32
+      ],
+      "state": "razirnoodles"
+    },
+    "/singleton/recipe/red_sun_special": {
+      "file": "342565380faae09078c32e40928b3f8ef8e9c1d6d1885c9c6f4d5a119bda708f.png",
+      "rect": [
+        32,
+        0,
+        192,
+        160,
+        32,
+        32
+      ],
+      "state": "red_sun_special"
+    },
+    "/singleton/recipe/redcurry": {
+      "file": "8f10faefb834fc00c5bf6190c52ff4ea8a016ed053bd59c798e972016d757f92.png",
+      "rect": [
+        0,
+        0,
+        288,
+        288,
+        32,
+        32
+      ],
+      "state": "redcurry"
+    },
+    "/singleton/recipe/reubensandwich": {
+      "file": "9aaf696ded2f527674aa9132680ff95d4b70f02056eb38a831f9fdad9cbdb3ba.png",
+      "rect": [
+        0,
+        160,
+        256,
+        256,
+        32,
+        32
+      ],
+      "state": "reubensandwich"
+    },
+    "/singleton/recipe/ribplate": {
+      "file": "5db8a0b69422481d900d4a953d97ae5fa7682653c75f1dec5ea2e11ed614143a.png",
+      "rect": [
+        64,
+        0,
+        224,
+        192,
+        32,
+        32
+      ],
+      "state": "ribplate"
+    },
+    "/singleton/recipe/ricepudding": {
+      "file": "8f10faefb834fc00c5bf6190c52ff4ea8a016ed053bd59c798e972016d757f92.png",
+      "rect": [
+        224,
+        0,
+        288,
+        288,
+        32,
+        32
+      ],
+      "state": "rpudding"
+    },
+    "/singleton/recipe/risotto": {
+      "file": "8f10faefb834fc00c5bf6190c52ff4ea8a016ed053bd59c798e972016d757f92.png",
+      "rect": [
+        160,
+        0,
+        288,
+        288,
+        32,
+        32
+      ],
+      "state": "risotto"
+    },
+    "/singleton/recipe/risottoballs": {
+      "file": "557d24cff6b020ddd12e58e84bf758dd491320a69807fea2aa199f53ba691054.png",
+      "rect": [
+        0,
+        32,
+        224,
+        224,
+        32,
+        32
+      ],
+      "state": "risottoballs"
+    },
+    "/singleton/recipe/riztizkzi_sea": {
+      "file": "342565380faae09078c32e40928b3f8ef8e9c1d6d1885c9c6f4d5a119bda708f.png",
+      "rect": [
+        96,
+        0,
+        192,
+        160,
+        32,
+        32
+      ],
+      "state": "riztizkzi_sea"
+    },
+    "/singleton/recipe/roast_chicken": {
+      "file": "8f10faefb834fc00c5bf6190c52ff4ea8a016ed053bd59c798e972016d757f92.png",
+      "rect": [
+        128,
+        160,
+        288,
+        288,
+        32,
+        32
+      ],
+      "state": "roast_chicken"
+    },
+    "/singleton/recipe/roefritters": {
+      "file": "557d24cff6b020ddd12e58e84bf758dd491320a69807fea2aa199f53ba691054.png",
+      "rect": [
+        96,
+        32,
+        224,
+        224,
+        32,
+        32
+      ],
+      "state": "fritters"
+    },
+    "/singleton/recipe/rofflewaffles": {
+      "file": "ee9205f3c5b6b84f90b94e5c912aab74abacea78d3216c49143e918090371538.png",
+      "rect": [
+        288,
+        128,
+        320,
+        320,
+        32,
+        32
+      ],
+      "state": "rofflewaffles"
+    },
+    "/singleton/recipe/sabich": {
+      "file": "9aaf696ded2f527674aa9132680ff95d4b70f02056eb38a831f9fdad9cbdb3ba.png",
+      "rect": [
+        160,
+        192,
+        256,
+        256,
+        32,
+        32
+      ],
+      "state": "sabich"
+    },
+    "/singleton/recipe/salsa": {
+      "file": "3ddd6ab9e62ece4619f7fadb22126aa73ddac21afc715c1edfc63584e3894b6e.png",
+      "rect": [
+        0,
+        64,
+        224,
+        192,
+        32,
+        32
+      ],
+      "state": "dip_salsa"
+    },
+    "/singleton/recipe/sandwich": {
+      "file": "9aaf696ded2f527674aa9132680ff95d4b70f02056eb38a831f9fdad9cbdb3ba.png",
+      "rect": [
+        96,
+        128,
+        256,
+        256,
+        32,
+        32
+      ],
+      "state": "sandwich"
+    },
+    "/singleton/recipe/sarmikhir": {
+      "file": "da5c1da564f4423e58590b3fac329205eff2ad2f17086f5b66f8ebcf6689b38c.png",
+      "rect": [
+        256,
+        192,
+        320,
+        288,
+        32,
+        32
+      ],
+      "state": "dip_sourcream"
+    },
+    "/singleton/recipe/sarmikhir_sandwich": {
+      "file": "da5c1da564f4423e58590b3fac329205eff2ad2f17086f5b66f8ebcf6689b38c.png",
+      "rect": [
+        160,
+        32,
+        320,
+        288,
+        32,
+        32
+      ],
+      "state": "hardbread_sourcream"
+    },
+    "/singleton/recipe/sashimi": {
+      "file": "7208216c3f3a89c4c891e966b999644584c3fe5615acd6d66958386d742aa159.png",
+      "rect": [
+        96,
+        64,
+        128,
+        96,
+        32,
+        32
+      ],
+      "state": "sashimi_base"
+    },
+    "/singleton/recipe/sauerkraut": {
+      "file": "4c5f89f2f72f8f5c64f06b59a60b77700d3c4fafca49e1b6ff06a5d675d2e582.png",
+      "rect": [
+        32,
+        96,
+        160,
+        128,
+        32,
+        32
+      ],
+      "state": "sauerkraut"
+    },
+    "/singleton/recipe/sausage": {
+      "file": "6cd6924c1ebed49e500fcdc4412bc0f11f0fafd94f13627dd70cf27e57ab0c01.png",
+      "rect": [
+        96,
+        32,
+        352,
+        320,
+        32,
+        32
+      ],
+      "state": "sausage"
+    },
+    "/singleton/recipe/schnitzel": {
+      "file": "6cd6924c1ebed49e500fcdc4412bc0f11f0fafd94f13627dd70cf27e57ab0c01.png",
+      "rect": [
+        32,
+        288,
+        352,
+        320,
+        32,
+        32
+      ],
+      "state": "schnitzel"
+    },
+    "/singleton/recipe/schnitzel_pita": {
+      "file": "9aaf696ded2f527674aa9132680ff95d4b70f02056eb38a831f9fdad9cbdb3ba.png",
+      "rect": [
+        96,
+        224,
+        256,
+        256,
+        32,
+        32
+      ],
+      "state": "schnitzelpita"
+    },
+    "/singleton/recipe/scoutration": {
+      "file": "da5c1da564f4423e58590b3fac329205eff2ad2f17086f5b66f8ebcf6689b38c.png",
+      "rect": [
+        160,
+        160,
+        320,
+        288,
+        32,
+        32
+      ],
+      "state": "scoutration_wrap"
+    },
+    "/singleton/recipe/seafoodmousse": {
+      "file": "da5c1da564f4423e58590b3fac329205eff2ad2f17086f5b66f8ebcf6689b38c.png",
+      "rect": [
+        0,
+        224,
+        320,
+        288,
+        32,
+        32
+      ],
+      "state": "fish_mousse"
+    },
+    "/singleton/recipe/seafoodplatter": {
+      "file": "8f10faefb834fc00c5bf6190c52ff4ea8a016ed053bd59c798e972016d757f92.png",
+      "rect": [
+        192,
+        192,
+        288,
+        288,
+        32,
+        32
+      ],
+      "state": "seafoodplatter"
+    },
+    "/singleton/recipe/shakshouka": {
+      "file": "c9fba47d85340b9646c9931fdd8ed8e8749f3670c05860e3fe9a7cef2229b08e.png",
+      "rect": [
+        32,
+        256,
+        288,
+        288,
+        32,
+        32
+      ],
+      "state": "shakshouka"
+    },
+    "/singleton/recipe/sintapudding": {
+      "file": "342565380faae09078c32e40928b3f8ef8e9c1d6d1885c9c6f4d5a119bda708f.png",
+      "rect": [
+        128,
+        64,
+        192,
+        160,
+        32,
+        32
+      ],
+      "state": "sintapudding"
+    },
+    "/singleton/recipe/slimeburger": {
+      "file": "e622283a49b537a3f1d62a342b03ac2a0fc5fe42ccba2f570b2238d8f38d38ca.png",
+      "rect": [
+        224,
+        32,
+        256,
+        256,
+        32,
+        32
+      ],
+      "state": "jellyburger"
+    },
+    "/singleton/recipe/slimesandwich": {
+      "file": "9aaf696ded2f527674aa9132680ff95d4b70f02056eb38a831f9fdad9cbdb3ba.png",
+      "rect": [
+        192,
+        128,
+        256,
+        256,
+        32,
+        32
+      ],
+      "state": "jellysandwich"
+    },
+    "/singleton/recipe/slimesoup": {
+      "file": "ac0b9d731b2d62b0e8ba077684620aba0b18110121095e59c57a2ee69f02fffc.png",
+      "rect": [
+        64,
+        0,
+        224,
+        224,
+        32,
+        32
+      ],
+      "state": "wishsoup"
+    },
+    "/singleton/recipe/slimetoast": {
+      "file": "9aaf696ded2f527674aa9132680ff95d4b70f02056eb38a831f9fdad9cbdb3ba.png",
+      "rect": [
+        160,
+        96,
+        256,
+        256,
+        32,
+        32
+      ],
+      "state": "jellytoast"
+    },
+    "/singleton/recipe/slimetoast_alt": {
+      "file": "9aaf696ded2f527674aa9132680ff95d4b70f02056eb38a831f9fdad9cbdb3ba.png",
+      "rect": [
+        160,
+        96,
+        256,
+        256,
+        32,
+        32
+      ],
+      "state": "jellytoast"
+    },
+    "/singleton/recipe/sloppyjoe": {
+      "file": "e622283a49b537a3f1d62a342b03ac2a0fc5fe42ccba2f570b2238d8f38d38ca.png",
+      "rect": [
+        160,
+        224,
+        256,
+        256,
+        32,
+        32
+      ],
+      "state": "sloppyjoe"
+    },
+    "/singleton/recipe/soywafers": {
+      "file": "ee9205f3c5b6b84f90b94e5c912aab74abacea78d3216c49143e918090371538.png",
+      "rect": [
+        256,
+        128,
+        320,
+        320,
+        32,
+        32
+      ],
+      "state": "soylent_yellow"
+    },
+    "/singleton/recipe/spacylibertyduff": {
+      "file": "5db8a0b69422481d900d4a953d97ae5fa7682653c75f1dec5ea2e11ed614143a.png",
+      "rect": [
+        192,
+        0,
+        224,
+        192,
+        32,
+        32
+      ],
+      "state": "spacylibertyduff"
+    },
+    "/singleton/recipe/spaghettibolognese": {
+      "file": "15f474434dbf20f11c59ab6e770b4cc24d2eb24e1992b8acc0da5d6dd489d67f.png",
+      "rect": [
+        128,
+        32,
+        160,
+        128,
+        32,
+        32
+      ],
+      "state": "bolognese"
+    },
+    "/singleton/recipe/spesslaw": {
+      "file": "15f474434dbf20f11c59ab6e770b4cc24d2eb24e1992b8acc0da5d6dd489d67f.png",
+      "rect": [
+        128,
+        0,
+        160,
+        128,
+        32,
+        32
+      ],
+      "state": "spesslaw"
+    },
+    "/singleton/recipe/spicy_clams": {
+      "file": "da5c1da564f4423e58590b3fac329205eff2ad2f17086f5b66f8ebcf6689b38c.png",
+      "rect": [
+        224,
+        160,
+        320,
+        288,
+        32,
+        32
+      ],
+      "state": "spicy_clams"
+    },
+    "/singleton/recipe/spiralsoup": {
+      "file": "ac0b9d731b2d62b0e8ba077684620aba0b18110121095e59c57a2ee69f02fffc.png",
+      "rect": [
+        160,
+        32,
+        224,
+        224,
+        32,
+        32
+      ],
+      "state": "spiral_soup"
+    },
+    "/singleton/recipe/spring_salad": {
+      "file": "c0c533768627a4a64327a71104921291fad4945e81a8897f5819d8e3101baca5.png",
+      "rect": [
+        32,
+        96,
+        128,
+        128,
+        32,
+        32
+      ],
+      "state": "springsalad"
+    },
+    "/singleton/recipe/steakxanu": {
+      "file": "8f10faefb834fc00c5bf6190c52ff4ea8a016ed053bd59c798e972016d757f92.png",
+      "rect": [
+        64,
+        192,
+        288,
+        288,
+        32,
+        32
+      ],
+      "state": "steakxanu"
+    },
+    "/singleton/recipe/steelworkersandwich": {
+      "file": "8f10faefb834fc00c5bf6190c52ff4ea8a016ed053bd59c798e972016d757f92.png",
+      "rect": [
+        0,
+        224,
+        288,
+        288,
+        32,
+        32
+      ],
+      "state": "steelworkersandwich"
+    },
+    "/singleton/recipe/stew": {
+      "file": "ac0b9d731b2d62b0e8ba077684620aba0b18110121095e59c57a2ee69f02fffc.png",
+      "rect": [
+        160,
+        160,
+        224,
+        224,
+        32,
+        32
+      ],
+      "state": "stew"
+    },
+    "/singleton/recipe/stewedsoymeat": {
+      "file": "8f10faefb834fc00c5bf6190c52ff4ea8a016ed053bd59c798e972016d757f92.png",
+      "rect": [
+        0,
+        32,
+        288,
+        288,
+        32,
+        32
+      ],
+      "state": "stewedsoymeat"
+    },
+    "/singleton/recipe/stokskewer": {
+      "file": "342565380faae09078c32e40928b3f8ef8e9c1d6d1885c9c6f4d5a119bda708f.png",
+      "rect": [
+        160,
+        64,
+        192,
+        160,
+        32,
+        32
+      ],
+      "state": "stok-skewers"
+    },
+    "/singleton/recipe/strawberrybars": {
+      "file": "ee9205f3c5b6b84f90b94e5c912aab74abacea78d3216c49143e918090371538.png",
+      "rect": [
+        32,
+        256,
+        320,
+        320,
+        32,
+        32
+      ],
+      "state": "strawberrybars"
+    },
+    "/singleton/recipe/stuffed_earthenroot": {
+      "file": "da5c1da564f4423e58590b3fac329205eff2ad2f17086f5b66f8ebcf6689b38c.png",
+      "rect": [
+        96,
+        160,
+        320,
+        288,
+        32,
+        32
+      ],
+      "state": "earthenroot_stuffed"
+    },
+    "/singleton/recipe/stuffed_meatball": {
+      "file": "342565380faae09078c32e40928b3f8ef8e9c1d6d1885c9c6f4d5a119bda708f.png",
+      "rect": [
+        160,
+        0,
+        192,
+        160,
+        32,
+        32
+      ],
+      "state": "stuffed_meatball"
+    },
+    "/singleton/recipe/stuffed_peppers_meat": {
+      "file": "5db8a0b69422481d900d4a953d97ae5fa7682653c75f1dec5ea2e11ed614143a.png",
+      "rect": [
+        64,
+        96,
+        224,
+        192,
+        32,
+        32
+      ],
+      "state": "pepper_meat1"
+    },
+    "/singleton/recipe/stuffed_peppers_rice": {
+      "file": "5db8a0b69422481d900d4a953d97ae5fa7682653c75f1dec5ea2e11ed614143a.png",
+      "rect": [
+        128,
+        96,
+        224,
+        192,
+        32,
+        32
+      ],
+      "state": "pepper_rice1"
+    },
+    "/singleton/recipe/stuffedcarp": {
+      "file": "342565380faae09078c32e40928b3f8ef8e9c1d6d1885c9c6f4d5a119bda708f.png",
+      "rect": [
+        64,
+        64,
+        192,
+        160,
+        32,
+        32
+      ],
+      "state": "stuffedfish"
+    },
+    "/singleton/recipe/stuffedfish": {
+      "file": "342565380faae09078c32e40928b3f8ef8e9c1d6d1885c9c6f4d5a119bda708f.png",
+      "rect": [
+        64,
+        64,
+        192,
+        160,
+        32,
+        32
+      ],
+      "state": "stuffedfish"
+    },
+    "/singleton/recipe/stuffing": {
+      "file": "9aaf696ded2f527674aa9132680ff95d4b70f02056eb38a831f9fdad9cbdb3ba.png",
+      "rect": [
+        32,
+        160,
+        256,
+        256,
+        32,
+        32
+      ],
+      "state": "stuffing"
+    },
+    "/singleton/recipe/superbiteburger": {
+      "file": "e622283a49b537a3f1d62a342b03ac2a0fc5fe42ccba2f570b2238d8f38d38ca.png",
+      "rect": [
+        128,
+        128,
+        256,
+        256,
+        32,
+        32
+      ],
+      "state": "superbiteburger"
+    },
+    "/singleton/recipe/sushi_roll": {
+      "file": "342565380faae09078c32e40928b3f8ef8e9c1d6d1885c9c6f4d5a119bda708f.png",
+      "rect": [
+        128,
+        32,
+        192,
+        160,
+        32,
+        32
+      ],
+      "state": "sushi_roll"
+    },
+    "/singleton/recipe/sweet_and_sour": {
+      "file": "557d24cff6b020ddd12e58e84bf758dd491320a69807fea2aa199f53ba691054.png",
+      "rect": [
+        160,
+        32,
+        224,
+        224,
+        32,
+        32
+      ],
+      "state": "sweet_and_sour"
+    },
+    "/singleton/recipe/syntibread": {
+      "file": "9aaf696ded2f527674aa9132680ff95d4b70f02056eb38a831f9fdad9cbdb3ba.png",
+      "rect": [
+        128,
+        0,
+        256,
+        256,
+        32,
+        32
+      ],
+      "state": "meatbread"
+    },
+    "/singleton/recipe/syntikabob": {
+      "file": "c0c533768627a4a64327a71104921291fad4945e81a8897f5819d8e3101baca5.png",
+      "rect": [
+        0,
+        0,
+        128,
+        128,
+        32,
+        32
+      ],
+      "state": "kabob"
+    },
+    "/singleton/recipe/syntipizza": {
+      "file": "993affc5e875b25203aaca41b9ab753005301e5754647d557b2bed24c1349fc6.png",
+      "rect": [
+        64,
+        0,
+        128,
+        128,
+        32,
+        32
+      ],
+      "state": "meatpizza"
+    },
+    "/singleton/recipe/syntisteak": {
+      "file": "6cd6924c1ebed49e500fcdc4412bc0f11f0fafd94f13627dd70cf27e57ab0c01.png",
+      "rect": [
+        64,
+        64,
+        352,
+        320,
+        32,
+        32
+      ],
+      "state": "steak"
+    },
+    "/singleton/recipe/tabboulehsalad": {
+      "file": "c0c533768627a4a64327a71104921291fad4945e81a8897f5819d8e3101baca5.png",
+      "rect": [
+        64,
+        32,
+        128,
+        128,
+        32,
+        32
+      ],
+      "state": "tabboulehsalad"
+    },
+    "/singleton/recipe/taco": {
+      "file": "3ddd6ab9e62ece4619f7fadb22126aa73ddac21afc715c1edfc63584e3894b6e.png",
+      "rect": [
+        32,
+        0,
+        224,
+        192,
+        32,
+        32
+      ],
+      "state": "taco"
+    },
+    "/singleton/recipe/tajcandy": {
+      "file": "da5c1da564f4423e58590b3fac329205eff2ad2f17086f5b66f8ebcf6689b38c.png",
+      "rect": [
+        0,
+        192,
+        320,
+        288,
+        32,
+        32
+      ],
+      "state": "cubes26"
+    },
+    "/singleton/recipe/tajhummus": {
+      "file": "da5c1da564f4423e58590b3fac329205eff2ad2f17086f5b66f8ebcf6689b38c.png",
+      "rect": [
+        288,
+        192,
+        320,
+        288,
+        32,
+        32
+      ],
+      "state": "dip_hummus"
+    },
+    "/singleton/recipe/toast": {
+      "file": "9aaf696ded2f527674aa9132680ff95d4b70f02056eb38a831f9fdad9cbdb3ba.png",
+      "rect": [
+        160,
+        64,
+        256,
+        256,
+        32,
+        32
+      ],
+      "state": "toast"
+    },
+    "/singleton/recipe/toastedsandwich": {
+      "file": "9aaf696ded2f527674aa9132680ff95d4b70f02056eb38a831f9fdad9cbdb3ba.png",
+      "rect": [
+        128,
+        128,
+        256,
+        256,
+        32,
+        32
+      ],
+      "state": "toastedsandwich"
+    },
+    "/singleton/recipe/tofubread": {
+      "file": "9aaf696ded2f527674aa9132680ff95d4b70f02056eb38a831f9fdad9cbdb3ba.png",
+      "rect": [
+        192,
+        0,
+        256,
+        256,
+        32,
+        32
+      ],
+      "state": "tofubread"
+    },
+    "/singleton/recipe/tofuburger": {
+      "file": "e622283a49b537a3f1d62a342b03ac2a0fc5fe42ccba2f570b2238d8f38d38ca.png",
+      "rect": [
+        96,
+        32,
+        256,
+        256,
+        32,
+        32
+      ],
+      "state": "tofuburger"
+    },
+    "/singleton/recipe/tofukabob": {
+      "file": "c0c533768627a4a64327a71104921291fad4945e81a8897f5819d8e3101baca5.png",
+      "rect": [
+        0,
+        0,
+        128,
+        128,
+        32,
+        32
+      ],
+      "state": "kabob"
+    },
+    "/singleton/recipe/tofupie": {
+      "file": "ee9205f3c5b6b84f90b94e5c912aab74abacea78d3216c49143e918090371538.png",
+      "rect": [
+        128,
+        96,
+        320,
+        320,
+        32,
+        32
+      ],
+      "state": "meatpie"
+    },
+    "/singleton/recipe/tofurkey": {
+      "file": "8f10faefb834fc00c5bf6190c52ff4ea8a016ed053bd59c798e972016d757f92.png",
+      "rect": [
+        32,
+        32,
+        288,
+        288,
+        32,
+        32
+      ],
+      "state": "tofurkey"
+    },
+    "/singleton/recipe/tomatosoup": {
+      "file": "ac0b9d731b2d62b0e8ba077684620aba0b18110121095e59c57a2ee69f02fffc.png",
+      "rect": [
+        32,
+        32,
+        224,
+        224,
+        32,
+        32
+      ],
+      "state": "tomatosoup"
+    },
+    "/singleton/recipe/tortilla": {
+      "file": "3ddd6ab9e62ece4619f7fadb22126aa73ddac21afc715c1edfc63584e3894b6e.png",
+      "rect": [
+        96,
+        0,
+        224,
+        192,
+        32,
+        32
+      ],
+      "state": "tortilla"
+    },
+    "/singleton/recipe/tossedsalad": {
+      "file": "c0c533768627a4a64327a71104921291fad4945e81a8897f5819d8e3101baca5.png",
+      "rect": [
+        32,
+        0,
+        128,
+        128,
+        32,
+        32
+      ],
+      "state": "herbsalad"
+    },
+    "/singleton/recipe/traumwurst": {
+      "file": "8f10faefb834fc00c5bf6190c52ff4ea8a016ed053bd59c798e972016d757f92.png",
+      "rect": [
+        0,
+        192,
+        288,
+        288,
+        32,
+        32
+      ],
+      "state": "traumwurst"
+    },
+    "/singleton/recipe/triolade": {
+      "file": "ba92991b7aa3acde3d071d26cedbde96b037743bc5a08416af9a74fce7e15ad5.png",
+      "rect": [
+        96,
+        32,
+        256,
+        256,
+        32,
+        32
+      ],
+      "state": "triolade"
+    },
+    "/singleton/recipe/tunapastasalad": {
+      "file": "c0c533768627a4a64327a71104921291fad4945e81a8897f5819d8e3101baca5.png",
+      "rect": [
+        96,
+        32,
+        128,
+        128,
+        32,
+        32
+      ],
+      "state": "tunasalad"
+    },
+    "/singleton/recipe/tunapita": {
+      "file": "9aaf696ded2f527674aa9132680ff95d4b70f02056eb38a831f9fdad9cbdb3ba.png",
+      "rect": [
+        192,
+        192,
+        256,
+        256,
+        32,
+        32
+      ],
+      "state": "tunapita"
+    },
+    "/singleton/recipe/tunasalad": {
+      "file": "c0c533768627a4a64327a71104921291fad4945e81a8897f5819d8e3101baca5.png",
+      "rect": [
+        96,
+        32,
+        128,
+        128,
+        32,
+        32
+      ],
+      "state": "tunasalad"
+    },
+    "/singleton/recipe/tunneler_meategg": {
+      "file": "da5c1da564f4423e58590b3fac329205eff2ad2f17086f5b66f8ebcf6689b38c.png",
+      "rect": [
+        192,
+        32,
+        320,
+        288,
+        32,
+        32
+      ],
+      "state": "tunneler_scotchegg"
+    },
+    "/singleton/recipe/tunneler_souffle": {
+      "file": "da5c1da564f4423e58590b3fac329205eff2ad2f17086f5b66f8ebcf6689b38c.png",
+      "rect": [
+        224,
+        32,
+        320,
+        288,
+        32,
+        32
+      ],
+      "state": "tunneler_souffle"
+    },
+    "/singleton/recipe/twobread": {
+      "file": "9aaf696ded2f527674aa9132680ff95d4b70f02056eb38a831f9fdad9cbdb3ba.png",
+      "rect": [
+        64,
+        96,
+        256,
+        256,
+        32,
+        32
+      ],
+      "state": "twobread"
+    },
+    "/singleton/recipe/validsalad": {
+      "file": "c0c533768627a4a64327a71104921291fad4945e81a8897f5819d8e3101baca5.png",
+      "rect": [
+        96,
+        0,
+        128,
+        128,
+        32,
+        32
+      ],
+      "state": "validsalad"
+    },
+    "/singleton/recipe/vegello": {
+      "file": "da5c1da564f4423e58590b3fac329205eff2ad2f17086f5b66f8ebcf6689b38c.png",
+      "rect": [
+        32,
+        224,
+        320,
+        288,
+        32,
+        32
+      ],
+      "state": "vegello_salad"
+    },
+    "/singleton/recipe/vegetablepizza": {
+      "file": "993affc5e875b25203aaca41b9ab753005301e5754647d557b2bed24c1349fc6.png",
+      "rect": [
+        64,
+        32,
+        128,
+        128,
+        32,
+        32
+      ],
+      "state": "vegetablepizza"
+    },
+    "/singleton/recipe/vegetablerikazu": {
+      "file": "da5c1da564f4423e58590b3fac329205eff2ad2f17086f5b66f8ebcf6689b38c.png",
+      "rect": [
+        128,
+        128,
+        320,
+        288,
+        32,
+        32
+      ],
+      "state": "rikazu_veg"
+    },
+    "/singleton/recipe/vegetablesoup": {
+      "file": "ac0b9d731b2d62b0e8ba077684620aba0b18110121095e59c57a2ee69f02fffc.png",
+      "rect": [
+        96,
+        0,
+        224,
+        224,
+        32,
+        32
+      ],
+      "state": "vegetablesoup"
+    },
+    "/singleton/recipe/veggie_lasagna_tray": {
+      "file": "5db8a0b69422481d900d4a953d97ae5fa7682653c75f1dec5ea2e11ed614143a.png",
+      "rect": [
+        64,
+        64,
+        224,
+        192,
+        32,
+        32
+      ],
+      "state": "lasagnatray_veg"
+    },
+    "/singleton/recipe/veggiemomo": {
+      "file": "8f10faefb834fc00c5bf6190c52ff4ea8a016ed053bd59c798e972016d757f92.png",
+      "rect": [
+        96,
+        32,
+        288,
+        288,
+        32,
+        32
+      ],
+      "state": "momo"
+    },
+    "/singleton/recipe/vkrexiwrap_meat": {
+      "file": "74b722e423c020ac105b8bc0d5a79918aecb0f2421d47838ee24e33f3edaea53.png",
+      "rect": [
+        128,
+        160,
+        224,
+        224,
+        32,
+        32
+      ],
+      "state": "vkrexiwrap_meat"
+    },
+    "/singleton/recipe/vkrexiwrap_veggie": {
+      "file": "74b722e423c020ac105b8bc0d5a79918aecb0f2421d47838ee24e33f3edaea53.png",
+      "rect": [
+        160,
+        160,
+        224,
+        224,
+        32,
+        32
+      ],
+      "state": "vkrexiwrap_veggie"
+    },
+    "/singleton/recipe/waffles": {
+      "file": "ee9205f3c5b6b84f90b94e5c912aab74abacea78d3216c49143e918090371538.png",
+      "rect": [
+        224,
+        128,
+        320,
+        320,
+        32,
+        32
+      ],
+      "state": "waffles"
+    },
+    "/singleton/recipe/whitechocolate": {
+      "file": "4c5f89f2f72f8f5c64f06b59a60b77700d3c4fafca49e1b6ff06a5d675d2e582.png",
+      "rect": [
+        96,
+        64,
+        160,
+        128,
+        32,
+        32
+      ],
+      "state": "whitechocolate"
+    },
+    "/singleton/recipe/whitechocolate/soy": {
+      "file": "4c5f89f2f72f8f5c64f06b59a60b77700d3c4fafca49e1b6ff06a5d675d2e582.png",
+      "rect": [
+        96,
+        64,
+        160,
+        128,
+        32,
+        32
+      ],
+      "state": "whitechocolate"
+    },
+    "/singleton/recipe/whitechocolatecrepe": {
+      "file": "ba92991b7aa3acde3d071d26cedbde96b037743bc5a08416af9a74fce7e15ad5.png",
+      "rect": [
+        160,
+        192,
+        256,
+        256,
+        32,
+        32
+      ],
+      "state": "whitechocolatecrepe"
+    },
+    "/singleton/recipe/whitechocolatecrepe_fancy": {
+      "file": "ba92991b7aa3acde3d071d26cedbde96b037743bc5a08416af9a74fce7e15ad5.png",
+      "rect": [
+        192,
+        192,
+        256,
+        256,
+        32,
+        32
+      ],
+      "state": "whitechocolatecrepe_fancy"
+    },
+    "/singleton/recipe/wingfangchu": {
+      "file": "557d24cff6b020ddd12e58e84bf758dd491320a69807fea2aa199f53ba691054.png",
+      "rect": [
+        192,
+        32,
+        224,
+        224,
+        32,
+        32
+      ],
+      "state": "wingfangchu"
+    },
+    "/singleton/recipe/wishsoup": {
+      "file": "ac0b9d731b2d62b0e8ba077684620aba0b18110121095e59c57a2ee69f02fffc.png",
+      "rect": [
+        64,
+        0,
+        224,
+        224,
+        32,
+        32
+      ],
+      "state": "wishsoup"
+    },
+    "/singleton/recipe/xanu_curry": {
+      "file": "8f10faefb834fc00c5bf6190c52ff4ea8a016ed053bd59c798e972016d757f92.png",
+      "rect": [
+        96,
+        192,
+        288,
+        288,
+        32,
+        32
+      ],
+      "state": "xanucurry"
+    },
+    "/singleton/recipe/xanuvindaloo": {
+      "file": "8f10faefb834fc00c5bf6190c52ff4ea8a016ed053bd59c798e972016d757f92.png",
+      "rect": [
+        224,
+        192,
+        288,
+        288,
+        32,
+        32
+      ],
+      "state": "xanuvindaloo"
+    },
+    "/singleton/recipe/xemeatpie": {
+      "file": "ee9205f3c5b6b84f90b94e5c912aab74abacea78d3216c49143e918090371538.png",
+      "rect": [
+        96,
+        96,
+        320,
+        320,
+        32,
+        32
+      ],
+      "state": "xenomeatpie"
+    },
+    "/singleton/recipe/xenoburger": {
+      "file": "e622283a49b537a3f1d62a342b03ac2a0fc5fe42ccba2f570b2238d8f38d38ca.png",
+      "rect": [
+        192,
+        32,
+        256,
+        256,
+        32,
+        32
+      ],
+      "state": "xburger"
+    },
+    "/singleton/recipe/xenomeatbread": {
+      "file": "9aaf696ded2f527674aa9132680ff95d4b70f02056eb38a831f9fdad9cbdb3ba.png",
+      "rect": [
+        64,
+        32,
+        256,
+        256,
+        32,
+        32
+      ],
+      "state": "xenomeatbread"
+    },
+    "/singleton/recipe/xuqqil": {
+      "file": "bc177ebcd42bc1c6aa85278432cd2b8b88d7f0f24bfb03546491fd6d58817e7f.png",
+      "rect": [
+        64,
+        0,
+        160,
+        128,
+        32,
+        32
+      ],
+      "state": "xuqqil"
+    },
+    "/singleton/recipe/yellowcurry": {
+      "file": "8f10faefb834fc00c5bf6190c52ff4ea8a016ed053bd59c798e972016d757f92.png",
+      "rect": [
+        64,
+        0,
+        288,
+        288,
+        32,
+        32
+      ],
+      "state": "yellowcurry"
+    },
+    "/singleton/recipe/ylpharoulade": {
+      "file": "ee9205f3c5b6b84f90b94e5c912aab74abacea78d3216c49143e918090371538.png",
+      "rect": [
+        128,
+        192,
+        320,
+        320,
+        32,
+        32
+      ],
+      "state": "ylpharoulade"
+    },
+    "/singleton/recipe/zantiri": {
+      "file": "bc177ebcd42bc1c6aa85278432cd2b8b88d7f0f24bfb03546491fd6d58817e7f.png",
+      "rect": [
+        32,
+        0,
+        160,
+        128,
+        32,
+        32
+      ],
+      "state": "zantiri"
+    },
+    "/singleton/recipe/zkahnkowafull": {
+      "file": "da5c1da564f4423e58590b3fac329205eff2ad2f17086f5b66f8ebcf6689b38c.png",
+      "rect": [
+        288,
+        128,
+        320,
+        288,
+        32,
+        32
+      ],
+      "state": "zkah'nkowa_full"
+    }
+  },
+  "sheets": {
+    "15f474434dbf20f11c59ab6e770b4cc24d2eb24e1992b8acc0da5d6dd489d67f.png": "https://github.com/Geevies/Aurora.3/blob/8236b85ff7bdb0a2ea0653534609089ebf0ad882/icons/obj/item/reagent_containers/food/noodles.dmi",
+    "342565380faae09078c32e40928b3f8ef8e9c1d6d1885c9c6f4d5a119bda708f.png": "https://github.com/Geevies/Aurora.3/blob/8236b85ff7bdb0a2ea0653534609089ebf0ad882/icons/obj/item/reagent_containers/food/cultural/unathi.dmi",
+    "3ddd6ab9e62ece4619f7fadb22126aa73ddac21afc715c1edfc63584e3894b6e.png": "https://github.com/Geevies/Aurora.3/blob/8236b85ff7bdb0a2ea0653534609089ebf0ad882/icons/obj/item/reagent_containers/food/mexican.dmi",
+    "4c5f89f2f72f8f5c64f06b59a60b77700d3c4fafca49e1b6ff06a5d675d2e582.png": "https://github.com/Geevies/Aurora.3/blob/8236b85ff7bdb0a2ea0653534609089ebf0ad882/icons/obj/item/reagent_containers/food/ingredients.dmi",
+    "557d24cff6b020ddd12e58e84bf758dd491320a69807fea2aa199f53ba691054.png": "https://github.com/Geevies/Aurora.3/blob/8236b85ff7bdb0a2ea0653534609089ebf0ad882/icons/obj/item/reagent_containers/food/fryer.dmi",
+    "5db8a0b69422481d900d4a953d97ae5fa7682653c75f1dec5ea2e11ed614143a.png": "https://github.com/Geevies/Aurora.3/blob/8236b85ff7bdb0a2ea0653534609089ebf0ad882/icons/obj/item/reagent_containers/food/baked.dmi",
+    "6cd6924c1ebed49e500fcdc4412bc0f11f0fafd94f13627dd70cf27e57ab0c01.png": "https://github.com/Geevies/Aurora.3/blob/8236b85ff7bdb0a2ea0653534609089ebf0ad882/icons/obj/item/reagent_containers/food/meat.dmi",
+    "7208216c3f3a89c4c891e966b999644584c3fe5615acd6d66958386d742aa159.png": "https://github.com/Geevies/Aurora.3/blob/8236b85ff7bdb0a2ea0653534609089ebf0ad882/icons/obj/item/reagent_containers/food/sushi.dmi",
+    "74b722e423c020ac105b8bc0d5a79918aecb0f2421d47838ee24e33f3edaea53.png": "https://github.com/Geevies/Aurora.3/blob/8236b85ff7bdb0a2ea0653534609089ebf0ad882/icons/obj/item/reagent_containers/food/cultural/vaurca.dmi",
+    "8f10faefb834fc00c5bf6190c52ff4ea8a016ed053bd59c798e972016d757f92.png": "https://github.com/Geevies/Aurora.3/blob/8236b85ff7bdb0a2ea0653534609089ebf0ad882/icons/obj/item/reagent_containers/food/cultural/human.dmi",
+    "993affc5e875b25203aaca41b9ab753005301e5754647d557b2bed24c1349fc6.png": "https://github.com/Geevies/Aurora.3/blob/8236b85ff7bdb0a2ea0653534609089ebf0ad882/icons/obj/item/reagent_containers/food/pizza.dmi",
+    "9aaf696ded2f527674aa9132680ff95d4b70f02056eb38a831f9fdad9cbdb3ba.png": "https://github.com/Geevies/Aurora.3/blob/8236b85ff7bdb0a2ea0653534609089ebf0ad882/icons/obj/item/reagent_containers/food/bread.dmi",
+    "ac0b9d731b2d62b0e8ba077684620aba0b18110121095e59c57a2ee69f02fffc.png": "https://github.com/Geevies/Aurora.3/blob/8236b85ff7bdb0a2ea0653534609089ebf0ad882/icons/obj/item/reagent_containers/food/soup.dmi",
+    "ba92991b7aa3acde3d071d26cedbde96b037743bc5a08416af9a74fce7e15ad5.png": "https://github.com/Geevies/Aurora.3/blob/8236b85ff7bdb0a2ea0653534609089ebf0ad882/icons/obj/item/reagent_containers/food/confections.dmi",
+    "bc177ebcd42bc1c6aa85278432cd2b8b88d7f0f24bfb03546491fd6d58817e7f.png": "https://github.com/Geevies/Aurora.3/blob/8236b85ff7bdb0a2ea0653534609089ebf0ad882/icons/obj/item/reagent_containers/food/cultural/skrell.dmi",
+    "bc6bd31ef5888d449723f5ccd7f7374d47335d4e1cc0a8246226d199da6dd595.png": "https://github.com/Geevies/Aurora.3/blob/8236b85ff7bdb0a2ea0653534609089ebf0ad882/icons/obj/item/reagent_containers/food/processed.dmi",
+    "c0c533768627a4a64327a71104921291fad4945e81a8897f5819d8e3101baca5.png": "https://github.com/Geevies/Aurora.3/blob/8236b85ff7bdb0a2ea0653534609089ebf0ad882/icons/obj/item/reagent_containers/food/mix.dmi",
+    "c9fba47d85340b9646c9931fdd8ed8e8749f3670c05860e3fe9a7cef2229b08e.png": "https://github.com/Geevies/Aurora.3/blob/8236b85ff7bdb0a2ea0653534609089ebf0ad882/icons/obj/item/reagent_containers/food/egg.dmi",
+    "da5c1da564f4423e58590b3fac329205eff2ad2f17086f5b66f8ebcf6689b38c.png": "https://github.com/Geevies/Aurora.3/blob/8236b85ff7bdb0a2ea0653534609089ebf0ad882/icons/obj/item/reagent_containers/food/cultural/tajara.dmi",
+    "e622283a49b537a3f1d62a342b03ac2a0fc5fe42ccba2f570b2238d8f38d38ca.png": "https://github.com/Geevies/Aurora.3/blob/8236b85ff7bdb0a2ea0653534609089ebf0ad882/icons/obj/item/reagent_containers/food/burger.dmi",
+    "e93518230c2fadb98c17f6f862e3189e1e869f7a02443908c2d30cb2dfc0a452.png": "https://github.com/Geevies/Aurora.3/blob/8236b85ff7bdb0a2ea0653534609089ebf0ad882/icons/obj/item/reagent_containers/food/cultural/dionae.dmi",
+    "ee9205f3c5b6b84f90b94e5c912aab74abacea78d3216c49143e918090371538.png": "https://github.com/Geevies/Aurora.3/blob/8236b85ff7bdb0a2ea0653534609089ebf0ad882/icons/obj/item/reagent_containers/food/pastries.dmi"
+  }
+}

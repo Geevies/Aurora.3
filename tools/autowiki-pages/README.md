@@ -15,3 +15,13 @@ python tools/autowiki-pages/render.py docs path/to/data/autowiki_edits.txt --rev
 ```
 
 The sprite step is optional when rebuilding and takes the tab-separated image manifest from the September 2025 Aurora wiki archive. It copies existing PNG files as-is and records each original URL. The renderer writes the selector and separate categorized gun and food catalogs. The standalone wiki fetches the two catalog pages from this deployment.
+
+For recipes without a published PNG, run `prepare_food_sprites.py` against the text-only historical source before compiling. The new export records the cooked and base icon paths and states. After the run, give that metadata export to `reuse_food_sheets.py`.
+
+```sh
+python tools/autowiki-pages/prepare_food_sprites.py path/to/historical/source
+# Build and run the text-only export, then reuse original PNG-backed sheets.
+python tools/autowiki-pages/reuse_food_sheets.py path/to/data/autowiki_edits.txt path/to/historical/source docs/assets/autowiki-sprites --revision 8236b85ff7bdb0a2ea0653534609089ebf0ad882
+```
+
+The renderer uses a CSS viewport to show a frame from each unchanged sheet. Composite or tinted in-game icons without a matching original frame stay text-only.
