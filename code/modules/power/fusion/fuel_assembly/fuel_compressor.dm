@@ -11,6 +11,10 @@
 	anchored = TRUE
 	layer = 4
 
+/obj/structure/machinery/fusion_fuel_compressor/mechanics_hints(mob/user, distance, is_adjacent)
+	. = ..()
+	. += "Compress five uranium sheets or five phoron crystals into a standard fuel rod. A full rod sustains a stargate for 20 minutes with uranium or 45 minutes with phoron."
+
 /obj/structure/machinery/fusion_fuel_compressor/mouse_drop_receive(atom/dropped, mob/user, params)
 	if(user.incapacitated() || !user.Adjacent(src))
 		return
@@ -42,7 +46,7 @@
 	else if(istype(thing, /obj/item/stack/material))
 		var/obj/item/stack/material/M = thing
 		var/singleton/material/mat = M.get_material()
-		if(!mat.is_fusion_fuel)
+		if(!mat.is_fusion_fuel && mat.type != MATERIAL_URANIUM)
 			to_chat(user, SPAN_WARNING("It would be pointless to make a fuel rod out of [mat.use_name]."))
 			return
 		if(!M.use(5))

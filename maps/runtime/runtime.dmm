@@ -292,6 +292,10 @@
 	},
 /turf/simulated/floor/tiled/dark,
 /area/runtime/floor_one/main)
+"aN" = (
+/obj/structure/machinery/fusion_fuel_compressor,
+/turf/simulated/floor/plating,
+/area/runtime/floor_one/construction)
 "aO" = (
 /obj/effect/floor_decal/corner/grey{
 	dir = 5
@@ -22617,7 +22621,7 @@ dt
 dt
 dt
 dt
-dt
+aN
 dt
 CB
 fG

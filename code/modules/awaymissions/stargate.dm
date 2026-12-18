@@ -755,6 +755,10 @@ GLOBAL_LIST_EMPTY(open_stargates)
 	var/enabled = FALSE
 	var/area/power_area
 	var/obj/structure/machinery/stargate_cable_feed/cable_feed
+	var/obj/item/fuel_assembly/fuel_rod
+	var/obj/item/radio/fuel_monitor
+	/// World time of the last fuel reading, or null while the passage is closed.
+	var/last_fuel_check
 
 /obj/structure/stargate/deployable/set_dir(new_dir)
 	if(new_dir in GLOB.diagonals)
@@ -762,6 +766,8 @@ GLOBAL_LIST_EMPTY(open_stargates)
 	return ..(new_dir)
 
 /obj/structure/stargate/deployable/Destroy()
+	eject_rod()
+	QDEL_NULL(fuel_monitor)
 	QDEL_NULL(cable_feed)
 	if(power_area)
 		UnregisterSignal(power_area, COMSIG_AREA_POWER_CHANGE)
@@ -772,10 +778,21 @@ GLOBAL_LIST_EMPTY(open_stargates)
 	. = ..()
 	. += "Bolt the ring to a clear three-by-three floor with a wrench. Use the linked computers to set matching addresses and activate both rings."
 	. += "Where area equipment power is unavailable, run a live cable knot directly beneath the bolted ring."
+	. += "Use a standard INDRA fuel rod made from five uranium sheets (20 minutes) or five phoron crystals (45 minutes). Fuel is only consumed while the passage is open."
+	. += "Disarm the ring at its computer, then use an empty hand to remove the rod or insert a replacement to swap it."
 	. += "Unbolt the ring, then use a crowbar to fold it back into a flatpak."
 
+/obj/structure/stargate/deployable/examine(mob/user, distance, is_adjacent, infix, suffix, show_extended)
+	. = ..()
+	if(!fuel_rod)
+		to_chat(user, SPAN_NOTICE("The fuel socket is empty."))
+	else if(fuel_rod.stargate_time_left() <= 0)
+		to_chat(user, SPAN_WARNING("The fuel rod is spent."))
+	else
+		to_chat(user, SPAN_NOTICE("\The [fuel_rod] has [DisplayTimeText(fuel_rod.stargate_time_left(), 1)] remaining."))
+
 /obj/structure/stargate/deployable/can_link()
-	return anchored && enabled && equipment_powered(STARGATE_CABLE_ARMED_WATTS) && control_terminal?.can_operate_gate() && ..()
+	return anchored && enabled && fuel_rod?.stargate_time_left() > 0 && equipment_powered(STARGATE_CABLE_ARMED_WATTS) && control_terminal?.can_operate_gate() && ..()
 
 /obj/structure/stargate/deployable/get_aperture_turfs()
 	if(stargate_site_is_clear(get_turf(src), src))
@@ -821,13 +838,88 @@ GLOBAL_LIST_EMPTY(open_stargates)
 	update_terminal()
 
 /obj/structure/stargate/deployable/on_passage_opened(charged)
+	last_fuel_check = world.time
 	if(power_area?.powered(AREA_USAGE_EQUIP))
 		power_area.use_power_oneoff(2500, AREA_USAGE_EQUIP)
 	return ..()
 
+/obj/structure/stargate/deployable/process()
+	if(!isnull(last_fuel_check) && !consume_fuel())
+		disconnect()
+		return
+	return ..()
+
+/// Account for the final partial tick on both rings, including simultaneous exhaustion.
+/obj/structure/stargate/deployable/close_apertures()
+	if(!isnull(last_fuel_check))
+		if(!consume_fuel())
+			enabled = FALSE
+			if(cable_feed)
+				cable_feed.requested_watts = STARGATE_CABLE_STANDBY_WATTS
+		last_fuel_check = null
+	return ..()
+
+/obj/structure/stargate/deployable/proc/consume_fuel()
+	if(!fuel_rod)
+		return 0
+	var/remaining = fuel_rod.use_stargate_fuel(world.time - last_fuel_check)
+	last_fuel_check = world.time
+	if(remaining > 5 MINUTES || fuel_rod.stargate_warning_sent)
+		return remaining
+	fuel_rod.stargate_warning_sent = TRUE
+	if(!fuel_monitor)
+		fuel_monitor = new /obj/item/radio{channels = list(CHANNEL_ENGINEERING)}(src)
+		fuel_monitor.set_listening(FALSE)
+	var/area/site = get_area(src)
+	fuel_monitor.autosay("Stargate [html_encode(gate_id)] in [site?.name] ([x], [y], [z]) has 5 minutes or less of fuel remaining. Replace the fuel rod.", "Stargate Monitor", CHANNEL_ENGINEERING)
+	return remaining
+
+/obj/structure/stargate/deployable/Exited(atom/movable/gone, direction)
+	. = ..()
+	if(gone == fuel_rod)
+		if(enabled)
+			set_activation(FALSE)
+		fuel_rod = null
+		update_terminal()
+
+/obj/structure/stargate/deployable/proc/eject_rod(mob/user)
+	if(!fuel_rod)
+		return
+	var/obj/item/fuel_assembly/removed = fuel_rod
+	removed.dropInto(loc)
+	user?.put_in_hands(removed)
+
+/obj/structure/stargate/deployable/attack_hand(mob/living/user)
+	if(!fuel_rod || user.a_intent == I_HURT)
+		return ..()
+	if(enabled)
+		to_chat(user, SPAN_WARNING("Disarm the ring at its control computer before removing the rod."))
+		return TRUE
+	user.visible_message(SPAN_NOTICE("[user] removes \the [fuel_rod] from \the [src]."))
+	eject_rod(user)
+	return TRUE
+
 /obj/structure/stargate/deployable/attackby(obj/item/attacking_item, mob/living/user, params)
 	if(user.a_intent == I_HURT)
 		return ..()
+	if(istype(attacking_item, /obj/item/fuel_assembly))
+		var/obj/item/fuel_assembly/replacement = attacking_item
+		if(!replacement.stargate_duration)
+			to_chat(user, SPAN_WARNING("This ring accepts only uranium or phoron fuel rods."))
+			return TRUE
+		if(enabled)
+			to_chat(user, SPAN_WARNING("Disarm the ring at its control computer before replacing the rod."))
+			return TRUE
+		if(replacement.stargate_time_left() <= 0)
+			to_chat(user, SPAN_WARNING("This rod is spent."))
+			return TRUE
+		if(!user.unEquip(replacement, FALSE, src))
+			return TRUE
+		eject_rod(user)
+		fuel_rod = replacement
+		user.visible_message(SPAN_NOTICE("[user] inserts \a [replacement] into \the [src]."))
+		update_terminal()
+		return TRUE
 	if(attacking_item.tool_behaviour == TOOL_WRENCH)
 		var/was_anchored = anchored
 		if(!attacking_item.use_tool(src, user, 2 SECONDS, volume = 40) || QDELETED(src) || anchored != was_anchored)
@@ -858,6 +950,8 @@ GLOBAL_LIST_EMPTY(open_stargates)
 	.["anchored"] = anchored
 	.["powered"] = equipment_powered()
 	.["enabled"] = enabled
+	.["fuel_name"] = fuel_rod ? capitalize(fuel_rod.name) : null
+	.["fuel_seconds"] = fuel_rod ? ceil(fuel_rod.stargate_time_left() / (1 SECOND)) : null
 
 /obj/structure/stargate/deployable/proc/set_activation(should_enable, mob/user)
 	if(should_enable == enabled)
@@ -866,6 +960,10 @@ GLOBAL_LIST_EMPTY(open_stargates)
 		if(!anchored || !equipment_powered() || !gate_id || !control_terminal?.can_operate_gate())
 			if(user)
 				to_chat(user, SPAN_WARNING("Secure and power the ring, link a powered control computer, and set an address before activating it."))
+			return FALSE
+		if(!fuel_rod?.stargate_time_left())
+			if(user)
+				to_chat(user, SPAN_WARNING("Insert a charged uranium or phoron fuel rod into the ring before activating it."))
 			return FALSE
 		if(!stargate_site_is_clear(get_turf(src), src))
 			if(user)
@@ -1112,6 +1210,7 @@ GLOBAL_LIST_EMPTY(open_stargates)
 /obj/item/flatpak/stargate/mechanics_hints(mob/user, distance, is_adjacent)
 	. = ..()
 	. += "The ring faces the way you face during assembly. Leave three tiles clear across the ring and on both sides."
+	. += "Bring one uranium or phoron fuel rod per ring. The INDRA fuel compressor makes each rod from five uranium sheets or five phoron crystals."
 
 /// Carry audible speech across one gateway, using the same range budget on both sides.
 /proc/relay_stargate_speech(datum/say_message/message, list/local_listeners, turf/origin)

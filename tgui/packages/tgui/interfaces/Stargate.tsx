@@ -18,6 +18,8 @@ type StargateData = {
   deployable?: BooleanLike;
   destination?: string | null;
   enabled?: BooleanLike;
+  fuel_name?: string | null;
+  fuel_seconds?: number | null;
   has_ring: BooleanLike;
   linked?: BooleanLike;
   max_length: number;
@@ -34,6 +36,7 @@ export function Stargate() {
     deployable,
     destination,
     enabled,
+    fuel_seconds,
     has_ring,
     linked,
     powered,
@@ -52,6 +55,8 @@ export function Stargate() {
       status = 'Anchor the ring';
     } else if (!powered) {
       status = 'Ring has no power';
+    } else if (!fuel_seconds) {
+      status = fuel_seconds === 0 ? 'Replace spent rod' : 'Insert fuel rod';
     } else if (!address) {
       status = 'Set a gate address';
     } else if (!enabled) {
@@ -62,7 +67,7 @@ export function Stargate() {
   }
 
   return (
-    <Window width={420} height={deployable ? 350 : 246}>
+    <Window width={420} height={deployable ? 408 : 246}>
       <Window.Content scrollable>
         <Box
           mb={1}
@@ -117,8 +122,18 @@ export function Stargate() {
 
 function ActivationPanel() {
   const { act, data } = useBackend<StargateData>();
-  const { address, anchored, charging, enabled, linked, powered } = data;
-  const disabled = !enabled && (!address || !anchored || !powered);
+  const {
+    address,
+    anchored,
+    charging,
+    enabled,
+    linked,
+    powered,
+    fuel_name,
+    fuel_seconds,
+  } = data;
+  const disabled =
+    !enabled && (!address || !anchored || !powered || !fuel_seconds);
   const action = enabled
     ? linked
       ? 'Close passage'
@@ -129,6 +144,20 @@ function ActivationPanel() {
 
   return (
     <Section title="Activation">
+      <Box mb={1}>
+        {fuel_seconds ? (
+          <Box color={fuel_seconds <= 300 ? 'average' : 'good'} bold>
+            {fuel_name} · {Math.floor(fuel_seconds / 60)}:
+            {String(fuel_seconds % 60).padStart(2, '0')}
+            {!linked && ' (paused)'}
+          </Box>
+        ) : (
+          <Box color="average">
+            Compress 5 uranium sheets (20 min) or 5 phoron crystals (45 min) in
+            the INDRA fuel compressor, then insert the rod into the ring.
+          </Box>
+        )}
+      </Box>
       <Box
         p={1}
         style={{
