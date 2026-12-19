@@ -21,10 +21,9 @@ Exercise Verbs
 	do_pushups()
 
 /mob/living/carbon/human/proc/do_pushups()
-	if(!can_do_pushup())
+	if(pushup_pose || !can_do_pushup())
 		return
 
-	set_face_dir(WEST)
 	visible_message(SPAN_NOTICE("[src] gets down and prepares to do some pushups."), SPAN_NOTICE("You get down for some pushups."), SPAN_NOTICE("You hear rustling."))
 
 	switch(tgui_alert(src, "Regular pushups or on your knees?", "Pushups", list("Regular", "On Knees")))
@@ -36,33 +35,51 @@ Exercise Verbs
 			execute_pushups(on_knees = TRUE)
 
 /mob/living/carbon/human/proc/stop_pushups()
-	set_face_dir(null)
+	pushup_pose = NONE
+	if(facing_dir == WEST || facing_dir == EAST)
+		set_face_dir(null)
+	update_body_pose()
+
+/// Distance from the centre of the sprite to the supporting knees or toes.
+/mob/living/carbon/human/proc/pushup_pivot()
+	return pushup_pose == BODY_POSE_KNEE_PUSHUP ? 10 : 13
+
+/// Rotate about a fixed floor contact instead of translating the entire mob off the floor.
+/mob/living/carbon/human/proc/pushup_transform(raised)
+	var/on_knees = pushup_pose == BODY_POSE_KNEE_PUSHUP
+	var/pivot = pushup_pivot() * size_multiplier
+	var/matrix/pose = matrix()
+	pose.Scale(size_multiplier)
+	pose.Translate(0, pivot)
+	var/side = dir == EAST ? 1 : -1
+	var/lift = on_knees ? 16 : 12
+	pose.Turn(side * (90 - (raised ? lift : 0)))
+	pose.Translate(1 - side * pivot, -6)
+	return pose
 
 /mob/living/carbon/human/proc/execute_pushups(var/on_knees = FALSE)
-	if(!can_do_pushup())
+	if(pushup_pose || !can_do_pushup() || !lying)
 		return
-	var/target_y = -5
+	if(facing_dir)
+		set_face_dir(null)
+	set_face_dir(dir == EAST ? EAST : WEST)
+	pushup_pose = on_knees ? BODY_POSE_KNEE_PUSHUP : BODY_POSE_PUSHUP
+	update_body_pose()
 	var/pushups_in_a_row
-	var/matrix/matrix = matrix()
-	matrix.Turn(270)
-	transform = matrix
+	var/matrix/raised = pushup_transform(TRUE)
+	var/list/positions = list(pushup_transform(FALSE), raised)
+	transform = raised
 
 	while(species.has_stamina_for_pushup(src))
 		if(!can_do_pushup())
 			stop_pushups()
 			return
-		animate(src, pixel_y = target_y, time = 0.8 SECONDS, easing = QUAD_EASING) //down to the floor
-		if(!lying || !do_after(src, 0.6 SECONDS, do_flags = DO_EXERCISE, incapacitation_flags = (INCAPACITATION_RESTRAINED|INCAPACITATION_BUCKLED_PARTIALLY|INCAPACITATION_BUCKLED_FULLY|INCAPACITATION_KNOCKOUT)))
-			visible_message(SPAN_NOTICE("[src] stops doing pushups."), SPAN_NOTICE("You stop doing pushups."), SPAN_NOTICE("You hear movements."))
-			animate(src, pixel_y = 0, time = 0.2 SECONDS, easing = QUAD_EASING)
-			stop_pushups()
-			return
-		animate(src, pixel_y = 0, time = 0.8 SECONDS, easing = QUAD_EASING) //back up
-		if(!lying || !do_after(src, 0.6 SECONDS, do_flags = DO_EXERCISE, incapacitation_flags = (INCAPACITATION_RESTRAINED|INCAPACITATION_BUCKLED_PARTIALLY|INCAPACITATION_BUCKLED_FULLY|INCAPACITATION_KNOCKOUT)))
-			visible_message(SPAN_NOTICE("[src] stops doing pushups."), SPAN_NOTICE("You stop doing pushups."), SPAN_NOTICE("You hear movements."))
-			animate(src, pixel_y = 0, time = 0.2 SECONDS, easing = QUAD_EASING)
-			stop_pushups()
-			return
+		for(var/matrix/position in positions)
+			animate(src, transform = position, time = 0.6 SECONDS, easing = QUAD_EASING)
+			if(!do_after(src, 0.6 SECONDS, do_flags = DO_EXERCISE, incapacitation_flags = (INCAPACITATION_RESTRAINED|INCAPACITATION_BUCKLED_PARTIALLY|INCAPACITATION_BUCKLED_FULLY|INCAPACITATION_KNOCKOUT)) || body_pose != pushup_pose)
+				visible_message(SPAN_NOTICE("[src] stops doing pushups."), SPAN_NOTICE("You stop doing pushups."), SPAN_NOTICE("You hear movements."))
+				stop_pushups()
+				return
 		pushups_in_a_row++
 		visible_message(SPAN_NOTICE("[src] does a pushup - [pushups_in_a_row] done so far!"), SPAN_NOTICE("You do a pushup - [pushups_in_a_row] done so far!"), SPAN_NOTICE("You hear rustling."))
 		species.drain_stamina(src, calculate_stamina_loss_per_pushup(on_knees))

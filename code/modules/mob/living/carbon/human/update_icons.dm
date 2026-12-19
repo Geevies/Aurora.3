@@ -97,12 +97,136 @@ There are several things that need to be remembered:
 		ret.layer = layer
 	return ret
 
+/// Match the current interaction. Only an actual fireman's grip should drape a passenger.
+/mob/living/carbon/human/proc/get_body_pose()
+	if(!buckled_to && !pushup_pose)
+		return NONE
+	if(lying)
+		if(ishuman(buckled_to))
+			var/obj/item/grab/grip = get_visual_grab()
+			if(grip?.grabber == buckled_to && istype(grip.current_grab, /singleton/grab/fireman))
+				return BODY_POSE_CARRIED
+		if(pushup_pose && resting && !buckled_to && (dir == EAST || dir == WEST))
+			return pushup_pose
+		return NONE
+
+	var/sideways = dir == EAST || dir == WEST
+	if(istype(buckled_to, /obj/structure/bed/stool/chair))
+		if(MOB_IS_INCAPACITATED(INCAPACITATION_KNOCKOUT))
+			return BODY_POSE_SLUMPED
+		if(sideways && buckled_to.dir == dir)
+			return BODY_POSE_SEATED
+	else if(sideways && istype(buckled_to, /obj/vehicle/animal))
+		return BODY_POSE_SADDLE
+	return NONE
+
+/// Movement checks run every life tick. Recompose only when the visible pose actually changes.
+/mob/living/carbon/human/proc/update_body_pose()
+	var/new_pose = get_body_pose()
+	if(body_pose != new_pose || (new_pose && body_pose_dir != dir))
+		update_icon()
+
+/// Pivot a section around a joint measured in pixels below the centre of a standing body.
+/mob/living/carbon/human/proc/pose_rotation(angle, joint)
+	var/matrix/rotation = matrix()
+	rotation.Translate(0, joint)
+	rotation.Turn(angle)
+	rotation.Translate(0, -joint)
+	return rotation
+
+/// Display overlapping sections of the same dressed body. Row 1 is at the soles.
+/mob/living/carbon/human/proc/posed_body_overlays(list/body_layers, list/equipment, list/front_tail, list/headgear)
+	var/static/icon/mask = icon('icons/effects/effects.dmi', "white")
+	// Sample both bent sections of a carried passenger at the original pixel colours.
+	var/scale_flags = body_pose == BODY_POSE_CARRIED ? PIXEL_SCALE : NONE
+	var/mutable_appearance/upper = mutable_appearance(stand_icon, appearance_flags = KEEP_TOGETHER | scale_flags)
+	upper.overlays = body_layers
+	var/mutable_appearance/lower = new(upper)
+	var/side = dir == EAST ? 1 : dir == WEST ? -1 : 0
+	var/joint = 8
+	var/lean = 0
+	var/thigh_angle = 0
+	var/shin_angle = 0
+	switch(body_pose)
+		if(BODY_POSE_SEATED, BODY_POSE_SLUMPED)
+			if(side && buckled_to.dir == dir)
+				thigh_angle = 90
+		if(BODY_POSE_SADDLE)
+			lean = 5 * side
+			thigh_angle = 40
+			shin_angle = 15
+		if(BODY_POSE_CARRIED)
+			// The whole passenger is rotated to prone below. Drop both ends around the waist.
+			var/facing = (dir == SOUTH || dir == EAST) ? 1 : -1
+			joint = 2
+			lean = 24 * facing
+			lower.transform = pose_rotation(-38 * facing, joint)
+		if(BODY_POSE_PUSHUP, BODY_POSE_KNEE_PUSHUP)
+			joint = pushup_pivot()
+			lower.transform = pose_rotation(side * (body_pose == BODY_POSE_KNEE_PUSHUP ? 55 : 25), joint)
+
+	var/list/sections = list(lower)
+	if(thigh_angle)
+		// The knees swing forward six pixels from the hips. Keep the calves attached
+		// to the new knee position, with a slight overlap to hide rounding at the joint.
+		var/mutable_appearance/thighs = new(upper)
+		thighs.filters = list(
+			filter(type = "alpha", icon = mask, y = 3),
+			filter(type = "alpha", icon = mask, y = 9 - ICON_SIZE_Y)
+		)
+		thighs.transform = pose_rotation(-side * thigh_angle, 6)
+		lower.transform = pose_rotation(side * shin_angle, 12)
+		lower.pixel_x = side * round(6 * sin(thigh_angle), 1)
+		lower.pixel_y = 1 - round(6 * cos(thigh_angle), 1)
+		sections += thighs
+
+	lower.filters = filter(type = "alpha", icon = mask, y = 17 - joint - ICON_SIZE_Y)
+	var/matrix/tilt = pose_rotation(lean, joint)
+	var/filter_above_hips = filter(type = "alpha", icon = mask, y = 15 - joint)
+	sections += upper
+	if(body_pose == BODY_POSE_SLUMPED)
+		// Leave the shoulders and hands in the normal seated position. Pivot the
+		// face above the collar, with a small vertical drop for front and back views.
+		var/neck_row = 22
+		var/mutable_appearance/face = new(upper)
+		upper.filters = list(filter_above_hips, filter(type = "alpha", icon = mask, y = neck_row - ICON_SIZE_Y))
+		face.filters = filter(type = "alpha", icon = mask, y = neck_row)
+		var/matrix/nod = pose_rotation(35 * side, -5)
+		nod.Translate(0, side ? -1 : -2)
+		face.transform = nod
+		sections += face
+		// Headgear and long hair can extend across the collar. Move them intact.
+		if(length(headgear))
+			var/mutable_appearance/accessories = mutable_appearance(null)
+			accessories.overlays = headgear
+			accessories.transform = nod
+			sections += accessories
+	else
+		upper.filters = filter_above_hips
+		upper.transform = tilt
+	if(length(front_tail))
+		sections += front_tail
+	// Keep large held items, hair and headgear intact, including pixels outside the body bounds.
+	if(length(equipment))
+		var/mutable_appearance/gear = mutable_appearance(null, appearance_flags = scale_flags)
+		gear.overlays = equipment
+		gear.transform = tilt
+		sections += gear
+	return sections
+
 // Updates overlays from overlays_raw.
 /mob/living/carbon/human/update_icon()
 	if (QDELETED(src))
 		return	// No point.
 
+	var/old_pose = body_pose
+	var/old_pose_dir = body_pose_dir
+	body_pose = get_body_pose()
+	body_pose_dir = body_pose ? dir : NONE
+	var/doing_pushups = body_pose == BODY_POSE_PUSHUP || body_pose == BODY_POSE_KNEE_PUSHUP
 	var/update_lying = (lying_prev != lying) || size_multiplier != 1
+	if(lying && (old_pose != body_pose || (body_pose == BODY_POSE_CARRIED && old_pose_dir != dir)))
+		update_lying = TRUE
 	var/draw_specific_icon = (!lying || species.prone_icon)
 
 	if(update_lying && draw_specific_icon)
@@ -119,7 +243,18 @@ There are several things that need to be remembered:
 		SetOverlays(hand_overlays)
 	else
 		var/list/ovr = list()
-		if (icon != stand_icon)
+		// Only the standard biped layout shares these hip and knee positions.
+		var/list/body_layers
+		var/list/equipment
+		var/list/front_tail
+		var/list/headgear
+		if(body_pose && stand_icon && !species.icon_template && species.bodytype != BODYTYPE_MONKEY && !(lying && species.prone_icon))
+			body_layers = list()
+			equipment = list()
+			if(body_pose == BODY_POSE_SLUMPED)
+				headgear = list()
+			icon = null
+		else if(icon != stand_icon)
 			icon = stand_icon
 
 		// We manually add each element instead of just using Copy() so that lists are appended instead of inserted.
@@ -129,13 +264,33 @@ There are several things that need to be remembered:
 				// Emissives use a separate plane, so give their blockers and glow
 				// the same clothing order as the visible sprites.
 				var/emissive_layer = MOB_SHADOW_UPPER_LAYER + overlay_index * 0.001
+				// Tails and fire stay independent of the torso.
+				var/list/target = ovr
+				if(body_layers)
+					switch(overlay_index)
+						if(MUTATIONS_LAYER to UNDERWEAR_LAYER, SHOES_LAYER_ALT to ABOVE_SUIT_LAYER_PA, LEGCUFF_LAYER)
+							target = body_layers
+						if(TAIL_NORTH_LAYER, TAIL_NORTH_ACC_LAYER)
+							LAZYINITLIST(front_tail)
+							target = front_tail
+						if(ID_LAYER_ALT, HAIR_LAYER_ALT to HANDCUFF_LAYER, L_HAND_LAYER, R_HAND_LAYER)
+							target = equipment
+					if(headgear)
+						switch(overlay_index)
+							if(FACEMASK_LAYER_ALT, HAIR_LAYER_ALT to GLASSES_LAYER, HAIR_LAYER to GLASSES_LAYER_OVER)
+								target = headgear
 				if(islist(item))
 					for(var/part in item)
-						ovr += layer_worn_emissives(part, emissive_layer)
+						target += layer_worn_emissives(part, emissive_layer)
 				else
-					ovr += layer_worn_emissives(item, emissive_layer)
+					target += layer_worn_emissives(item, emissive_layer)
+			if(body_layers && overlay_index == R_HAND_LAYER)
+				if(species.has_floating_eyes)
+					var/list/eye_layers = headgear || equipment
+					eye_layers += species.get_eyes(src)
+				ovr += posed_body_overlays(body_layers, equipment, front_tail, headgear)
 
-		if(species.has_floating_eyes)
+		if(!body_layers && species.has_floating_eyes)
 			ovr += species.get_eyes(src)
 
 		for(var/aura in auras)
@@ -145,7 +300,7 @@ There are several things that need to be remembered:
 
 		SetOverlays(ovr)
 
-	if(update_lying) //Only rotate them if we're not drawing a specific icon for being prone.
+	if(update_lying && !doing_pushups)
 		var/matrix/M = matrix()
 		M.Scale(size_multiplier)
 		if(draw_specific_icon)
@@ -157,7 +312,8 @@ There are several things that need to be remembered:
 					M.Turn(90)
 				else
 					M.Turn(-90)
-			M.Translate(1,-6)
+			// The grip already owns pixel offsets. Lift the waist to shoulder height.
+			M.Translate(1, body_pose == BODY_POSE_CARRIED ? 0 : -6)
 			animate(src, transform = M, time = ANIM_LYING_TIME)
 
 	UpdateOverlays()

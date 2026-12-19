@@ -1548,6 +1548,15 @@
 		victim.reset_offsets(0)
 		victim.reset_plane_and_layer()
 		TEST_ASSERT_EQUAL(victim.dir, facing, "The carried passenger did not turn with the carrier.")
+		TEST_ASSERT_EQUAL(victim.body_pose, BODY_POSE_CARRIED, "The passenger did not drape over the carrier.")
+		TEST_ASSERT_EQUAL(victim.body_pose_dir, facing, "The passenger's pose did not follow the turn.")
+		var/rotated_sections = 0
+		for(var/overlay in victim.overlays)
+			var/mutable_appearance/section = overlay
+			if(length(section.filters))
+				TEST_ASSERT(section.appearance_flags & PIXEL_SCALE, "The carried passenger's body used bilinear filtering.")
+				rotated_sections++
+		TEST_ASSERT_EQUAL(rotated_sections, 2, "The carry must bend the passenger at the waist.")
 		TEST_ASSERT_EQUAL(victim.plane, user.plane, "The carried passenger used the wrong plane.")
 		TEST_ASSERT_EQUAL(victim.layer, user.layer + 0.1, "Position updates lost the carry's buckle layer.")
 		var/expected_y = victim.default_pixel_y + first.current_grab.shift_y
@@ -1558,6 +1567,7 @@
 		TEST_ASSERT_EQUAL(victim.pixel_y, expected_y, "The carried passenger used a stale directional offset.")
 	qdel(first)
 	victim.reset_offsets(0)
+	TEST_ASSERT_EQUAL(victim.body_pose, NONE, "Releasing the carry left the passenger bent.")
 	TEST_ASSERT_EQUAL(victim.pixel_x, victim.default_pixel_x, "Releasing the carry left a horizontal offset.")
 	TEST_ASSERT_EQUAL(victim.pixel_y, victim.default_pixel_y, "Releasing the carry left a vertical offset.")
 	TEST_ASSERT_EQUAL(victim.layer, initial(victim.layer), "Releasing the carry left a raised layer.")
@@ -1737,6 +1747,124 @@
 	qdel(user)
 	qdel(target)
 	TEST_PASS("The datum process reference dispatches to the grab's overridden implementation.")
+	return TRUE
+
+/datum/unit_test/sideways_chair_pose
+	name = "MOB: Side-facing chairs bend the legs and restore the standing pose"
+	groups = list("mob")
+
+/datum/unit_test/sideways_chair_pose/start_test()
+	var/turf/test_turf = get_turf(pick(GLOB.tdome1))
+	TEST_ASSERT(test_turf, "No test turf is available.")
+	var/mob/living/carbon/human/dummy/occupant = new(test_turf)
+	var/obj/structure/bed/stool/chair/office/light/chair = new(test_turf)
+	occupant.set_dir(EAST)
+	chair.set_dir(EAST)
+	TEST_ASSERT(chair.buckle(occupant, occupant), "Could not buckle the occupant.")
+	TEST_ASSERT_EQUAL(occupant.body_pose, BODY_POSE_SEATED, "Buckling without a turn missed the pose.")
+
+	occupant.regenerate_icons()
+	for(var/facing in list(EAST, NORTH, SOUTH, WEST))
+		chair.set_dir(facing)
+		var/foot_offset = 0
+		for(var/overlay in occupant.overlays)
+			var/mutable_appearance/section = overlay
+			if(length(section.filters))
+				foot_offset += section.pixel_x
+		if(facing == NORTH || facing == SOUTH)
+			TEST_ASSERT(isicon(occupant.icon) && !foot_offset, "A front or back view retained the bent legs.")
+		else
+			TEST_ASSERT(facing == EAST ? foot_offset > 0 : foot_offset < 0, "Seated feet did not move forward when facing [dir2text(facing)].")
+
+	occupant.set_stat(UNCONSCIOUS)
+	TEST_ASSERT_EQUAL(occupant.body_pose, BODY_POSE_SLUMPED, "An unconscious occupant did not lower their head.")
+	for(var/facing in list(EAST, WEST))
+		chair.set_dir(facing)
+		var/list/sections = list()
+		for(var/overlay in occupant.overlays)
+			var/mutable_appearance/section = overlay
+			if(length(section.filters))
+				sections += section
+		TEST_ASSERT_EQUAL(length(sections), 4, "The head should move separately from the seated torso.")
+		var/mutable_appearance/feet = sections[1]
+		var/mutable_appearance/torso = sections[3]
+		var/mutable_appearance/face = sections[4]
+		TEST_ASSERT_EQUAL(feet.pixel_x, facing == EAST ? 6 : -6, "The head slump moved the feet.")
+		TEST_ASSERT(!torso.transform.b && !torso.transform.c && !torso.transform.f, "The head slump moved the torso.")
+		TEST_ASSERT(facing == EAST ? face.transform.b > 0 : face.transform.b < 0, "The head did not slump forward.")
+	chair.set_dir(SOUTH)
+	TEST_ASSERT_EQUAL(occupant.body_pose, BODY_POSE_SLUMPED, "Turning the chair lost the head slump.")
+	occupant.set_stat(CONSCIOUS)
+	TEST_ASSERT_EQUAL(occupant.body_pose, NONE, "Waking up retained the slump.")
+	chair.set_dir(WEST)
+	chair.unbuckle()
+	TEST_ASSERT_EQUAL(occupant.body_pose, NONE, "Standing up retained the seated pose.")
+	TEST_ASSERT(isicon(occupant.icon), "Standing up did not restore the original body.")
+	qdel(chair)
+	qdel(occupant)
+	TEST_PASS("Side-facing chairs move the feet forward and restore the body on rotation or release.")
+	return TRUE
+
+/datum/unit_test/rider_poses
+	name = "MOB: Only animal mounts give their riders a saddle pose"
+	groups = list("mob")
+
+/datum/unit_test/rider_poses/start_test()
+	var/turf/T = get_turf(pick(GLOB.tdome1))
+	TEST_ASSERT(T, "No test turf is available.")
+	var/mob/living/carbon/human/dummy/rider = new(T)
+	var/list/mounts = list(
+		/obj/vehicle/animal/climber = BODY_POSE_SADDLE,
+		/obj/vehicle/animal/threshbeast = BODY_POSE_SADDLE,
+		/obj/vehicle/bike/motor/moped = NONE,
+		/obj/vehicle/bike/snow/no_key = NONE,
+		/obj/vehicle/bike/casino = NONE
+	)
+	for(var/mount_type in mounts)
+		var/obj/vehicle/mount = new mount_type(T)
+		mount.set_dir(EAST)
+		TEST_ASSERT(mount.load(rider), "Could not mount [mount_type].")
+		TEST_ASSERT_EQUAL(rider.body_pose, mounts[mount_type], "Wrong riding pose for [mount_type].")
+		TEST_ASSERT_EQUAL(rider.pixel_y, mount.mob_offset_y, "The pose changed the rider's height.")
+		rider.set_dir(NORTH)
+		TEST_ASSERT_EQUAL(rider.body_pose, NONE, "The rider kept a sideways pose facing north.")
+		rider.set_dir(WEST)
+		rider.regenerate_icons()
+		TEST_ASSERT_EQUAL(rider.body_pose, mounts[mount_type], "A redraw lost the pose on [mount_type].")
+		mount.unload(rider)
+		TEST_ASSERT(!rider.body_pose && isicon(rider.icon), "Dismounting [mount_type] left a bent body.")
+		qdel(mount)
+	qdel(rider)
+	TEST_PASS("Riding poses respect mount type, direction, seat height and release.")
+	return TRUE
+
+/datum/unit_test/pushup_poses
+	name = "MOB: Pushups pivot on the knees or toes"
+	groups = list("mob")
+
+/datum/unit_test/pushup_poses/start_test()
+	var/turf/T = get_turf(pick(GLOB.tdome1))
+	TEST_ASSERT(T, "No test turf is available.")
+	var/mob/living/carbon/human/dummy/user = new(T)
+	user.resting = TRUE
+	user.update_canmove()
+	for(var/facing in list(EAST, WEST))
+		user.set_dir(facing)
+		for(var/pose in list(BODY_POSE_PUSHUP, BODY_POSE_KNEE_PUSHUP))
+			user.pushup_pose = pose
+			user.update_body_pose()
+			TEST_ASSERT_EQUAL(user.body_pose, pose, "The pushup variant was lost.")
+			var/pivot = pose == BODY_POSE_KNEE_PUSHUP ? 10 : 13
+			var/matrix/raised = user.pushup_transform(TRUE)
+			var/matrix/lowered = user.pushup_transform(FALSE)
+			TEST_ASSERT(facing == EAST ? lowered.b > 0 : lowered.b < 0, "Pushup facing the wrong way.")
+			TEST_ASSERT(raised.f > lowered.f, "The chest did not lift.")
+			TEST_ASSERT(abs(raised.f - raised.e * pivot - lowered.f) < 0.01, "The supporting joint lifted off the floor.")
+			TEST_ASSERT(abs(raised.c - raised.b * pivot - (lowered.c - lowered.b * pivot)) < 0.01, "The supporting joint slid sideways.")
+			user.stop_pushups()
+			TEST_ASSERT(!user.body_pose && user.lying && isicon(user.icon), "Stopping a pushup did not restore the prone body.")
+	qdel(user)
+	TEST_PASS("Both pushup variants keep the floor contact fixed and restore the prone body.")
 	return TRUE
 
 /datum/unit_test/dumbbell_hand_overlay_isolation

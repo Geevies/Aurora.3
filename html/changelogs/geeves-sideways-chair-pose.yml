@@ -1,0 +1,4 @@
+author: geeves
+delete-after: True
+changes:
+  - rscadd: "Humanoid mobs now bend."

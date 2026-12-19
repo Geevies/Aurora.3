@@ -78,6 +78,11 @@
 
 	var/icon/stand_icon = null
 	var/icon/lying_icon = null
+	/// Pose and facing used for the most recent overlay composition.
+	var/body_pose = NONE
+	var/body_pose_dir = NONE
+	/// Active exercise variant, cleared as soon as the exercise ends.
+	var/pushup_pose = NONE
 
 	var/voice = ""	//Instead of new say code calling GetVoice() over and over and over, we're just going to ask this variable, which gets updated in Life()
 

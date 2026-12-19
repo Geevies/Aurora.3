@@ -504,6 +504,14 @@
 #define DEVOUR_SLOW 1
 #define DEVOUR_FAST 2
 
+// Visual poses of a dressed humanoid. NONE uses the normal standing or prone appearance.
+#define BODY_POSE_SEATED 1
+#define BODY_POSE_SLUMPED 2
+#define BODY_POSE_SADDLE 3
+#define BODY_POSE_CARRIED 4
+#define BODY_POSE_PUSHUP 5
+#define BODY_POSE_KNEE_PUSHUP 6
+
 // Incapacitation flags, used by the mob/proc/incapacitated() proc
 #define INCAPACITATION_NONE 0
 #define INCAPACITATION_RESTRAINED 1
