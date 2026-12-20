@@ -977,7 +977,6 @@ default behaviour is:
 
 	register_init_signals()
 	RegisterSignals(src, list(
-		COMSIG_LIVING_SET_BUCKLED,
 		SIGNAL_ADDTRAIT(TRAIT_IGNORE_ELEVATION),
 		SIGNAL_REMOVETRAIT(TRAIT_IGNORE_ELEVATION),
 	), PROC_REF(on_surface_elevation_state_changed))

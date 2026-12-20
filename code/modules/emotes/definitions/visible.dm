@@ -104,7 +104,7 @@
 
 /singleton/emote/visible/faint/do_extra(var/mob/user)
 	if(istype(user) && user.sleeping <= 0)
-		user.sleeping += 10
+		user.SetSleeping(user.sleeping + 10)
 
 /singleton/emote/visible/frown
 	key = "frown"

@@ -52,12 +52,12 @@
 		time_counter += 0.5
 		var/thrall_response = tgui_alert(H, "Do you believe in hypnosis?", "Willpower", list("Yes", "No"))
 		if(thrall_response == "No")
-			H.sleeping = max(H.sleeping - 40, 0)
+			H.SetSleeping(H.sleeping - 40)
 			H.drowsiness = max(H.drowsiness - 60, 0)
 			thrall = null
 			STOP_PROCESSING(SSfast_process, src)
 		else
-			H.sleeping = max(H.sleeping, 40)
+			H.SetSleeping(max(H.sleeping, 40))
 			H.drowsiness = max(H.drowsiness, 60)
 	else
 		STOP_PROCESSING(SSfast_process, src)
@@ -115,7 +115,7 @@
 	if(response == "Yes")
 		H.visible_message(SPAN_WARNING("[H] falls into a deep slumber!</span>"), SPAN_DANGER("You fall into a deep slumber!"))
 
-		H.sleeping = max(H.sleeping, 40)
+		H.SetSleeping(max(H.sleeping, 40))
 		H.drowsiness = max(H.drowsiness, 60)
 		thrall = WEAKREF(H)
 		START_PROCESSING(SSfast_process, src)

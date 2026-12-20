@@ -53,7 +53,7 @@
 	if(alien != IS_DIONA)
 		M.dizziness = max(0, M.dizziness + adj_dizzy)
 		M.drowsiness = max(0, M.drowsiness + adj_drowsy)
-		M.sleeping = max(0, M.sleeping + adj_sleepy)
+		M.SetSleeping(M.sleeping + adj_sleepy)
 
 	if(add_nutrition == TRUE)
 		M.adjustHydrationLoss(-hydration * removed)
@@ -384,7 +384,7 @@
 	if(alien != IS_DIONA)
 		M.dizziness = max(0, M.dizziness - 5)
 		M.drowsiness = max(0, M.drowsiness - 3)
-		M.sleeping = max(0, M.sleeping - 2)
+		M.SetSleeping(M.sleeping - 2)
 		M.intoxication = max(0, (M.intoxication - (removed*0.25)))
 		//copied from coffee
 
@@ -410,7 +410,7 @@
 	if(alien != IS_DIONA)
 		M.dizziness = max(0, M.dizziness - 5)
 		M.drowsiness = max(0, M.drowsiness - 3)
-		M.sleeping = max(0, M.sleeping - 2)
+		M.SetSleeping(M.sleeping - 2)
 		M.intoxication = max(0, (M.intoxication - (removed*0.25)))
 		//copied from coffee
 
@@ -1003,7 +1003,7 @@
 	if(alien != IS_DIONA)
 		M.dizziness = max(0, M.dizziness - 5)
 		M.drowsiness = max(0, M.drowsiness - 3)
-		M.sleeping = max(0, M.sleeping - 2)
+		M.SetSleeping(M.sleeping - 2)
 		M.intoxication = max(0, (M.intoxication - (removed*0.25)))
 
 /singleton/reagent/drink/coffee/overdose(var/mob/living/carbon/M, var/alien, var/datum/reagents/holder)
@@ -1769,7 +1769,7 @@
 	if(alien != IS_DIONA)
 		M.dizziness = max(0, M.dizziness - 5)
 		M.drowsiness = max(0, M.drowsiness - 3)
-		M.sleeping = max(0, M.sleeping - 2)
+		M.SetSleeping(M.sleeping - 2)
 	if(M.bodytemperature > 310)
 		M.bodytemperature = max(310, M.bodytemperature - (5 * TEMPERATURE_DAMAGE_COEFFICIENT))
 

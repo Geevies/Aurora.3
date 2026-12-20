@@ -65,7 +65,7 @@
 			maxdam = dam
 	if(damaged_organ && chem_effects[CE_PAINKILLER] < maxdam)
 		if(maxdam > 10 && paralysis)
-			paralysis = max(0, paralysis - round(maxdam / 10))
+			SetParalysis(paralysis - round(maxdam / 10), force = TRUE)
 		if(maxdam > 50 && prob(maxdam / 5))
 			to_chat(src, SPAN_WARNING("A bolt of pain shoots through your body, causing your hands to spasm!"))
 			drop_item()

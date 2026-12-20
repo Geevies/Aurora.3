@@ -67,6 +67,9 @@
 /// Sent when a mob rests.
 #define COMSIG_MOB_RESTED "mob_rested"
 
+/// Sent when the combined INCAPACITATION_KNOCKOUT state changes: (knocked_out)
+#define COMSIG_MOB_KNOCKOUT_CHANGED "mob_knockout_changed"
+
 /// Sent from /mob/proc/update_canmove() when the mob transitions into lying down.
 #define COMSIG_MOB_LYING_DOWN "mob_lying_down"
 

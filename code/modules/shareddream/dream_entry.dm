@@ -46,7 +46,7 @@ GLOBAL_LIST_EMPTY_TYPED(dream_entries, /turf)
 			// If we choose to be asleep, keep sleeping.
 			if(willfully_sleeping && sleeping && stat == UNCONSCIOUS)
 				if(is_psionic || srom_pulled_by)
-					sleeping = 5
+					SetSleeping(5)
 					return
 			for(var/thing in SSpsi.processing)
 				var/datum/psi_complexus/psi = thing

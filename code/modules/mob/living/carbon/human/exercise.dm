@@ -38,7 +38,7 @@ Exercise Verbs
 	pushup_pose = NONE
 	if(facing_dir == WEST || facing_dir == EAST)
 		set_face_dir(null)
-	update_body_pose()
+	update_body_pose_signals()
 
 /// Distance from the centre of the sprite to the supporting knees or toes.
 /mob/living/carbon/human/proc/pushup_pivot()
@@ -64,7 +64,7 @@ Exercise Verbs
 		set_face_dir(null)
 	set_face_dir(dir == EAST ? EAST : WEST)
 	pushup_pose = on_knees ? BODY_POSE_KNEE_PUSHUP : BODY_POSE_PUSHUP
-	update_body_pose()
+	update_body_pose_signals()
 	var/pushups_in_a_row
 	var/matrix/raised = pushup_transform(TRUE)
 	var/list/positions = list(pushup_transform(FALSE), raised)

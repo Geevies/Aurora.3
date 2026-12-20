@@ -659,7 +659,7 @@
 	M.add_chemical_effect(CE_UNDEXTROUS)
 	if(prob(M.chem_doses[type]))
 		to_chat(M, SPAN_WARNING(pick("You lose motor control for a moment!", "Your body seizes up!")))
-		M.paralysis = max(M.paralysis, 3 SECONDS)
+		M.SetParalysis(max(M.paralysis, 3 SECONDS), force = TRUE)
 	..()
 
 /singleton/reagent/oculine

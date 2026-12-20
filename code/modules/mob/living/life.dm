@@ -72,7 +72,7 @@
 
 /mob/living/proc/handle_status_effects()
 	if(paralysis)
-		paralysis = max(paralysis-1,0)
+		SetParalysis(paralysis - 1, force = TRUE)
 	if(stunned)
 		stunned = max(stunned-1,0)
 		if(!stunned)

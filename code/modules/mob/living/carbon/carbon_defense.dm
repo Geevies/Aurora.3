@@ -10,7 +10,7 @@
 			visible_message(SPAN_DANGER("[src] is hit by [hitting_atom] waking [get_pronoun("him")] up!"))
 			if(H.health / H.maxhealth < 0.5)
 				H.bg.awaken_impl(TRUE)
-				sleeping = 0
+				SetSleeping(0)
 				willfully_sleeping = FALSE
 			else
 				to_chat(H, SPAN_DANGER("You sense great disturbance to your physical body!"))
@@ -18,7 +18,7 @@
 			visible_message(SPAN_DANGER("[src] is hit by [hitting_atom], but they do not respond... Maybe they have S.S.D?"))
 	else if(client && willfully_sleeping)
 		visible_message(SPAN_DANGER("[src] is hit by [hitting_atom] waking [get_pronoun("him")] up!"))
-		sleeping = 0
+		SetSleeping(0)
 		willfully_sleeping = FALSE
 
 /mob/living/carbon/bullet_act(obj/projectile/hitting_projectile, def_zone, piercing_hit)
@@ -47,7 +47,7 @@
 
 				if(H.health / H.maxhealth < 0.5)
 					H.bg.awaken_impl(TRUE)
-					sleeping = 0
+					SetSleeping(0)
 					willfully_sleeping = FALSE
 				else
 					if(!hitting_projectile.do_not_log)
@@ -61,7 +61,7 @@
 			if(!hitting_projectile.do_not_log)
 				visible_message(SPAN_DANGER("[hitting_projectile] hit [src] waking [get_pronoun("him")] up!"))
 
-			sleeping = 0
+			SetSleeping(0)
 			willfully_sleeping = FALSE
 
 /mob/living/carbon/standard_weapon_hit_effects(obj/item/I, mob/living/user, var/effective_force, var/hit_zone)
@@ -74,7 +74,7 @@
 		if(H.bg)
 			if(H.health / H.maxhealth < 0.5)
 				H.bg.awaken_impl(TRUE)
-				sleeping = 0
+				SetSleeping(0)
 				willfully_sleeping = FALSE
 			else
 				to_chat(H, SPAN_DANGER("You sense great disturbance to your physical body!"))
@@ -84,7 +84,7 @@
 	else if(client && willfully_sleeping)
 		user.visible_message(SPAN_DANGER("[user] attacked [src] with [I] waking [get_pronoun("him")] up!"), \
 							SPAN_DANGER("You attack [src] with [I], waking [get_pronoun("him")] up!"))
-		sleeping = 0
+		SetSleeping(0)
 		willfully_sleeping = FALSE
 
 

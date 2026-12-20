@@ -180,8 +180,24 @@
 /mob/proc/set_stat(var/new_stat)
 	. = stat != new_stat
 	if(.)
+		var/was_knocked_out = MOB_IS_INCAPACITATED(INCAPACITATION_KNOCKOUT)
 		stat = new_stat
 		remove_all_indicators()
+		notify_knockout_change(was_knocked_out)
+
+/// Sleep, paralysis, fake death and stat can overlap. Only the first and last matter.
+/mob/proc/notify_knockout_change(was_knocked_out)
+	var/knocked_out = MOB_IS_INCAPACITATED(INCAPACITATION_KNOCKOUT)
+	if(knocked_out != was_knocked_out)
+		SEND_SIGNAL(src, COMSIG_MOB_KNOCKOUT_CHANGED, knocked_out)
+
+/mob/proc/set_fake_death(enabled)
+	var/was_knocked_out = MOB_IS_INCAPACITATED(INCAPACITATION_KNOCKOUT)
+	if(enabled)
+		status_flags |= FAKEDEATH
+	else
+		status_flags &= ~FAKEDEATH
+	notify_knockout_change(was_knocked_out)
 
 /// Message, primary sense, alternative message/sense, and optional highlight suppression.
 /mob/show_message(msg, type, alt, alt_type, avoid_highlighting = FALSE)
@@ -885,35 +901,34 @@
 /mob/proc/Paralyse(amount)
 	if(status_flags & CANPARALYSE)
 		facing_dir = null
-		paralysis = max(max(paralysis,amount),0)
-	return
+		SetParalysis(max(paralysis, amount))
 
-/// Directly sets paralysis value to specified amount
-/mob/proc/SetParalysis(amount)
-	if(status_flags & CANPARALYSE)
-		paralysis = max(amount,0)
-	return
+/// Set the timer directly. Forced effects bypass normal paralysis immunity.
+/mob/proc/SetParalysis(amount, force = FALSE)
+	if(!force && !(status_flags & CANPARALYSE))
+		return
+	var/was_knocked_out = MOB_IS_INCAPACITATED(INCAPACITATION_KNOCKOUT)
+	paralysis = max(amount, 0)
+	notify_knockout_change(was_knocked_out)
 
 /// Changes paralysis value from current value by given amount
 /mob/proc/AdjustParalysis(amount)
-	if(status_flags & CANPARALYSE)
-		paralysis = max(paralysis + amount,0)
-	return
+	SetParalysis(paralysis + amount)
 
 /// Adds to sleeping value if above current sleeping. Effect makes mob unconscious and lie on the ground if they don't sleep standing.
 /mob/proc/Sleeping(amount)
 	facing_dir = null
-	sleeping = max(max(sleeping,amount),0)
-	return
+	SetSleeping(max(sleeping, amount))
 
 /// Directly sets sleeping value to specified amount
 /mob/proc/SetSleeping(amount)
-	sleeping = max(amount,0)
-	return
+	var/was_knocked_out = MOB_IS_INCAPACITATED(INCAPACITATION_KNOCKOUT)
+	sleeping = max(amount, 0)
+	notify_knockout_change(was_knocked_out)
 
-/// Changes sleeping value from current value by given amount. If
+/// Changes sleeping value from current value by given amount.
 /mob/proc/AdjustSleeping(amount)
-	sleeping = max(sleeping + amount,0)
+	SetSleeping(sleeping + amount)
 	if(!sleeping)
 		recently_slept = 10
 	return

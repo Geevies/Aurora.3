@@ -220,7 +220,7 @@ would spawn and follow the beaker, even if it is carried or thrown.
 		return 0
 
 	M.drop_item()
-	M.sleeping += 1
+	M.SetSleeping(M.sleeping + 1)
 	if (M.coughedtime != 1)
 		M.coughedtime = 1
 		M.emote("cough")

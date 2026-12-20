@@ -333,7 +333,7 @@
 	if(istype(H) && (H.species.flags & NO_SCAN))
 		return
 	M.add_chemical_effect(CE_NOPULSE, 1)
-	M.status_flags |= FAKEDEATH
+	M.set_fake_death(TRUE)
 	M.adjustOxyLoss(3 * removed)
 	M.Weaken(10)
 	M.silent = max(M.silent, 10)
@@ -341,7 +341,7 @@
 
 /singleton/reagent/toxin/zombiepowder/final_effect(mob/living/carbon/M, datum/reagents/holder)
 	if(istype(M))
-		M.status_flags &= ~FAKEDEATH
+		M.set_fake_death(FALSE)
 	return ..()
 
 /singleton/reagent/toxin/fertilizer //Reagents used for plant fertilizers.
@@ -595,7 +595,7 @@
 			M.Weaken(2)
 		M.drowsiness = max(M.drowsiness, 20)
 	else
-		M.sleeping = max(M.sleeping, 20)
+		M.SetSleeping(max(M.sleeping, 20))
 		M.drowsiness = max(M.drowsiness, 60)
 
 /singleton/reagent/polysomnine
@@ -622,7 +622,7 @@
 		M.Weaken(30)
 		M.eye_blurry = max(M.eye_blurry, 10)
 	else
-		M.sleeping = max(M.sleeping, 30)
+		M.SetSleeping(max(M.sleeping, 30))
 		M.eye_blurry = max(M.eye_blurry, 30)
 
 	if(dose > 1)

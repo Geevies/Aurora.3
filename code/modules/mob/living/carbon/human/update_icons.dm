@@ -97,6 +97,33 @@ There are several things that need to be remembered:
 		ret.layer = layer
 	return ret
 
+/mob/living/carbon/human/on_buckle_changed()
+	..()
+	update_body_pose_signals()
+
+/// Only watch direction and knockout changes while they can affect the current pose.
+/mob/living/carbon/human/proc/update_body_pose_signals()
+	var/in_chair = istype(buckled_to, /obj/structure/bed/stool/chair)
+	if(in_chair || ishuman(buckled_to) || istype(buckled_to, /obj/vehicle/animal) || pushup_pose)
+		RegisterSignal(src, COMSIG_ATOM_DIR_CHANGE, PROC_REF(on_body_pose_change))
+	else
+		UnregisterSignal(src, COMSIG_ATOM_DIR_CHANGE)
+	if(in_chair)
+		RegisterSignal(src, COMSIG_MOB_KNOCKOUT_CHANGED, PROC_REF(on_body_pose_change))
+	else
+		UnregisterSignal(src, COMSIG_MOB_KNOCKOUT_CHANGED)
+	if(pushup_pose)
+		RegisterSignal(src, COMSIG_MOB_RESTED, PROC_REF(on_body_pose_change))
+	else
+		UnregisterSignal(src, COMSIG_MOB_RESTED)
+	update_body_pose()
+
+/mob/living/carbon/human/proc/on_body_pose_change()
+	SIGNAL_HANDLER
+	// A rolling chair temporarily clears buckled_to while moving its occupant.
+	if(buckled_to || pushup_pose)
+		update_body_pose()
+
 /// Match the current interaction. Only an actual fireman's grip should drape a passenger.
 /mob/living/carbon/human/proc/get_body_pose()
 	if(!buckled_to && !pushup_pose)
@@ -120,11 +147,11 @@ There are several things that need to be remembered:
 		return BODY_POSE_SADDLE
 	return NONE
 
-/// Movement checks run every life tick. Recompose only when the visible pose actually changes.
+/// Rebuild the overlays only when an interaction changes the visible pose or its facing.
 /mob/living/carbon/human/proc/update_body_pose()
 	var/new_pose = get_body_pose()
 	if(body_pose != new_pose || (new_pose && body_pose_dir != dir))
-		update_icon()
+		rebuild_body_icon(new_pose)
 
 /// Pivot a section around a joint measured in pixels below the centre of a standing body.
 /mob/living/carbon/human/proc/pose_rotation(angle, joint)
@@ -149,7 +176,7 @@ There are several things that need to be remembered:
 	var/shin_angle = 0
 	switch(body_pose)
 		if(BODY_POSE_SEATED, BODY_POSE_SLUMPED)
-			if(side && buckled_to.dir == dir)
+			if(side && buckled_to?.dir == dir)
 				thigh_angle = 90
 		if(BODY_POSE_SADDLE)
 			lean = 5 * side
@@ -216,12 +243,16 @@ There are several things that need to be remembered:
 
 // Updates overlays from overlays_raw.
 /mob/living/carbon/human/update_icon()
+	// Lying changes already request a redraw. Clothing and equipment redraws reuse the pose.
+	rebuild_body_icon(lying != lying_prev ? get_body_pose() : body_pose)
+
+/mob/living/carbon/human/proc/rebuild_body_icon(new_pose)
 	if (QDELETED(src))
 		return	// No point.
 
 	var/old_pose = body_pose
 	var/old_pose_dir = body_pose_dir
-	body_pose = get_body_pose()
+	body_pose = new_pose
 	body_pose_dir = body_pose ? dir : NONE
 	var/doing_pushups = body_pose == BODY_POSE_PUSHUP || body_pose == BODY_POSE_KNEE_PUSHUP
 	var/update_lying = (lying_prev != lying) || size_multiplier != 1

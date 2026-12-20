@@ -124,11 +124,6 @@
 		wearing_rig.notify_ai(SPAN_DANGER("Warning: user consciousness failure. Mobility control passed to integrated intelligence system."))
 	..()
 
-/mob/living/carbon/human/set_stat(new_stat)
-	. = ..()
-	if(. && buckled_to)
-		update_body_pose()
-
 /mob/living/carbon/human/update_canmove()
 	if(crawling_under_table)
 		if(get_crawlable_table() && mob_size < TABLE_CRAWL_MAX_MOB_SIZE)
@@ -137,9 +132,6 @@
 			stop_crawling_under_table()
 	var/old_lying = lying
 	. = ..()
-	// Buckling, release and sleep can all change the pose without changing lying.
-	if(buckled_to || body_pose)
-		update_body_pose()
 	if(lying && !old_lying && !resting && !buckled_to && isturf(loc)) // fell down
 		playsound(loc, species.bodyfall_sound, 50, 1, -1)
 

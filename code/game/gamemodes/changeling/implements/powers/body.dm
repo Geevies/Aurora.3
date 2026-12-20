@@ -220,7 +220,7 @@
 		return
 	to_chat(C, SPAN_NOTICE("We will attempt to regenerate our form."))
 
-	C.status_flags |= FAKEDEATH		//play dead
+	C.set_fake_death(TRUE)
 	C.update_canmove()
 	C.remove_changeling_powers()
 	if(ishuman(C))
@@ -261,7 +261,7 @@
 	// restore us to health
 	C.revive(FALSE)
 	// remove our fake death flag
-	C.status_flags &= ~(FAKEDEATH)
+	C.set_fake_death(FALSE)
 	// let us move again
 	C.update_canmove()
 	// re-add out changeling powers

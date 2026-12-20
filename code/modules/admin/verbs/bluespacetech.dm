@@ -327,7 +327,7 @@
 	set category = "BST"
 	set popup_menu = 0
 
-	src.sleeping = 0
+	SetSleeping(0)
 
 /mob/living/carbon/human/bst/verb/bstquit()
 	set name = "Teleport out"

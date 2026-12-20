@@ -139,7 +139,7 @@
 			if(I_HURT)
 				action = "punched"
 		visible_message(SPAN_NOTICE("[M] [action] [src], waking [get_pronoun("him")] up!"))
-		sleeping = 0
+		SetSleeping(0)
 		willfully_sleeping = FALSE
 
 /mob/living/carbon/electrocute_act(var/shock_damage, var/obj/source, var/siemens_coeff = 1.0, var/def_zone = null, var/tesla_shock = 0, var/ground_zero)
@@ -220,14 +220,14 @@
 				to_chat(usr, SPAN_NOTICE("You will no longer sleep indefinitely."))
 				usr.sleeping_indefinitely = FALSE // Stop any glitches from happening with overriding indefinite sleep.
 
-			usr.sleeping = 1 // Wake up soon.
+			usr.SetSleeping(1) // Wake up soon.
 			usr.eye_blurry = 1
 		else
 			to_chat(usr, SPAN_WARNING("You are already asleep."))
 		return
 	if(tgui_alert(src, "Are you sure you want to sleep for a while?", "Sleep", list("Yes", "No")) == "Yes")
 		willfully_sleeping = TRUE
-		usr.sleeping = 20 // Short nap.
+		usr.SetSleeping(20) // Short nap.
 		usr.eye_blurry = 20
 
 /verb/toggle_indefinite_sleep()

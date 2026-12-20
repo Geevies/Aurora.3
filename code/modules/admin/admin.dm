@@ -1364,11 +1364,11 @@ var/global/enabled_spooking = 0
 		if (target.paralysis == 0)
 			msg = "has paralyzed [key_name_admin(target)]."
 			target.visible_message("<font color='#002eb8'><b>OOC Information:</b></font> <span class='warning'>[target] has been winded by a member of staff! Please freeze all roleplay involving their character until the matter is resolved! Adminhelp if you have further questions.</span>", SPAN_WARNING("<b>You have been winded by a member of staff! Please stand by until they contact you!</b>"))
-			target.paralysis = 8000
+			target.SetParalysis(8000, force = TRUE)
 		else
 			if (tgui_alert(user, "The player is currently winded. Do you want to unwind the player?", "Unwind player?", list("Yes", "No")) == "No")
 				return
-			target.paralysis = 0
+			target.SetParalysis(0, force = TRUE)
 			msg = "has unparalyzed [key_name_admin(target)]."
 			target.visible_message("<font color='#002eb8'><b>OOC Information:</b></font> <font color='green'>[target] has been unwinded by a member of staff!</font>", SPAN_WARNING("<b>You have been unwinded by a member of staff!</b>"))
 		log_and_message_admins(msg, user)

@@ -1543,13 +1543,14 @@
 	victim.mass = 1
 	first = user.make_grab(victim, /singleton/grab/normal/aggressive)
 	TEST_ASSERT(!QDELETED(first) && first.complete_fireman_carry(), "Could not establish the carrying pose.")
+	TEST_ASSERT_EQUAL(victim.body_pose, BODY_POSE_CARRIED, "Starting the carry required a later turn.")
 	for(var/facing in list(NORTH, EAST, SOUTH, WEST))
 		user.set_dir(facing)
+		TEST_ASSERT_EQUAL(victim.body_pose_dir, facing, "The carry did not follow the direction signal.")
 		victim.reset_offsets(0)
 		victim.reset_plane_and_layer()
 		TEST_ASSERT_EQUAL(victim.dir, facing, "The carried passenger did not turn with the carrier.")
 		TEST_ASSERT_EQUAL(victim.body_pose, BODY_POSE_CARRIED, "The passenger did not drape over the carrier.")
-		TEST_ASSERT_EQUAL(victim.body_pose_dir, facing, "The passenger's pose did not follow the turn.")
 		var/rotated_sections = 0
 		for(var/overlay in victim.overlays)
 			var/mutable_appearance/section = overlay
@@ -1749,6 +1750,13 @@
 	TEST_PASS("The datum process reference dispatches to the grab's overridden implementation.")
 	return TRUE
 
+/mob/living/carbon/human/dummy/pose_test
+	var/pose_checks = 0
+
+/mob/living/carbon/human/dummy/pose_test/get_body_pose()
+	pose_checks++
+	return ..()
+
 /datum/unit_test/sideways_chair_pose
 	name = "MOB: Side-facing chairs bend the legs and restore the standing pose"
 	groups = list("mob")
@@ -1756,12 +1764,37 @@
 /datum/unit_test/sideways_chair_pose/start_test()
 	var/turf/test_turf = get_turf(pick(GLOB.tdome1))
 	TEST_ASSERT(test_turf, "No test turf is available.")
-	var/mob/living/carbon/human/dummy/occupant = new(test_turf)
+	var/mob/living/carbon/human/dummy/pose_test/occupant = new(test_turf)
 	var/obj/structure/bed/stool/chair/office/light/chair = new(test_turf)
 	occupant.set_dir(EAST)
 	chair.set_dir(EAST)
 	TEST_ASSERT(chair.buckle(occupant, occupant), "Could not buckle the occupant.")
 	TEST_ASSERT_EQUAL(occupant.body_pose, BODY_POSE_SEATED, "Buckling without a turn missed the pose.")
+
+	occupant.pose_checks = 0
+	occupant.update_canmove()
+	occupant.update_icon()
+	TEST_ASSERT_EQUAL(occupant.pose_checks, 0, "Idle movement checks and ordinary redraws polled the pose.")
+
+	occupant.Paralyse(2)
+	TEST_ASSERT_EQUAL(occupant.body_pose, BODY_POSE_SEATED, "An immune occupant slumped from rejected paralysis.")
+	occupant.status_flags |= CANPARALYSE
+	occupant.Sleeping(3)
+	TEST_ASSERT_EQUAL(occupant.body_pose, BODY_POSE_SLUMPED, "Sleep did not lower the head immediately.")
+	occupant.pose_checks = 0
+	occupant.AdjustSleeping(-1)
+	occupant.Paralyse(2)
+	occupant.SetSleeping(0)
+	TEST_ASSERT_EQUAL(occupant.pose_checks, 0, "Overlapping knockout timers triggered redundant pose checks.")
+	occupant.AdjustParalysis(-2)
+	TEST_ASSERT_EQUAL(occupant.body_pose, BODY_POSE_SEATED, "Clearing the last timer did not raise the head.")
+	occupant.SetParalysis(1)
+	TEST_ASSERT_EQUAL(occupant.body_pose, BODY_POSE_SLUMPED, "Paralysis did not lower the head immediately.")
+	occupant.set_fake_death(TRUE)
+	occupant.SetParalysis(0)
+	TEST_ASSERT_EQUAL(occupant.body_pose, BODY_POSE_SLUMPED, "Fake death lost the slump when paralysis expired.")
+	occupant.set_fake_death(FALSE)
+	TEST_ASSERT_EQUAL(occupant.body_pose, BODY_POSE_SEATED, "Ending fake death did not restore the seated pose.")
 
 	occupant.regenerate_icons()
 	for(var/facing in list(EAST, NORTH, SOUTH, WEST))
@@ -1800,6 +1833,15 @@
 	chair.unbuckle()
 	TEST_ASSERT_EQUAL(occupant.body_pose, NONE, "Standing up retained the seated pose.")
 	TEST_ASSERT(isicon(occupant.icon), "Standing up did not restore the original body.")
+	occupant.pose_checks = 0
+	occupant.set_dir(EAST)
+	occupant.SetSleeping(2)
+	TEST_ASSERT_EQUAL(occupant.pose_checks, 0, "A released occupant still checked seated poses.")
+	TEST_ASSERT(chair.buckle(occupant, occupant), "Could not buckle the sleeping occupant again.")
+	TEST_ASSERT_EQUAL(occupant.body_pose, BODY_POSE_SLUMPED, "Buckling a sleeper missed the slump.")
+	occupant.AdjustSleeping(-2)
+	TEST_ASSERT_EQUAL(occupant.body_pose, BODY_POSE_SEATED, "The second buckle lost the wake signal.")
+	chair.unbuckle()
 	qdel(chair)
 	qdel(occupant)
 	TEST_PASS("Side-facing chairs move the feet forward and restore the body on rotation or release.")
@@ -1829,6 +1871,7 @@
 		rider.set_dir(NORTH)
 		TEST_ASSERT_EQUAL(rider.body_pose, NONE, "The rider kept a sideways pose facing north.")
 		rider.set_dir(WEST)
+		TEST_ASSERT_EQUAL(rider.body_pose, mounts[mount_type], "Turning on [mount_type] required a redraw.")
 		rider.regenerate_icons()
 		TEST_ASSERT_EQUAL(rider.body_pose, mounts[mount_type], "A redraw lost the pose on [mount_type].")
 		mount.unload(rider)
@@ -1852,7 +1895,7 @@
 		user.set_dir(facing)
 		for(var/pose in list(BODY_POSE_PUSHUP, BODY_POSE_KNEE_PUSHUP))
 			user.pushup_pose = pose
-			user.update_body_pose()
+			user.update_body_pose_signals()
 			TEST_ASSERT_EQUAL(user.body_pose, pose, "The pushup variant was lost.")
 			var/pivot = pose == BODY_POSE_KNEE_PUSHUP ? 10 : 13
 			var/matrix/raised = user.pushup_transform(TRUE)
@@ -1861,6 +1904,10 @@
 			TEST_ASSERT(raised.f > lowered.f, "The chest did not lift.")
 			TEST_ASSERT(abs(raised.f - raised.e * pivot - lowered.f) < 0.01, "The supporting joint lifted off the floor.")
 			TEST_ASSERT(abs(raised.c - raised.b * pivot - (lowered.c - lowered.b * pivot)) < 0.01, "The supporting joint slid sideways.")
+			user.set_dir(NORTH)
+			TEST_ASSERT_EQUAL(user.body_pose, NONE, "Leaving a sideways facing retained the pushup pose.")
+			user.set_dir(facing)
+			TEST_ASSERT_EQUAL(user.body_pose, pose, "Turning back lost the pushup variant.")
 			user.stop_pushups()
 			TEST_ASSERT(!user.body_pose && user.lying && isicon(user.icon), "Stopping a pushup did not restore the prone body.")
 	qdel(user)

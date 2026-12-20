@@ -18,8 +18,8 @@
 		confused = 0
 		eye_blurry = 0
 		drowsiness = 0
-		paralysis = 0
-		sleeping = 0
+		SetParalysis(0, force = TRUE)
+		SetSleeping(0)
 		//Many of these parameters normally tick down in life code, but some parts of that code don't run in godmode, so this prevents a BST being stuck with blurred vision
 
 	var/bac = get_blood_alcohol()
@@ -81,7 +81,7 @@
 			if(prob(33) && stat == CONSCIOUS && !src.reagents.has_reagent(/singleton/reagent/ethylredoxrazine))
 				slurring = max(slurring, 70)
 				to_chat(src,SPAN_GOOD("You decide that you like the ground and spend a few seconds to rest."))
-				sleeping  = max(sleeping, 6 SECONDS)
+				SetSleeping(max(sleeping, 6 SECONDS))
 				adjustBrainLoss(1,5)
 
 	if(bac > INTOX_BLACKOUT*SR && bac < INTOX_CONSCIOUS*SR && !src.reagents.has_reagent(/singleton/reagent/ethylredoxrazine))//Alcohol poisoing causing short blackouts.
@@ -89,15 +89,15 @@
 			to_chat(src, SPAN_GOOD(pick("You feel very drunk!", "You feel invincible!", "You don't have a care in the world!", "You feel amazing!")))
 		if (life_tick % 4 == 1 && prob(5) && stat == CONSCIOUS)
 			src.visible_message(SPAN_DANGER("[src] blacks out!"),SPAN_DANGER("You black out!"))
-			paralysis = max(paralysis, 6 SECONDS)
-			sleeping  = max(sleeping, 6 SECONDS)
+			SetParalysis(max(paralysis, 6 SECONDS), force = TRUE)
+			SetSleeping(max(sleeping, 6 SECONDS))
 			adjustBrainLoss(3,10)
 
 	if(bac > INTOX_CONSCIOUS*SR && !src.reagents.has_reagent(/singleton/reagent/ethylredoxrazine)) //Life threatening alcohol poisoning causing coma and possible loss of breathing.
 		if (stat == CONSCIOUS)//Put them into a coma
 			src.visible_message(SPAN_DANGER("[src] loses consciousness!"),SPAN_DANGER("You lose consciousness!"))
-			paralysis = max(paralysis, 60 SECONDS)
-			sleeping  = max(sleeping, 60 SECONDS)
+			SetParalysis(max(paralysis, 60 SECONDS), force = TRUE)
+			SetSleeping(max(sleeping, 60 SECONDS))
 			adjustBrainLoss(5,30)
 		if(losebreath && losebreath < 15)//Patient's breathing is suppressed. If already not breathing, don't start again. Stay not breathing.
 			losebreath++

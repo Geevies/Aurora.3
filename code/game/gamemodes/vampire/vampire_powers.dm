@@ -116,7 +116,7 @@
 
 	if(vampire.stealth)
 		to_chat(T, SPAN_WARNING("You are unable to resist or even move. Your mind blanks completely as you're being fed upon."))
-		T.paralysis = 3400
+		T.SetParalysis(3400, force = TRUE)
 	else
 		to_chat(T, SPAN_WARNING("You are unable to resist or even move. Your mind is acutely aware of what's occuring."))
 	T.Stun(25)
@@ -185,7 +185,7 @@
 		endsuckmsg += " They will only remember about this encounter by what you tell them now. If you don't tell them anything, then they will forget the previous few minutes entirely, provided they survived."
 	visible_message(SPAN_DANGER("[src] stops biting \the [T]'s neck!"), SPAN_NOTICE(endsuckmsg))
 	if(target_aware)
-		T.paralysis = 0
+		T.SetParalysis(0, force = TRUE)
 		T.stunned = 0
 		if(T.stat != DEAD)
 			if(vampire.stealth)
