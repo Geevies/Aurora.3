@@ -68,10 +68,10 @@
 			src.player.song.tempo = src.player.song.sanitize_tempo(src.player.song.tempo + value * world.tick_lag)
 			return TRUE
 		if("play")
-			src.player.song.playing = value
-			if(src.player.song.playing)
-				GLOB.instrument_synchronizer.raise_event(player.actual_instrument)
-				src.player.song.play_song(user)
+			if (value)
+				player.song.play_song(user)
+			else
+				player.song.stop_playing()
 			return TRUE
 		if("wait")
 			if(value)
@@ -174,7 +174,9 @@
 				src.player.song.instrument_data = as_list[new_instrument]
 			return TRUE
 		if("autorepeat")
-			src.player.song.autorepeat = value
+			player.song.autorepeat = value
+			if (value)
+				player.song.entertainer?.end_performance()
 			return TRUE
 		if("decay")
 			src.player.song.linear_decay = value
@@ -218,7 +220,11 @@
 	QDEL_NULL(echo_editor)
 	return ..()
 
+#define INSTRUMENT_PERFORMANCE_HINT "With the Entertaining skill, play with Autorepeat off to lift your audience's morale. " \
+	+ "Listeners can examine the performer to join or leave. To play together, turn Wait on and have another musician press Play within five tiles."
+
 /obj/structure/synthesized_instrument
+	desc_mechanics = INSTRUMENT_PERFORMANCE_HINT
 	var/datum/real_instrument/real_instrument
 	icon = 'icons/obj/musician.dmi'
 	//Initialization data
@@ -272,11 +278,14 @@
 
 
 /obj/item/synthesized_instrument
+	desc_mechanics = INSTRUMENT_PERFORMANCE_HINT
 	var/datum/real_instrument/real_instrument
 	icon = 'icons/obj/musician.dmi'
 	var/list/datum/instrument/instruments = list()
 	var/path = /datum/instrument
 	var/sound_player = /datum/sound_player
+
+#undef INSTRUMENT_PERFORMANCE_HINT
 
 /obj/item/synthesized_instrument/Initialize()
 	. = ..()

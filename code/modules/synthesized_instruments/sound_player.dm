@@ -37,14 +37,19 @@
 	wait = null
 	. = ..()
 
-/datum/sound_player/proc/check_wait(obj/other)
-	if(wait && (other != actual_instrument))
-		var/mob/M = wait.resolve()
-		if(istype(M) && !shouldStopPlaying(M))
-			if(get_dist(get_turf(actual_instrument), get_turf(other)) <= 5 && !song.playing)
-				song.playing = TRUE
-				song.play_song(M)
-	wait = null //Either way clean it up
+/datum/sound_player/proc/check_wait(obj/other, list/ensemble)
+	if (!wait)
+		return
+
+	var/turf/here = get_turf(actual_instrument)
+	var/turf/there = get_turf(other)
+	if (!here || !there || here.z != there.z || get_dist(here, there) > 5)
+		return
+
+	var/mob/musician = wait.resolve()
+	wait = null
+	if (other != actual_instrument && istype(musician) && !shouldStopPlaying(musician))
+		song.play_song(musician, ensemble)
 
 /datum/sound_player/proc/subscribe(datum/sound_token/instrument/newtoken)
 	if(!istype(newtoken))

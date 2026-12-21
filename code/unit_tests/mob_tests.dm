@@ -1854,3 +1854,102 @@
 	qdel(user)
 	TEST_PASS("A wielded axe safely releases support on hand selection and can be wielded again afterward.")
 	return TRUE
+
+#if defined(UNIT_TEST) || defined(SPACEMAN_DMM)
+/// The headless test world has no BYOND clients.
+/mob/living/carbon/human/test_musician/is_client_active(active = 1)
+	return TRUE
+
+/datum/unit_test/live_music
+	name = "MOB: Live music requires an audience and active, synchronized performers"
+	groups = list("mob")
+
+/datum/unit_test/live_music/start_test()
+	var/turf/stage = length(GLOB.tdome1) ? get_turf(pick(GLOB.tdome1)) : locate(/turf/simulated/floor)
+	TEST_ASSERT(stage, "No test turf is available.")
+	var/mob/living/carbon/human/test_musician/guitarist = new(stage)
+	var/mob/living/carbon/human/test_musician/pianist = new(stage)
+	var/mob/living/carbon/human/listener = new(stage)
+	var/datum/component/morale/morale = listener.GetComponent(MORALE_COMPONENT)
+	TEST_ASSERT(morale, "The listener has no morale component.")
+	var/baseline = morale.get_morale_points()
+	var/singleton/skill/entertaining/skill = GET_SINGLETON(/singleton/skill/entertaining)
+	skill.on_spawn(guitarist, SKILL_LEVEL_TRAINED)
+	skill.on_spawn(pianist, SKILL_LEVEL_FAMILIAR)
+	var/datum/component/skill/entertaining/lead = guitarist.GetComponent(ENTERTAINING_SKILL_COMPONENT)
+	var/datum/component/skill/entertaining/partner = pianist.GetComponent(ENTERTAINING_SKILL_COMPONENT)
+
+	var/obj/item/synthesized_instrument/guitar/guitar = new(stage)
+	var/obj/structure/synthesized_instrument/synthesizer/piano/piano = new(stage)
+	TEST_ASSERT(guitarist.put_in_active_hand(guitar), "Could not hold the guitar.")
+	var/datum/synthesized_song/melody = guitar.real_instrument.player.song
+	var/datum/synthesized_song/harmony = piano.real_instrument.player.song
+	melody.lines = list("c,d,e")
+	harmony.lines = list("e,f,g")
+	piano.real_instrument.handle_ui_act("wait", list("value" = "1"), pianist)
+	guitar.real_instrument.handle_ui_act("play", list("value" = "1"), guitarist)
+	TEST_ASSERT(lead.song == melody && partner.song == harmony, "Wait did not start both performances.")
+	TEST_ASSERT(!lead.can_listen(listener), "Playback without notes offered an audience.")
+
+	// Exercise real note creation, then supply the missing client in the sound token's recipient snapshot.
+	melody.play_synthesized_note(1, "n", 3, 5, 1, 1)
+	TEST_ASSERT_NOTNULL(lead.last_note_at, "Playing a note did not reach the Entertaining skill.")
+	lead.listeners |= list(listener, guitarist)
+	partner.note_played(list(listener))
+	TEST_ASSERT(!lead.can_listen(guitarist), "Performers can join their own audience.")
+	TEST_ASSERT_EQUAL(morale.get_morale_points(), baseline, "Music gave morale without consent.")
+	var/invitation = jointext(guitarist.get_examine_text(listener, 0, TRUE), "\n")
+	TEST_ASSERT(findtext(invitation, "Join audience"), "Examining a musician did not offer the audience link.")
+	var/mob/previous_user = usr
+	usr = listener
+	lead.Topic(null, list("performance" = "[melody.playback_id]", "join" = "1"))
+	usr = previous_user
+	partner.join_audience(listener)
+	TEST_ASSERT_EQUAL(morale.get_morale_points(), baseline + 9, "The synchronized bonus was missing or stacked.")
+	TEST_ASSERT(!length(partner.audience), "The listener joined two audiences.")
+
+	piano.real_instrument.handle_ui_act("play", list("value" = "0"), pianist)
+	lead.process(1)
+	TEST_ASSERT_EQUAL(morale.get_morale_points(), baseline + 6, "The ensemble bonus persisted after the partner stopped.")
+	usr = listener
+	lead.Topic(null, list("performance" = "[melody.playback_id]", "join" = "0"))
+	usr = previous_user
+	TEST_ASSERT_EQUAL(morale.get_morale_points(), baseline, "Leaving the audience retained the bonus.")
+
+	lead.join_audience(listener)
+	listener.forceMove(get_ranged_target_turf(stage, stage.x > world.maxx / 2 ? WEST : EAST, DEFAULT_MESSAGE_RANGE + 1))
+	lead.process(1)
+	TEST_ASSERT_EQUAL(morale.get_morale_points(), baseline, "Leaving earshot retained the bonus.")
+	listener.forceMove(stage)
+
+	lead.join_audience(listener)
+	listener.ear_deaf = 1
+	lead.process(1)
+	TEST_ASSERT_EQUAL(morale.get_morale_points(), baseline, "A deaf listener kept the bonus.")
+	listener.ear_deaf = 0
+	lead.join_audience(listener)
+	guitar.real_instrument.handle_ui_act("autorepeat", list("value" = "1"), guitarist)
+	TEST_ASSERT(melody.playing && !lead.song, "Autorepeat should play without maintaining a performance.")
+	TEST_ASSERT_EQUAL(morale.get_morale_points(), baseline, "Looping playback retained a bonus.")
+	var/previous_playback = melody.playback_id
+	guitar.real_instrument.handle_ui_act("play", list("value" = "0"), guitarist)
+	guitar.real_instrument.handle_ui_act("play", list("value" = "1"), guitarist)
+	lead.note_played(list(listener))
+	usr = listener
+	lead.Topic(null, list("performance" = "[previous_playback]", "join" = "1"))
+	usr = previous_user
+	TEST_ASSERT_EQUAL(morale.get_morale_points(), baseline, "An old invitation joined a new song.")
+	lead.join_audience(listener)
+	TEST_ASSERT_EQUAL(morale.get_morale_points(), baseline + 6, "A new solo performance failed.")
+	guitarist.drop_from_inventory(guitar)
+	lead.process(1)
+	TEST_ASSERT_EQUAL(morale.get_morale_points(), baseline, "A dropped instrument retained its audience.")
+
+	qdel(guitar)
+	qdel(piano)
+	qdel(guitarist)
+	qdel(pianist)
+	qdel(listener)
+	TEST_PASS("Live audiences opt in, receive one synchronized bonus and lose it when playing or listening ends.")
+	return TRUE
+#endif

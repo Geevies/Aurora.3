@@ -2,6 +2,10 @@
 	var/list/lines = list()
 	var/tempo = 5
 
+	/// Unique to this run so stale callbacks and audience links cannot affect a later song.
+	var/playback_id
+	/// The musician maintaining an audience, if this is a live performance.
+	var/datum/component/skill/entertaining/entertainer
 	var/playing = 0
 	var/autorepeat = 0
 	var/current_line = 0
@@ -31,8 +35,7 @@
 	available_channels = GLOB.musical_config.channels_per_instrument
 
 /datum/synthesized_song/Destroy()
-	playing = null
-	player.event_manager.deactivate()
+	stop_playing()
 	player = null
 	instrument_data = null
 	return ..()
@@ -62,7 +65,7 @@
 
 
 /datum/synthesized_song/proc/play(what, duration, frequency, which, where, which_one)
-	if(available_channels <= 0) //Ignore requests for new channels if we go over limit
+	if (available_channels <= 0 || player.volume <= 0)
 		return
 	available_channels -= 1
 	src.sound_id = "[type]_[sequential_id(type)]"
@@ -85,6 +88,7 @@
 	var/current_volume = clamp(sound_copy.volume, 0, 100)
 	sound_copy.volume = current_volume //Sanitize volume
 	var/datum/sound_token/token = new /datum/sound_token/instrument(src.player.actual_instrument, src.sound_id, sound_copy, src.player.range, FALSE, use_env, player)
+	entertainer?.note_played(token.listeners)
 	var/delta_volume = player.volume / src.sustain_timer
 
 	var/tick = duration
@@ -113,16 +117,19 @@
 #define CP(L, S) copytext(L, S, S+1)
 #define IS_DIGIT(L) (L >= "0" && L <= "9" ? 1 : 0)
 
-#define STOP_PLAY_LINES \
-	autorepeat = 0 ;\
-	playing = 0 ;\
-	current_line = 0 ;\
-	player.event_manager.deactivate() ;\
-	return
+/datum/synthesized_song/proc/stop_playing(finish_notes = FALSE)
+	entertainer?.end_performance()
+	playing = FALSE
+	playback_id = null
+	autorepeat = FALSE
+	current_line = 0
+	if (!finish_notes)
+		player.event_manager.deactivate()
 
-/datum/synthesized_song/proc/play_lines(mob/user, list/allowed_suff, list/note_off_delta, list/lines)
-	if (!lines.len)
-		STOP_PLAY_LINES
+/datum/synthesized_song/proc/play_lines(mob/user, list/allowed_suff, list/note_off_delta, list/lines, playback_id)
+	if (src.playback_id != playback_id)
+		return
+
 	var/list/cur_accidentals = list("n", "n", "n", "n", "n", "n", "n")
 	var/list/cur_octaves = list(3, 3, 3, 3, 3, 3, 3)
 	src.current_line = 1
@@ -134,6 +141,10 @@
 			if (R.song_editor)
 				SStgui.update_uis(R.song_editor)
 		for (var/notes in splittext(lowertext(line), ","))
+			if (player.shouldStopPlaying(user))
+				stop_playing()
+				return
+
 			var/list/components = splittext(notes, "/")
 			var/duration = sanitize_tempo(src.tempo)
 			if (components.len)
@@ -173,25 +184,38 @@
 					cur_accidentals[note_off] = accidental
 					play_synthesized_note(note_off, accidental, octave+transposition, duration, src.current_line, cur_note)
 					if (src.player.event_manager.is_overloaded())
-						STOP_PLAY_LINES
+						stop_playing()
+						return
 			cur_note++
 			src.player.event_manager.suspended = 0
-			if (!src.playing || src.player.shouldStopPlaying(user))
-				STOP_PLAY_LINES
 			sleep(duration)
+			if (src.playback_id != playback_id)
+				return
 		src.current_line++
-	if (src.autorepeat)
-		.()
 
-#undef STOP_PLAY_LINES
+	if (autorepeat)
+		addtimer(CALLBACK(src, PROC_REF(play_lines), user, allowed_suff, note_off_delta, lines, playback_id), 0)
+	else
+		stop_playing(finish_notes = TRUE)
 
-/datum/synthesized_song/proc/play_song(mob/user)
-	// This code is really fucking horrible.
-	src.player.event_manager.activate()
+/// Only the lead instrument raises the event. Waiting players share its ensemble.
+/datum/synthesized_song/proc/play_song(mob/user, list/ensemble)
+	if (playing || !length(lines) || player.shouldStopPlaying(user))
+		return
+
+	playing = TRUE
+	playback_id = sequential_id(/datum/synthesized_song)
+	if (isnull(ensemble))
+		ensemble = list()
+		GLOB.instrument_synchronizer.raise_event(player.actual_instrument, ensemble)
+
+	var/datum/component/skill/entertaining/skill = user.GetComponent(ENTERTAINING_SKILL_COMPONENT)
+	skill?.start_performance(src, ensemble)
+
 	var/list/allowed_suff = list("b", "n", "#", "s")
 	var/list/note_off_delta = list("a"=91, "b"=91, "c"=98, "d"=98, "e"=98, "f"=98, "g"=98)
 	var/list/lines_copy = src.lines.Copy()
-	addtimer(CALLBACK(src, .proc/play_lines, user, allowed_suff, note_off_delta, lines_copy), 0)
+	addtimer(CALLBACK(src, PROC_REF(play_lines), user, allowed_suff, note_off_delta, lines_copy, playback_id), 0)
 
 #undef CP
 #undef IS_DIGIT

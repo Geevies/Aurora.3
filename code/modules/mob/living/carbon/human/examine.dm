@@ -438,6 +438,11 @@
 
 	. += msg.Join()
 
+	var/datum/component/skill/entertaining/entertainer = GetComponent(ENTERTAINING_SKILL_COMPONENT)
+	var/audience_link = entertainer?.audience_link(user)
+	if (audience_link)
+		. += audience_link
+
 	if(Adjacent(user))
 		INVOKE_ASYNC(src, PROC_REF(examine_pulse), user)
 

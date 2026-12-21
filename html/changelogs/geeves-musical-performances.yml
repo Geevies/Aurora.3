@@ -1,0 +1,4 @@
+author: geeves
+delete-after: True
+changes:
+  - rscadd: "Added the Entertaining skill, allowing musicians to boost the morale of listeners who join their audience. Playing in sync with other musicians provides an additional morale bonus."

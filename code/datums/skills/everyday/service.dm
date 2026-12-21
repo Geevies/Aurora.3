@@ -62,14 +62,22 @@
 			+ " - Your produce gives up to +15 morale when used to prepare meals.",
 	)
 
-// Temporarily commented because this is a little too complicated to catch in the initial PR release.
-// /singleton/skill/entertaining
-// 	name = "Entertaining"
-// 	description = "Entertainers are able to generate positive moodlets by playing instruments."
-// 	maximum_level = SKILL_LEVEL_PROFESSIONAL
-// 	category =  /singleton/skill_category/everyday
-// 	subcategory = SKILL_SUBCATEGORY_SERVICE
-// 	component_type = ENTERTAINING_SKILL_COMPONENT
+/singleton/skill/entertaining
+	name = "Entertaining"
+	description = "\[PHYSICAL & MENTAL SKILL\] Play a held instrument or stay beside an anchored one to lift your audience's morale. " \
+		+ "Listeners can examine you to join or leave. Keep playing with Autorepeat off to maintain the bonus. " \
+		+ "Use Wait to start with another nearby entertainer for an extra +3 morale while listeners can hear both of you."
+	maximum_level = SKILL_LEVEL_PROFESSIONAL
+	category = /singleton/skill_category/everyday
+	subcategory = SKILL_SUBCATEGORY_SERVICE
+	skill_flags = SKILL_FLAG_PHYSICAL | SKILL_FLAG_MENTAL
+	component_type = ENTERTAINING_SKILL_COMPONENT
+	skill_level_descriptions = alist(
+		SKILL_LEVEL_UNFAMILIAR = "You can play instruments, but your music gives no morale bonus.",
+		SKILL_LEVEL_FAMILIAR = "Your music gives up to 4 listeners +3 morale each.",
+		SKILL_LEVEL_TRAINED = "Your music gives up to 6 listeners +6 morale each.",
+		SKILL_LEVEL_PROFESSIONAL = "Your music gives up to 8 listeners +9 morale each."
+	)
 
 /singleton/skill/carousing
 	name = "Carousing"
