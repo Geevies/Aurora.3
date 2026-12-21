@@ -89,9 +89,9 @@
 
 // Override to deny a climber exit if they're set to adhere to CLIMBER_NO_EXIT
 /turf/simulated/open/Exit(atom/movable/mover, atom/newloc)
-	var/flags = remove_climber(mover)
-
-	if (flags & CLIMBER_NO_EXIT)
+	// A blocked step must not release a wall grip. Exited handles successful movement.
+	if (LAZYACCESS(climbers, mover) & CLIMBER_NO_EXIT)
+		remove_climber(mover)
 		if (is_hole)
 			ADD_FALLING_ATOM(mover)
 		return FALSE
@@ -102,6 +102,10 @@
 /turf/simulated/open/Exited(atom/movable/mover, atom/newloc)
 	..()
 	LAZYREMOVE(climbers, mover)
+
+/// A ladder supports mobs, while stairs and lattices also support loose objects.
+/turf/proc/has_footing(atom/movable/mover)
+	return has_lattice() || locate(/obj/structure/stairs, src) || (ismob(mover) && locate(/obj/structure/ladder, src))
 
 /turf/simulated/open/Destroy()
 	LAZYCLEARLIST(climbers)
@@ -299,15 +303,14 @@
 /turf/simulated/open/attack_hand(var/mob/user)
 	. = ..()
 	if(ishuman(user) && user.a_intent == I_GRAB)
-		var/mob/living/carbon/human/H = user
-		var/turf/T = get_turf(H)
-		var/turf/climbing_wall = GET_TURF_BELOW(T)
-		var/climb_bonus = 0
-		if(istype(climbing_wall, /turf/simulated/mineral))
-			climb_bonus = 20
-		else
-			climb_bonus = 0
-		H.climb(DOWN, src, climb_bonus)
+		var/mob/living/carbon/human/climber = user
+		climber.climb(DOWN, src)
+
+/turf/simulated/open/mechanics_hints(mob/user, distance, is_adjacent)
+	. += ..()
+	. += "Click with Grab intent to climb down one level. If there's a wall below, you can hang on to it."
+	. += "Drag yourself onto adjacent open space beside a wall to cling or move along it. You need a free hand and, under gravity, light gear."
+	. += "While hanging, use your wall grip to climb down, step onto solid ground to let go safely, or drop the grip to fall."
 
 //Most things use is_plating to test if there is a cover tile on top (like regular floors)
 /turf/simulated/open/is_plating()

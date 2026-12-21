@@ -84,6 +84,10 @@
 	//Can we act?
 	if(restrained())	return 0
 
+	// A handhold supplies traction without firing a jetpack or rolling for a slip.
+	if(wall_grip && wall_grip.opening == loc)
+		return TRUE
+
 	//Do we have a working jetpack?
 	var/obj/item/tank/jetpack/thrust = GetJetpack(src)
 
@@ -96,8 +100,14 @@
 	. = ..()
 
 
+/// Only voluntary movement can transfer a grip. A shove or teleport still pulls us free.
+/mob/living/carbon/human/SelfMove(turf/n, direct)
+	if(wall_grip && n?.is_weightless_for_climbing(src))
+		return climb(NONE, n)
+	return ..()
+
 /mob/living/carbon/human/handle_spaceslipping()
-	if(isoffworlder(src))
+	if(wall_grip || isoffworlder(src))
 		return FALSE
 	return ..()
 

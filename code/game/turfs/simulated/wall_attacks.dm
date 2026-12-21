@@ -48,9 +48,13 @@
 			return 1
 
 	if(ishuman(user) && user.a_intent == I_GRAB)
-		var/mob/living/carbon/human/H = user
-		if(H.can_climb_to(UP, src))
-			H.climb(UP, src)
+		var/mob/living/carbon/human/climber = user
+		var/turf/start = climber.loc
+		if(!climber.wall_grip && isturf(start) && start.is_weightless_for_climbing(climber))
+			climber.climb(NONE, src)
+			return
+		if(climber.get_climb_destination(UP, src))
+			climber.climb(UP, src)
 			return
 
 	if(user.a_intent != I_HELP || rotting)

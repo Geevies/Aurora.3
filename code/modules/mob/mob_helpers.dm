@@ -1456,6 +1456,17 @@ GLOBAL_LIST_INIT(organ_rel_size, list(
 	if(isliving(src))
 		var/mob/living/living = src
 		new_pixel_z += living.surface_elevation
+	if(ishuman(src))
+		var/mob/living/carbon/human/climber = src
+		switch(climber.wall_grip?.dir)
+			if(NORTH)
+				new_pixel_y += 16
+			if(SOUTH)
+				new_pixel_y -= 10
+			if(EAST)
+				new_pixel_x += 10
+			if(WEST)
+				new_pixel_x -= 10
 
 	if(isturf(loc))
 		// One grip owns the pose: carry, then same-tile hold, then strongest shift.

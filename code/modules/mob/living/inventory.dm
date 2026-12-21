@@ -387,8 +387,12 @@
 	else if(isturf(loc) && target.allow_restricted_hand_interaction)
 		target.attack_hand(src)
 
-/// Propulsion needs an empty, working hand capable of fine manipulation.
+/// Propulsion and climbing need an empty, working hand capable of fine manipulation.
 /mob/living/proc/has_usable_empty_hand()
+	return !!get_usable_empty_hand_slot()
+
+/mob/living/proc/get_usable_empty_hand_slot()
+	var/active_slot = get_active_held_item_slot()
 	for(var/slot in get_empty_hand_slots())
 		if(!can_fine_manipulate(slot))
 			continue
@@ -397,8 +401,10 @@
 			var/obj/item/organ/external/gripper = human.get_organ(slot)
 			if(!gripper || !gripper.is_usable() || ORGAN_IS_DISLOCATED(gripper))
 				continue
-		return TRUE
-	return FALSE
+		if(slot == active_slot)
+			return slot
+		if(isnull(.))
+			. = slot
 
 /// Move every additional row together to clear visible gun controls and open storage.
 /mob/living/proc/get_held_item_hud_offset()

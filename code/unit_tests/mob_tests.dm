@@ -1428,6 +1428,182 @@
 	TEST_ASSERT(!QDELETED(grip) && grip.validate_grab(), "The stair ascent broke the carry.")
 	return TRUE
 
+/// Exercise the regular timed interaction without making each test wait several seconds.
+/mob/living/carbon/human/wall_climbing_test/get_wall_climb_delay(direction, turf/target)
+	return world.tick_lag
+
+/datum/unit_test/wall_climbing
+	name = "MOB: Wall climbing, traversing open space and releasing a grip"
+	// The Runtime map test job supplies two connected decks for this interaction.
+	groups = list("map", "mob", "wall climbing")
+	map_path = list("runtime")
+
+/datum/unit_test/wall_climbing/start_test()
+	var/turf/base
+	var/turf/upper
+	for(var/level in 1 to world.maxz)
+		base = locate(world.maxx - TRANSITIONEDGE - 3, world.maxy - TRANSITIONEDGE - 3, level)
+		upper = GET_TURF_ABOVE(base)
+		if(upper)
+			break
+	TEST_ASSERT(upper, "No connected decks are available.")
+	var/list/original_types = list()
+	var/list/original_areas = list()
+	var/area/test_area = locate(/area/runtime/floor_two/main)
+	TEST_ASSERT(test_area?.has_gravity(), "The climbing test needs gravity.")
+	var/area/exterior = locate(/area/space)
+	TEST_ASSERT(exterior && !exterior.has_gravity(), "The hull test needs a weightless area.")
+	for(var/turf/tile in block(get_step(base, WEST), get_step(upper, NORTHEAST)))
+		original_types[tile] = tile.type
+		original_areas[tile] = get_area(tile)
+		tile.change_area(get_area(tile), test_area)
+		tile.ChangeTurf(/turf/simulated/floor)
+
+	var/mob/living/carbon/human/wall_climbing_test/climber = new(base)
+	// The fixture is surrounded by vacuum. Keep exposure from interrupting timed actions.
+	climber.status_flags |= GODMODE
+	var/result = check_climbing(climber, base, upper)
+	qdel(climber)
+	if(result)
+		for(var/turf/tile in block(get_step(base, WEST), get_step(upper, NORTHEAST)))
+			tile.change_area(get_area(tile), exterior)
+			tile.ChangeTurf(/turf/space, ignore_override = TRUE)
+		climber = new(get_step(base, WEST))
+		climber.status_flags |= GODMODE
+		result = check_hull_grip(climber, base)
+		qdel(climber)
+	for(var/turf/tile as anything in original_types)
+		tile.change_area(get_area(tile), original_areas[tile])
+		tile.ChangeTurf(original_types[tile], ignore_override = TRUE)
+	if(result)
+		TEST_PASS("Climbs preserve a grip across walls, prevent drifting in zero gravity and restore normal movement on release.")
+	return result
+
+/datum/unit_test/wall_climbing/proc/check_climbing(mob/living/carbon/human/climber, turf/base, turf/upper)
+	var/turf/rock = get_step(base, NORTH)
+	rock = rock.ChangeTurf(/turf/simulated/mineral/preset/iron)
+	var/turf/upper_wall = get_step(upper, NORTH)
+	upper_wall = upper_wall.ChangeTurf(/turf/simulated/wall)
+	climber.a_intent = I_GRAB
+	TEST_ASSERT_NULL(climber.get_climb_destination(UP, rock), "A solid ceiling allowed a climb.")
+	var/turf/simulated/open/opening = upper.ChangeTurf(/turf/simulated/open)
+	TEST_ASSERT_EQUAL(climber.get_climb_destination(UP, rock), opening, "The vertical path should follow the near side of the continuing wall.")
+	TEST_ASSERT_EQUAL(climber.find_climb_support(opening, UP, rock), upper_wall, "The upper wall should provide a handhold.")
+	TEST_ASSERT(climber.can_wall_climb(), "The newly spawned climber should be able to climb.")
+	TEST_ASSERT(climber.can_hang_from_wall(), "The climber needs one working hand.")
+	var/obj/grab_movement_blocker/blocker = new(opening)
+	var/blocked = !climber.get_climb_destination(UP, rock)
+	qdel(blocker)
+	TEST_ASSERT(blocked, "A dense object in the opening allowed a climb.")
+	TEST_ASSERT_EQUAL(climber.get_climb_destination(UP, rock), opening, "Removing the obstacle did not clear the route.")
+
+	rock.attack_hand(climber)
+	var/obj/item/wall_grip/grip = climber.wall_grip
+	TEST_ASSERT_EQUAL(climber.loc, opening, "Climbing the mineral face did not reach the upper deck.")
+	TEST_ASSERT(grip && climber.is_holding(grip), "The climb did not engage a hand on the wall above.")
+	TEST_ASSERT(climber.select_held_item_slot(climber.get_empty_hand_slot()) && climber.wall_grip == grip, "The grip prevented using the free hand.")
+	TEST_ASSERT(climber.select_held_item_slot(climber.get_bp_holding(grip)), "Could not select the wall grip again.")
+	TEST_ASSERT(!climber.can_fall(base), "A supported climber can fall.")
+	TEST_ASSERT(!climber.Move(upper_wall, NORTH) && !climber.can_fall(base), "A blocked step dislodged the climber.")
+	var/stamina_before = climber.stamina
+	grip.maintain_grip(1)
+	TEST_ASSERT(climber.stamina < stamina_before, "Hanging did not drain stamina.")
+
+	var/turf/side = get_step(opening, EAST)
+	var/turf/simulated/open/next_opening = side.ChangeTurf(/turf/simulated/open/airless)
+	TEST_ASSERT(!climber.climb(NONE, next_opening), "The climber crossed open space without a wall.")
+	var/turf/side_wall = get_step(next_opening, NORTH)
+	side_wall = side_wall.ChangeTurf(/turf/simulated/wall/r_wall)
+	TEST_ASSERT(!climber.climb(NONE, next_opening) && climber.wall_grip == grip, "An untrained climber traversed a reinforced wall or lost the original grip.")
+	side_wall.ChangeTurf(/turf/simulated/wall)
+	TEST_ASSERT(climber.climb(NONE, next_opening), "The climber could not move along a wall.")
+	TEST_ASSERT(climber.loc == next_opening && climber.wall_grip == grip && !LAZYACCESS(opening.climbers, climber), "The grip did not transfer cleanly.")
+	grip.attack_self(climber)
+	TEST_ASSERT(climber.loc == get_step(base, EAST) && QDELETED(grip), "Climbing down did not release the hand on landing.")
+
+	var/turf/ledge = get_step(opening, WEST)
+	climber.forceMove(ledge)
+	var/obj/item/first = new(climber)
+	var/obj/item/second = new(climber)
+	TEST_ASSERT(climber.put_in_hands(first) && climber.put_in_hands(second), "Failed to occupy both hands.")
+	TEST_ASSERT(!climber.climb(NONE, opening) && climber.loc == ledge, "A climber with full hands could hang over the edge.")
+	qdel(first)
+	qdel(second)
+	var/obj/item/clothing/suit/armor/swat/heavy_suit = new(climber)
+	TEST_ASSERT(climber.equip_to_slot_if_possible(heavy_suit, slot_wear_suit_str), "Failed to equip heavy gear.")
+	TEST_ASSERT(!climber.climb(NONE, opening) && climber.loc == ledge, "Heavy gear allowed a wall grip.")
+	qdel(heavy_suit)
+	TEST_ASSERT(climber.climb(NONE, opening), "Could not start a grip from a ledge.")
+	TEST_ASSERT(climber.Move(ledge, WEST) && !climber.wall_grip, "Stepping onto a floor did not release the wall.")
+	TEST_ASSERT(climber.climb(NONE, opening), "Could not start the exhaustion test.")
+	climber.stamina = (climber.max_stamina / 10) + 1
+	climber.wall_grip.maintain_grip(1)
+	TEST_ASSERT(!climber.wall_grip && climber.can_fall(base), "Exhaustion did not restore falling.")
+	climber.forceMove(ledge)
+	climber.stamina = climber.max_stamina
+	TEST_ASSERT(climber.climb(NONE, opening), "Could not grip the wall again.")
+	upper_wall = upper_wall.ChangeTurf(/turf/simulated/floor)
+	TEST_ASSERT(!climber.wall_grip && climber.can_fall(base), "Removing the wall left a floating climber.")
+	climber.forceMove(base)
+	var/turf/lower_wall = rock.ChangeTurf(/turf/simulated/wall)
+	lower_wall.attack_hand(climber)
+	TEST_ASSERT(climber.loc == upper_wall && !climber.wall_grip, "Pulling up onto a ledge left the climber hanging.")
+	opening.attack_hand(climber)
+	TEST_ASSERT(climber.loc == base && !climber.wall_grip, "Climbing down from a ledge did not reach the lower floor.")
+	climber.forceMove(ledge)
+	upper_wall = upper_wall.ChangeTurf(/turf/simulated/wall)
+	TEST_ASSERT_EQUAL(climber.find_climb_support(opening, NONE, opening), upper_wall, "The replacement wall did not provide a handhold.")
+	TEST_ASSERT(climber.climb(NONE, opening), "Could not reattach after replacing the wall.")
+	climber.select_held_item_slot(climber.get_bp_holding(climber.wall_grip))
+	TEST_ASSERT(climber.drop_item() && !climber.wall_grip && climber.can_fall(base), "Dropping the grip did not restore falling.")
+	sleep(0.5 SECONDS)
+	TEST_ASSERT_EQUAL(climber.loc, base, "The falling subsystem did not return the climber to the lower deck.")
+	return TRUE
+
+/datum/unit_test/wall_climbing/proc/check_hull_grip(mob/living/carbon/human/climber, turf/space/middle)
+	var/turf/start = climber.loc
+	var/turf/hull = get_step(start, NORTH)
+	hull = hull.ChangeTurf(/turf/simulated/wall/shuttle)
+	var/turf/upper_hull = GET_TURF_ABOVE(hull)
+	upper_hull.ChangeTurf(/turf/simulated/wall/shuttle)
+	var/turf/reinforced = get_step(middle, NORTH)
+	reinforced.ChangeTurf(/turf/simulated/wall/r_wall)
+	var/turf/deck = get_step(middle, EAST)
+	deck = deck.ChangeTurf(/turf/simulated/floor/airless)
+	var/turf/rock = get_step(deck, NORTH)
+	rock = rock.ChangeTurf(/turf/simulated/mineral/preset/iron)
+	var/obj/item/clothing/suit/space/void/engineering/suit = new(climber)
+	TEST_ASSERT(climber.equip_to_slot_if_possible(suit, slot_wear_suit_str), "Could not equip an engineering voidsuit.")
+	climber.a_intent = I_GRAB
+	TEST_ASSERT_EQUAL(climber.Allow_Spacemove(), -1, "An unanchored spacesuit should still risk a slip.")
+	climber.inertia_dir = WEST
+	hull.attack_hand(climber)
+	var/obj/item/wall_grip/grip = climber.wall_grip
+	TEST_ASSERT(grip && climber.loc == start && grip.wall == hull, "Grab-click did not secure the climber to the hull in place.")
+	TEST_ASSERT_EQUAL(climber.Allow_Spacemove(), TRUE, "The wall grip left a chance to slip.")
+	TEST_ASSERT(!climber.inertia_dir && !climber.newtonian_move(EAST), "The wall grip allowed inertial drift.")
+	grip.resolve_attackby(hull, climber)
+	TEST_ASSERT(climber.loc == GET_TURF_ABOVE(start) && climber.wall_grip == grip, "The grip did not follow the hull up through space.")
+	grip.attack_self(climber)
+	TEST_ASSERT(climber.loc == start && climber.wall_grip == grip, "The grip did not follow the hull back down through space.")
+	TEST_ASSERT(climber.zMove(UP) && climber.loc == GET_TURF_ABOVE(start) && climber.wall_grip == grip, "Moving up pushed the climber off the hull.")
+	TEST_ASSERT(climber.zMove(DOWN) && climber.loc == start && climber.wall_grip == grip, "Moving down pushed the climber off the hull.")
+	climber.stamina = climber.max_stamina
+	TEST_ASSERT(climber.SelfMove(middle, EAST) && climber.wall_grip == grip, "Could not move along the reinforced hull in space.")
+	TEST_ASSERT(!climber.zMove(UP) && climber.loc == middle && climber.wall_grip == grip, "Moving up into unsupported space lost the handhold.")
+	hull.ChangeTurf(/turf/space, ignore_override = TRUE)
+	TEST_ASSERT(!climber.SelfMove(start, WEST) && climber.loc == middle && climber.wall_grip == grip, "Moving into a gap lost the handhold.")
+	TEST_ASSERT(climber.SelfMove(deck, EAST) && climber.wall_grip == grip && grip.wall == rock, "The grip did not follow onto a weightless floor.")
+	climber.select_held_item_slot(climber.get_bp_holding(grip))
+	TEST_ASSERT(climber.drop_item() && !climber.wall_grip, "Dropping the grip did not let go in zero gravity.")
+	TEST_ASSERT_EQUAL(climber.Allow_Spacemove(), -1, "Dropping the grip retained slip immunity.")
+	TEST_ASSERT(!climber.Process_Spacemove(EAST, TRUE), "Dropping the grip retained drift immunity.")
+	rock.attack_hand(climber)
+	TEST_ASSERT(climber.wall_grip && climber.loc == deck, "Could not grip rock directly from a weightless floor.")
+	rock.ChangeTurf(/turf/space, ignore_override = TRUE)
+	TEST_ASSERT_NULL(climber.wall_grip, "The climber remained secured to a removed wall.")
+	return TRUE
+
 /datum/unit_test/grab_ladder_object
 	name = "MOB: Ladder grip checks use the same lift capacity for objects and mobs"
 	groups = list("mob")

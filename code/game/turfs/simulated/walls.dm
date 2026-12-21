@@ -71,7 +71,13 @@
 
 /turf/simulated/wall/mechanics_hints(mob/user, distance, is_adjacent)
 	. += ..()
-	. += "You can check for the false walls by <b>Left-Click</b>ing in any action intents but help."
+	. += "Click with Grab intent to climb up one level where there's room overhead. If the wall continues, you'll hang on with one hand."
+	. += "Standing on a table or chair gives you a head start."
+	. += "Drag yourself onto adjacent open space alongside a wall to cling to it. Hanging on drains stamina."
+	. += "In space or zero gravity, click with Grab intent to hold on with a free hand. Move along the wall without slipping, or drop your grip to let go."
+	if(reinf_material)
+		. += "Under gravity, moving sideways along reinforced walls requires Familiar Conditioning or a natural climbing ability."
+	. += "Click with Disarm or Harm intent to check for false walls."
 	if(locate(/obj/effect/overlay/wallrot) in src)
 		. += "Wall rot fungus makes walls highly susceptible to damage- pushing on it now might make it break apart."
 		. += "It can be removed cleanly with a welding tool, or scraped off for processing with a bladed item like wirecutters."
