@@ -199,8 +199,10 @@ GLOBAL_LIST_INIT(specular_color, SPECULAR_COLOR)
 
 /// Light cutoff of specular emissives.
 #define SPECULAR_EMISSIVE_CUTOFF 0.2
-/// Controls how bright specular emissives sourced from overlay lights are.
-#define SPECULAR_EMISSIVE_OVERLAY_CONTRAST 1.8
+/// Amplify reflected light from flashlights and other overlay lights before applying the cutoff.
+#define SPECULAR_EMISSIVE_OVERLAY_CONTRAST 4
+/// Overlay lights also encode beam falloff in alpha. Boost only the reflected copy.
+#define SPECULAR_EMISSIVE_OVERLAY_ALPHA_SCALE 2
 
 #define _EM_BLOCK_COLOR(val) list(0,0,0,0, 0,0,0,0, 0,0,0,0, 0,0,0,val, 0,0,0,0)
 /// The color matrix applied to all emissive blockers. Should be solely dependent on alpha and not have RGB overlap with [EMISSIVE_COLOR].

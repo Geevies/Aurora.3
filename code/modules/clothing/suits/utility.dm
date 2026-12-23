@@ -52,7 +52,8 @@
 		if(H && length(icon_supported_species_tags))
 			if(H.species.short_name in icon_supported_species_tags)
 				emissive_state = "[H.species.short_name]_[initial_emissive_state]"
-	return emissive_appearance(mob_icon, emissive_state, H, alpha = src.alpha)
+	if(emissive_state in GLOB.mob_icon_icon_states[mob_icon])
+		return emissive_appearance(mob_icon, emissive_state, H, alpha = src.alpha, effect_type = EMISSIVE_SPECULAR)
 
 /obj/item/clothing/suit/fire/atmos
 	name = "atmospheric technician firesuit"

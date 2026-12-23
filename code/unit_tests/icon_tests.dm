@@ -34,6 +34,35 @@
 	TEST_PASS("Storm layers switch between large, regular and empty content.")
 	return TRUE
 
+/datum/unit_test/icon_test/reflective_clothing
+	name = "Worn reflective stripes survive repeated redraws"
+
+/datum/unit_test/icon_test/reflective_clothing/start_test()
+	var/mob/living/carbon/human/dummy/mannequin/wearer = new()
+	var/obj/item/clothing/suit/storage/hazardvest/security/officer/vest = new()
+	TEST_ASSERT(wearer.equip_to_slot_if_possible(vest, slot_wear_suit_str), "Could not equip the officer jacket.")
+
+	// Redrawing replaces the blocker but must preserve the stripes on the same image.
+	for(var/_ in 1 to 3)
+		wearer.update_icon()
+
+	var/image/worn = wearer.overlays_raw[SUIT_LAYER]
+	var/mutable_appearance/stripes
+	var/mutable_appearance/blocker
+	for(var/mutable_appearance/sibling in worn.plane_overlay_siblings)
+		if(sibling.color ~= GLOB.specular_color)
+			stripes = sibling
+		else if(sibling.icon_state == worn.icon_state)
+			blocker = sibling
+
+	TEST_ASSERT_EQUAL(length(worn.plane_overlay_siblings), 2, "Redrawing the jacket duplicated or lost an overlay.")
+	TEST_ASSERT(stripes && blocker && stripes.layer > blocker.layer, "The reflective stripes must remain above the jacket's blocker.")
+	TEST_ASSERT(stripes.icon_state in icon_states(stripes.icon), "The jacket's stripe mask is missing from its icon file.")
+	qdel(vest)
+	qdel(wearer)
+	TEST_PASS("The jacket retains its specular mask above a single blocker.")
+	return TRUE
+
 /datum/unit_test/icon_test/tradeshelves
 	name = "ICON STATES: Trade shelves have base, unpowered and stock sprites"
 

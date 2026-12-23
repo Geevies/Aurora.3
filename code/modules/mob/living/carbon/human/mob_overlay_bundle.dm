@@ -37,6 +37,7 @@
 	return src
 
 /image/var/list/plane_overlay_siblings
+/// Maps each sibling appearance to its category. Distinct appearances can have the same display name.
 /image/var/list/plane_overlay_sibling_categories
 /// Generate a current-shape emissive blocker when this image is flattened into a human mob overlay list.
 /image/var/generate_mob_emissive_blocker = FALSE
@@ -46,17 +47,16 @@
 		return
 	LAZYADD(plane_overlay_siblings, source)
 	if(category)
-		LAZYINITLIST(plane_overlay_sibling_categories)
-		plane_overlay_sibling_categories["REF[source]"] = category
+		LAZYSET(plane_overlay_sibling_categories, source, category)
 
 /image/proc/CutPlaneOverlaySiblingsByCategory(category)
 	if(!category || !LAZYLEN(plane_overlay_siblings))
 		return
 	for(var/sibling in plane_overlay_siblings.Copy())
-		if(plane_overlay_sibling_categories?["REF[sibling]"] != category)
+		if(plane_overlay_sibling_categories?[sibling] != category)
 			continue
 		LAZYREMOVE(plane_overlay_siblings, sibling)
-		plane_overlay_sibling_categories -= "REF[sibling]"
+		LAZYREMOVE(plane_overlay_sibling_categories, sibling)
 
 /image/proc/ReplacePlaneOverlayBlocker(atom/offset_spokesman)
 	if(!offset_spokesman)
@@ -193,7 +193,7 @@
 		var/mutable_appearance/sibling_appearance = sibling
 		if(sibling_appearance.layer == EMISSIVE_LAYER_UNBLOCKABLE)
 			continue
-		switch(parent.plane_overlay_sibling_categories?["REF[sibling]"])
+		switch(parent.plane_overlay_sibling_categories?[sibling])
 			if("blocker")
 				sibling_appearance.layer = base_layer
 				used_layer = TRUE

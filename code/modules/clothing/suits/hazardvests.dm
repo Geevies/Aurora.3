@@ -11,6 +11,8 @@
 	/obj/item/clothing/mask/gas, /obj/item/taperoll/engineering, /obj/item/storage/bag/inflatable)
 	body_parts_covered = UPPER_TORSO
 	var/opened
+	/// Whether this vest's markings match the shared open and closed stripe masks.
+	var/uses_standard_stripes = TRUE
 
 /obj/item/clothing/suit/storage/hazardvest/verb/Toggle() //copied from storage toggle
 	set name = "Toggle Hazard Vest"
@@ -28,9 +30,12 @@
 	update_clothing_icon()
 
 /obj/item/clothing/suit/storage/hazardvest/get_mob_emissive_overlays(mob/living/carbon/human/H, mob_icon, mob_state, slot)
-	if(slot != slot_wear_suit_str)
+	if(slot != slot_wear_suit_str || !uses_standard_stripes || mob_icon != icon)
 		return
-	return emissive_appearance(mob_icon, "[opened ? "hazard_open-emissive" : "hazard-emissive"]", H, alpha = src.alpha)
+
+	// The security vests share the stripe layout but keep their clothing sprites in a separate file.
+	var/stripe_state = opened ? "hazard_open-emissive" : "hazard-emissive"
+	return emissive_appearance(/obj/item/clothing/suit/storage/hazardvest::icon, stripe_state, H, alpha = src.alpha, effect_type = EMISSIVE_SPECULAR)
 
 /obj/item/clothing/suit/storage/hazardvest/blue
 	name = "blue hazard vest"
@@ -92,12 +97,14 @@
 	desc = "A high-visibility vest worn by a gunner's mate in the Solarian Navy. This one is green.";
 	icon_state = "hazard_fsf"
 	item_state = "hazard_fsf"
+	uses_standard_stripes = FALSE
 
 /obj/item/clothing/suit/storage/hazardvest/iac
 	desc = "It's a lightweight vest. Made of a dark, navy mesh with highly-reflective white material, designed to be worn by the Interstellar Aid Corps as a high-visibility vest, over any other clothing. The I.A.C. logo is prominently  displayed on the back of the vest, between the shoulders."
 	name = "IAC hazard vest"
 	icon_state = "hazard_iac"
 	item_state = "hazard_iac"
+	uses_standard_stripes = FALSE
 	permeability_coefficient = 0.50
 	armor = list(
 		BIO = ARMOR_BIO_MINOR
