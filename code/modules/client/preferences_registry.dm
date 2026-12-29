@@ -58,13 +58,30 @@ ABSTRACT_TYPE(/singleton/game_setting)
 	if(firearms && firearms.skill_level >= SKILL_LEVEL_TRAINED)
 		firearms.magazine_retention = value
 
-/mob/living/carbon/human/set_magazine_retention()
+// The component adds a specific /mob/proc path. Register the saving wrapper explicitly
+// because calling that path bypasses a subtype override.
+/datum/component/skill/firearms/RegisterWithParent()
+	. = ..()
+	if(ishuman(parent) && skill_level >= SKILL_LEVEL_TRAINED)
+		remove_verb(parent, /mob/proc/set_magazine_retention)
+		add_verb(parent, /mob/living/carbon/human/proc/choose_magazine_retention)
+
+/datum/component/skill/firearms/UnregisterFromParent()
+	if(ishuman(parent))
+		remove_verb(parent, /mob/living/carbon/human/proc/choose_magazine_retention)
+	return ..()
+
+/mob/living/carbon/human/proc/choose_magazine_retention()
+	set name = "Set Magazine Retention"
+	set category = "IC"
+	set desc = "Choose what to do with old magazines during a tactical reload or weapon unload."
+
 	var/datum/component/skill/firearms/firearms = GetComponent(FIREARMS_SKILL_COMPONENT)
 	if(!firearms || firearms.skill_level < SKILL_LEVEL_TRAINED)
 		return
 	var/before = firearms.magazine_retention
 	var/client/owner = client
-	. = ..()
+	call(src, /mob/proc/set_magazine_retention)()
 	if(client == owner && !QDELETED(firearms) && firearms == GetComponent(FIREARMS_SKILL_COMPONENT) && firearms.magazine_retention != before)
 		set_character_setting(SETTING_MAGAZINE, firearms.magazine_retention)
 #endif
