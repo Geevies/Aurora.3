@@ -7,6 +7,7 @@
 	sort_order = 4
 
 /datum/category_item/player_setup_item/general/equipment/load_character(var/savefile/S)
+	S["character_settings"] >> pref.character_settings
 	S["all_underwear"] >> pref.all_underwear
 	S["all_underwear_metadata"] >> pref.all_underwear_metadata
 	S["backbag"]       >> pref.backbag
@@ -34,6 +35,7 @@
 	return list(
 		"ss13_characters" = list(
 			"vars" = list(
+				"character_settings",
 				"all_underwear",
 				"all_underwear_metadata",
 				"backbag",
@@ -230,15 +232,15 @@
 			return TOPIC_REFRESH_UPDATE_PREVIEW
 
 	else if(href_list["change_radio_slot"])
+		var/datum/setting_values/target = pref.character_options
 		var/new_slot = tgui_input_list(user, "Choose which radio will be spoken into first if multiple slots are occupied.", "Character Preference", GLOB.primary_radio_slot_choice, pref.primary_radio_slot)
-		if(!isnull(new_slot) && CanUseTopic(user))
-			pref.primary_radio_slot = new_slot
+		if(!isnull(new_slot) && CanUseTopic(user) && pref?.character_options == target && pref.set_setting(SETTING_RADIO_SLOT, new_slot, target))
 			return TOPIC_REFRESH_UPDATE_PREVIEW
 
 	else if(href_list["change_sensor_setting"])
+		var/datum/setting_values/target = pref.character_options
 		var/new_sensor = tgui_input_list(user, "Select a sensor mode.", "Character Preference", SUIT_SENSOR_MODES, pref.sensor_setting)
-		if(!isnull(new_sensor) && CanUseTopic(user))
-			pref.sensor_setting = new_sensor
+		if(!isnull(new_sensor) && CanUseTopic(user) && pref?.character_options == target && pref.set_setting(SETTING_SENSORS, new_sensor, target))
 			return TOPIC_REFRESH_UPDATE_PREVIEW
 
 	else if(href_list["change_underwear"])

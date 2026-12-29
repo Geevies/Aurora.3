@@ -434,6 +434,9 @@ GLOBAL_LIST_INIT(localhost_addresses, list(
 	if (byond_version >= 511 && prefs.clientfps)
 		fps = prefs.clientfps
 
+	var/singleton/game_setting/zoom/zoom_setting = GET_SINGLETON(/singleton/game_setting/zoom)
+	zoom_setting.apply_zoom(src, prefs.get_setting(SETTING_ZOOM))
+
 	if(prefs.toggles_secondary & FULLSCREEN_MODE)
 		addtimer(CALLBACK(src, VERB_REF(toggle_fullscreen), 1 SECONDS))
 
@@ -551,6 +554,7 @@ GLOBAL_LIST_INIT(localhost_addresses, list(
 	return ..()
 
 /client/Destroy(force)
+	prefs?.flush_settings()
 	SScursor.unregister_client(src)
 	GLOB.ticket_panels -= src
 	GLOB.staff -= src
@@ -788,8 +792,7 @@ GLOBAL_LIST_INIT(localhost_addresses, list(
 
 	to_chat(usr, SPAN_NOTICE("You toggle the accent tag text [(prefs?.toggles_secondary & ACCENT_TAG_TEXT) ? "off" : "on"]."))
 
-	prefs.toggles_secondary ^= ACCENT_TAG_TEXT
-	prefs.save_preferences()
+	prefs.toggle_setting("accent_text")
 
 /client/verb/toggle_fullscreen()
 	set name = "Toggle Fullscreen"
@@ -1147,9 +1150,10 @@ GLOBAL_LIST_INIT(localhost_addresses, list(
 	set desc = "Lets you zoom in."
 	set category = "OOC"
 
-	var/list/zoom_options = list("Default" = 0, "Low" = 3, "Medium" = 6, "High" = 10, "Extreme" = 15)
-	var/selected_zoom = tgui_input_list(usr, "Please select a zoom level for your view.", "Set View Zoom", zoom_options, zoom_options[1])
-	winset(src, "mapwindow.map", "zoom=[zoom_options[selected_zoom]]")
+	var/singleton/game_setting/zoom/zoom_setting = GET_SINGLETON(/singleton/game_setting/zoom)
+	var/selected_zoom = tgui_input_list(src, "Please select a zoom level for your view.", "Set View Zoom", zoom_setting.choices, prefs.get_setting(SETTING_ZOOM))
+	if(selected_zoom)
+		prefs.set_setting(SETTING_ZOOM, selected_zoom, prefs.account_options)
 
 /// Sets the key for a mob to the client's key, effectively transferring the client to the new mob. Preserves certain client preferences.
 /client/proc/transfer_key_to_mob(mob/target)

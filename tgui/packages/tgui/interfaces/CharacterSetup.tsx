@@ -263,6 +263,7 @@ const categoryIcons: Record<string, string> = {
   Roles: 'masks-theater',
   Loadout: 'shirt',
   Global: 'gear',
+  Gameplay: 'sliders',
   Other: 'ellipsis',
 };
 

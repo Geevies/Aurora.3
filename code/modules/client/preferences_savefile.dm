@@ -20,7 +20,9 @@
 
 		S["version"] >> savefile_version
 
+	player_settings = null
 	player_setup.load_preferences(S)
+	load_account_settings()
 
 	if (!GLOB.config.sql_saves)
 		loaded_preferences = S
@@ -48,6 +50,7 @@
 
 /datum/preferences/proc/load_character(slot)
 	var/savefile/S
+	flush_settings()
 	var/mob/abstract/new_player/NP = src.client.mob
 	var/readied
 	if(istype(NP) && NP.ready)
@@ -73,7 +76,12 @@
 	else if (slot)
 		current_character = slot
 
+	character_settings = null
+	autohiss_setting = initial(autohiss_setting)
+	primary_radio_slot = initial(primary_radio_slot)
+	sensor_setting = initial(sensor_setting)
 	player_setup.load_character(S)
+	load_character_settings()
 	clear_character_previews() // Recalculate them on next show
 
 	if (!GLOB.config.sql_saves)
@@ -98,7 +106,12 @@
 
 		S["version"] << SAVEFILE_VERSION_MAX
 
+	if(GLOB.config.sql_saves && !current_character && length(character_options?.changes))
+		var/datum/category_group/player_setup_category/general = player_setup.categories_by_name["General"]
+		general.modified = TRUE
 	player_setup.save_character(S)
+	bind_character_settings()
+	flush_settings()
 
 	if (!GLOB.config.sql_saves)
 		loaded_character = S

@@ -247,6 +247,10 @@ GLOBAL_LIST_EMPTY_TYPED(preferences_datums, /datum/preferences)
 			load_path(C.ckey)
 			load_preferences()
 			load_and_update_character()
+		if(!account_options)
+			load_account_settings()
+		if(!character_options)
+			load_character_settings()
 
 /datum/preferences/Destroy()
 	SStgui.close_uis(src)
@@ -597,6 +601,7 @@ GLOBAL_LIST_EMPTY_TYPED(preferences_datums, /datum/preferences)
 	character.flavor_texts["legs"] = flavor_texts["legs"]
 	character.flavor_texts["feet"] = flavor_texts["feet"]
 	character.character_id = current_character
+	character.spawn_settings = character_options
 
 	character.med_record = med_record
 	character.sec_record = sec_record
@@ -701,6 +706,11 @@ GLOBAL_LIST_EMPTY_TYPED(preferences_datums, /datum/preferences)
 		character.LoadComponent(required_skill.component_type, SKILL_LEVEL_UNFAMILIAR)
 
 	apply_spawn_quirks(character)
+	for(var/setting_key in list(SETTING_MAGAZINE, SETTING_LANGUAGE))
+		var/singleton/game_setting/definition = game_settings()[setting_key]
+		var/value = get_setting(setting_key, character_options)
+		if(!isnull(value))
+			definition.apply_live(character, value)
 
 	if(icon_updates)
 		character.force_update_limbs()
@@ -826,7 +836,14 @@ GLOBAL_LIST_EMPTY_TYPED(preferences_datums, /datum/preferences)
 	signature = "<i>[real_name]</i>"
 	signfont = "Verdana"
 
+	flush_settings()
 	current_character = 0
+	character_options = null
+	if(client)
+		autohiss_setting = initial(autohiss_setting)
+		primary_radio_slot = initial(primary_radio_slot)
+		sensor_setting = initial(sensor_setting)
+		load_character_settings()
 	can_edit_name = 1
 
 	gear = list()

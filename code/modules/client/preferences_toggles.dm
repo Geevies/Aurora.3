@@ -4,27 +4,24 @@
 	set name = "Show/Hide GhostEars"
 	set category = "Preferences.Ghost"
 	set desc = ".Toggle Between seeing all mob speech, and only speech of nearby mobs"
-	prefs.toggles ^= CHAT_GHOSTEARS
+	prefs.toggle_setting("ghost_ears")
 	to_chat(src, "As a ghost, you will now [(prefs.toggles & CHAT_GHOSTEARS) ? "see all speech in the world" : "only see speech from nearby mobs"].")
-	prefs.save_preferences()
 	feedback_add_details("admin_verb","TGE") //If you are copy-pasting this, ensure the 2nd parameter is unique to the new proc!
 
 /client/verb/toggle_ghost_sight()
 	set name = "Show/Hide GhostSight"
 	set category = "Preferences.Ghost"
 	set desc = ".Toggle Between seeing all mob emotes, and only emotes of nearby mobs"
-	prefs.toggles ^= CHAT_GHOSTSIGHT
+	prefs.toggle_setting("ghost_sight")
 	to_chat(src, "As a ghost, you will now [(prefs.toggles & CHAT_GHOSTSIGHT) ? "see all emotes in the world" : "only see emotes from nearby mobs"].")
-	prefs.save_preferences()
 	feedback_add_details("admin_verb","TGS") //If you are copy-pasting this, ensure the 2nd parameter is unique to the new proc!
 
 /client/verb/toggle_ghost_radio()
 	set name = "Enable/Disable GhostRadio"
 	set category = "Preferences.Ghost"
 	set desc = ".Toggle between hearing all radio chatter, or only from nearby speakers"
-	prefs.toggles ^= CHAT_GHOSTRADIO
+	prefs.toggle_setting("ghost_radio")
 	to_chat(src, "As a ghost, you will now [(prefs.toggles & CHAT_GHOSTRADIO) ? "hear all radio chat in the world" : "only hear from nearby speakers"].")
-	prefs.save_preferences()
 	feedback_add_details("admin_verb","TGR")
 
 /client/proc/toggle_hear_radio()
@@ -131,8 +128,7 @@
 	if(!(prefs.toggles & CHAT_LOOC)) //Don't need to disable ghost LOOC if you've disabled all LOOC
 		to_chat(src, SPAN_NOTICE("You already have the LOOC channel hidden!"))
 		return
-	prefs.toggles ^= CHAT_GHOSTLOOC
-	prefs.save_preferences()
+	prefs.toggle_setting("ghost_looc")
 
 	to_chat(src, "You will [(prefs.toggles & CHAT_GHOSTLOOC) ? "now" : "no longer"] see messages on the LOOC channel from observing/ghosted players.")
 	feedback_add_details("admin_verb","TGLOOC") //If you are copy-pasting this, ensure the 2nd parameter is unique to the new proc!
@@ -153,8 +149,7 @@
 	set category = "Preferences.Game"
 	set desc = "Toggles progress bars on slow actions."
 
-	prefs.toggles_secondary ^= PROGRESS_BARS
-	prefs.save_preferences()
+	prefs.toggle_setting("progress_bars")
 	to_chat(src, SPAN_NOTICE("Progress bars are now [prefs.toggles_secondary & PROGRESS_BARS ? "enabled" : "disabled"]."))
 
 /client/verb/toggle_floating_messages()
@@ -162,8 +157,7 @@
 	set desc = "Toggles messages appearing above mobs when they speak."
 	set category = "Preferences.Game"
 
-	prefs.toggles_secondary ^= FLOATING_MESSAGES
-	prefs.save_preferences()
+	prefs.toggle_setting("floating_messages")
 	to_chat(src, SPAN_NOTICE("Floating messages are now [prefs.toggles_secondary & FLOATING_MESSAGES ? "enabled" : "disabled"]."))
 
 /client/verb/toggle_item_outlines()
@@ -171,8 +165,7 @@
 	set desc = "Toggles outlines appearing on items in your inventory."
 	set category = "Preferences.Game"
 
-	prefs.toggles_secondary ^= SEE_ITEM_OUTLINES
-	prefs.save_preferences()
+	prefs.toggle_setting("item_outlines")
 	to_chat(src, SPAN_NOTICE("Item outlines are now [prefs.toggles_secondary & SEE_ITEM_OUTLINES ? "enabled" : "disabled"]."))
 
 /client/verb/toggle_item_tooltips()
@@ -180,8 +173,7 @@
 	set desc = "Toggles tooltips appearing on items in your inventory."
 	set category = "Preferences.Game"
 
-	prefs.toggles_secondary ^= HIDE_ITEM_TOOLTIPS
-	prefs.save_preferences()
+	prefs.toggle_setting("hide_tooltips")
 	to_chat(src, SPAN_NOTICE("Item tooltips are now [prefs.toggles_secondary & HIDE_ITEM_TOOLTIPS ? "disabled" : "enabled"]."))
 
 /client/verb/cycle_space_parallax()

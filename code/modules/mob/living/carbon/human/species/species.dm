@@ -742,7 +742,11 @@
 // Used to update alien icons for aliens.
 /datum/species/proc/handle_login_special(var/mob/living/carbon/human/H)
 	if(has_autohiss && H.client)
-		H.client.autohiss_mode = H.client.prefs.autohiss_setting
+		if(H.owns_spawn_settings(H.spawn_settings))
+			var/singleton/game_setting/hiss/setting = GET_SINGLETON(/singleton/game_setting/hiss)
+			setting.apply_live(H, H.get_setting(SETTING_HISS))
+		else
+			H.client.autohiss_mode = H.client.prefs.autohiss_setting
 
 // As above.
 /datum/species/proc/handle_logout_special(var/mob/living/carbon/human/H)

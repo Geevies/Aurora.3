@@ -3,6 +3,7 @@
 	sort_order = 2
 
 /datum/category_item/player_setup_item/player_global/settings/load_preferences(var/savefile/S)
+	S["player_settings"] >> pref.player_settings
 	S["lastchangelog"]    >> pref.lastchangelog
 	S["default_slot"]     >> pref.default_slot
 	S["toggles"]          >> pref.toggles
@@ -24,6 +25,7 @@
 	return list(
 		"ss13_player_preferences" = list(
 			"vars" = list(
+				"player_settings",
 				"lastchangelog",
 				"current_character",
 				"toggles",
@@ -73,7 +75,7 @@
 	pref.lastchangelog  = sanitize_text(pref.lastchangelog, initial(pref.lastchangelog))
 	pref.default_slot   = sanitize_integer(text2num(pref.default_slot), 1, GLOB.config.character_slots, initial(pref.default_slot))
 	pref.toggles        = sanitize_integer(text2num(pref.toggles), 0, BITFIELDMAX, initial(pref.toggles))
-	pref.sfx_toggles      = sanitize_integer(text2num(pref.sfx_toggles), 0, BITFIELDMAX, initial(pref.toggles))
+	pref.sfx_toggles      = sanitize_integer(text2num(pref.sfx_toggles), 0, BITFIELDMAX, initial(pref.sfx_toggles))
 	pref.toggles_secondary  = sanitize_integer(text2num(pref.toggles_secondary), 0, BITFIELDMAX, initial(pref.toggles_secondary))
 	pref.lobby_music_vol = sanitize_integer(text2num(pref.lobby_music_vol), 0, BITFIELDMAX, initial(pref.lobby_music_vol))
 	pref.looping_sound_volume = sanitize_integer(text2num(pref.looping_sound_volume), 0, 100, initial(pref.looping_sound_volume))
@@ -82,15 +84,7 @@
 	var/list/fields = list(
 		list("label" = "Play Admin MIDIs", "value" = (pref.toggles & SOUND_MIDI) ? "Yes" : "No", "action" = "toggle", "action_value" = SOUND_MIDI),
 		list("label" = "Lobby Music Volume", "value" = pref.lobby_music_vol, "action" = "select_volume"),
-		list("label" = "Ghost Ears", "value" = (pref.toggles & CHAT_GHOSTEARS) ? "All Speech" : "Nearest Creatures", "action" = "toggle", "action_value" = CHAT_GHOSTEARS),
-		list("label" = "Ghost Sight", "value" = (pref.toggles & CHAT_GHOSTSIGHT) ? "All Emotes" : "Nearest Creatures", "action" = "toggle", "action_value" = CHAT_GHOSTSIGHT),
-		list("label" = "Ghost Radio", "value" = (pref.toggles & CHAT_GHOSTRADIO) ? "All Chatter" : "Nearest Speakers", "action" = "toggle", "action_value" = CHAT_GHOSTRADIO),
-		list("label" = "Observer LOOC", "value" = (pref.toggles & CHAT_GHOSTLOOC) ? "Visible" : "Hidden", "action" = "toggle", "action_value" = CHAT_GHOSTLOOC),
-		list("label" = "Item Outlines", "value" = (pref.toggles_secondary & SEE_ITEM_OUTLINES) ? "Visible" : "Hidden", "action" = "paratoggle", "action_value" = SEE_ITEM_OUTLINES),
-		list("label" = "Hide Item Tooltips", "value" = (pref.toggles_secondary & HIDE_ITEM_TOOLTIPS) ? "Yes" : "No", "action" = "paratoggle", "action_value" = HIDE_ITEM_TOOLTIPS),
-		list("label" = "Progress Bars", "value" = (pref.toggles_secondary & PROGRESS_BARS) ? "Yes" : "No", "action" = "paratoggle", "action_value" = PROGRESS_BARS),
 		list("label" = "Space Parallax", "value" = parallax_display_name(), "action" = "cycle_parallax"),
-		list("label" = "Floating Messages", "value" = (pref.toggles_secondary & FLOATING_MESSAGES) ? "Yes" : "No", "action" = "paratoggle", "action_value" = FLOATING_MESSAGES),
 		list("label" = "Hotkey Mode Default", "value" = (pref.toggles_secondary & HOTKEY_DEFAULT) ? "On" : "Off", "action" = "paratoggle", "action_value" = HOTKEY_DEFAULT)
 	)
 	return list(
@@ -103,6 +97,8 @@
 /datum/category_item/player_setup_item/player_global/settings/OnTopic(var/href,var/list/href_list, var/mob/user)
 	if(href_list["toggle"])
 		var/toggle_flag = text2num(href_list["toggle"])
+		if(toggle_flag != SOUND_MIDI)
+			return TOPIC_NOACTION
 		pref.toggles ^= toggle_flag
 		return TOPIC_REFRESH
 
@@ -115,6 +111,8 @@
 
 	if(href_list["paratoggle"])
 		var/flag = text2num(href_list["paratoggle"])
+		if(flag != HOTKEY_DEFAULT)
+			return TOPIC_NOACTION
 		pref.toggles_secondary ^= flag
 		return TOPIC_REFRESH
 

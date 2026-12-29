@@ -15,6 +15,8 @@
 	set category = "OOC"
 
 	autohiss_mode = (autohiss_mode + 1) % AUTOHISS_NUM
+	var/singleton/game_setting/hiss/setting = GET_SINGLETON(/singleton/game_setting/hiss)
+	mob?.set_character_setting(SETTING_HISS, setting.choices[autohiss_mode + 1])
 	switch(autohiss_mode)
 		if(AUTOHISS_OFF)
 			to_chat(src, "Auto-hiss is now OFF.")

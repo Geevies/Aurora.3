@@ -51,3 +51,17 @@
 #define ORGAN_PREF_KINETICPOWER "kinetic"
 /// Solar powered. Stand in the sun. Or LED lights. It's the future, fuck you.
 #define ORGAN_PREF_SOLARPOWER "solar"
+
+/// Where a setting may be saved. Combine both to allow per-character overrides.
+#define SETTING_PLAYER BITFLAG(0)
+#define SETTING_CHARACTER BITFLAG(1)
+/// Exclusive scope. Lives on the connected client and is never serialised.
+#define SETTING_SESSION BITFLAG(2)
+
+#define SETTING_MAGAZINE "magazine_retention"
+#define SETTING_LANGUAGE "spoken_language"
+#define SETTING_HISS "auto_hiss"
+#define SETTING_RADIO_SLOT "primary_radio_slot"
+#define SETTING_SENSORS "suit_sensors"
+#define SETTING_ZOOM "view_zoom"
+#define SETTING_SFX_TAB "sfx_tab"

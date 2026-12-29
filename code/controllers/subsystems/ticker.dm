@@ -343,6 +343,11 @@ SUBSYSTEM_DEF(ticker)
 /datum/controller/subsystem/ticker/proc/declare_completion()
 	set waitfor = FALSE
 
+	for(var/player_key in GLOB.preferences_datums)
+		var/datum/preferences/player_prefs = GLOB.preferences_datums[player_key]
+		if(length(player_prefs?.pending_settings))
+			player_prefs.flush_settings()
+
 	to_world("<br><br><br><H1>A round of [mode.name] has ended!</H1>")
 	for(var/mob/Player in GLOB.player_list)
 		if(Player.mind && !isnewplayer(Player))

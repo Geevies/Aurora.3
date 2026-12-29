@@ -455,7 +455,8 @@ SUBSYSTEM_DEF(jobs)
 
 	var/obj/item/clothing/under/uniform = H.w_uniform
 	if(istype(uniform) && uniform.has_sensor)
-		uniform.sensor_mode = SUIT_SENSOR_MODES[H.client.prefs.sensor_setting]
+		var/sensor_mode = H.owns_spawn_settings(H.spawn_settings) ? H.get_setting(SETTING_SENSORS) : H.client.prefs.sensor_setting
+		uniform.sensor_mode = SUIT_SENSOR_MODES[sensor_mode]
 
 	INVOKE_ASYNC(GLOBAL_PROC, GLOBAL_PROC_REF(show_location_blurb), H.client, 10 SECONDS)
 

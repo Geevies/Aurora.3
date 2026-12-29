@@ -196,8 +196,9 @@
 		headsets["Outerwear"] = outerwear.attached_radio
 
 	if(length(headsets))
-		if(client && (client.prefs.primary_radio_slot in headsets))
-			return headsets[client.prefs.primary_radio_slot]
+		var/primary_slot = owns_spawn_settings(spawn_settings) ? get_setting(SETTING_RADIO_SLOT) : client?.prefs?.primary_radio_slot
+		if(primary_slot in headsets)
+			return headsets[primary_slot]
 		return headsets[headsets[1]]
 	return null
 

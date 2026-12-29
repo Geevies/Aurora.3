@@ -434,11 +434,12 @@ GLOBAL_LIST_EMPTY(language_trigger_regex_cache)
 /mob/living/Topic(href, href_list)
 	if(href_list["default_lang"])
 		if(href_list["default_lang"] == "reset")
-			set_default_language(null)
+			if(set_default_language(null))
+				set_character_setting(SETTING_LANGUAGE, null)
 		else
 			var/datum/language/L = locate(href_list["default_lang"])
-			if(L && (L in languages))
-				set_default_language(L)
+			if(L && (L in languages) && can_speak(L) && set_default_language(L))
+				set_character_setting(SETTING_LANGUAGE, L.name)
 		check_languages()
 		return 1
 	else

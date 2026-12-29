@@ -135,3 +135,74 @@
 	else
 		TEST_PASS("All \[[total]\] variable references found valid in the SQL preferences setup.")
 		return UNIT_TEST_PASSED
+
+/datum/unit_test/scoped_preferences
+	name = "Preferences: Scopes, inheritance and patch handling"
+	groups = list("generic")
+
+/datum/unit_test/scoped_preferences/start_test()
+	var/list/registry = game_settings()
+	var/list/definitions = GET_SINGLETON_SUBTYPE_LIST(/singleton/game_setting)
+	TEST_ASSERT_EQUAL(length(registry), length(definitions), "Setting keys must be unique.")
+	for(var/singleton/game_setting/definition as anything in definitions)
+		TEST_ASSERT(definition.scopes & (SETTING_CHARACTER | SETTING_PLAYER | SETTING_SESSION), "Setting has no valid scope.")
+		if(!isnull(definition.default_value))
+			TEST_ASSERT(definition.accepts(definition.default_value), "Invalid default for [definition.setting_key].")
+
+	var/datum/preferences/prefs = new(null)
+	prefs.account_options = new(null, SETTING_PLAYER)
+	var/datum/setting_values/first = new(null, SETTING_CHARACTER, 1)
+	var/datum/setting_values/second = new(null, SETTING_CHARACTER, 2)
+	prefs.character_options = second
+	prefs.setting_slots["1"] = first
+	prefs.setting_slots["2"] = second
+
+	TEST_ASSERT_EQUAL(prefs.get_setting(SETTING_MAGAZINE, first), "Retain", "Use the built-in fallback.")
+	TEST_ASSERT(prefs.set_setting(SETTING_MAGAZINE, "Hold", prefs.account_options), "Save an account default.")
+	TEST_ASSERT_EQUAL(prefs.get_setting(SETTING_MAGAZINE, first), "Hold", "An unconfigured character inherits.")
+	TEST_ASSERT(prefs.set_setting(SETTING_MAGAZINE, "Drop", first), "Save to the spawning slot even when editing another.")
+	TEST_ASSERT_EQUAL(prefs.get_setting(SETTING_MAGAZINE, second), "Hold", "The editor slot must be unaffected.")
+	TEST_ASSERT_EQUAL(prefs.get_setting(SETTING_MAGAZINE, first), "Drop", "Character override wins.")
+	TEST_ASSERT(!first.change(SETTING_MAGAZINE, "invalid"), "Reject unknown choices.")
+	TEST_ASSERT(!first.change(SETTING_ZOOM, "High"), "Reject settings in the wrong scope.")
+	TEST_ASSERT(!first.change("unknown", "On"), "Reject unknown keys.")
+	TEST_ASSERT(!first.change(SETTING_MAGAZINE, "Drop"), "Skip unchanged values.")
+	var/datum/setting_values/foreign = new("differentowner", SETTING_CHARACTER, 1)
+	TEST_ASSERT(!prefs.set_setting(SETTING_MAGAZINE, "Toss", foreign), "Prevent cross-account writes.")
+
+	first.change(SETTING_MAGAZINE, "Toss")
+	TEST_ASSERT_EQUAL(length(first.changes), 1, "Coalesce edits to the same key.")
+	var/datum/setting_values/restored = new(null, SETTING_CHARACTER, 1)
+	restored.restore(json_encode(first.changes))
+	TEST_ASSERT_EQUAL(restored.values[SETTING_MAGAZINE], "Toss", "Round-trip a JSON patch.")
+	first.change(SETTING_MAGAZINE, null)
+	TEST_ASSERT_EQUAL(json_encode(first.changes), "{\"magazine_retention\":null}", "A reset must remove the key, even as the only edit.")
+	TEST_ASSERT(!first.write_patch(null), "A missing owner cannot save.")
+	first.restore(restored.values)
+	TEST_ASSERT_EQUAL(prefs.get_setting(SETTING_MAGAZINE, first), "Hold", "Keep pending resets across reloads.")
+	TEST_ASSERT_EQUAL(length(first.changes), 1, "Failed writes must remain queued.")
+
+	second.restore(list(SETTING_MAGAZINE = "Drop", SETTING_ZOOM = "High", SETTING_HISS = 42))
+	TEST_ASSERT_EQUAL(length(second.values), 1, "Filter invalid values and scope mismatches.")
+	var/datum/setting_values/session = new(null, SETTING_SESSION)
+	TEST_ASSERT(session.change(SETTING_SFX_TAB, "On"), "Allow a session setting to change in memory.")
+	TEST_ASSERT_EQUAL(session.values[SETTING_SFX_TAB], "On", "A session setting takes effect immediately.")
+	TEST_ASSERT_EQUAL(length(session.changes), 0, "Session changes must never become dirty.")
+	TEST_ASSERT(!session.write_patch(null), "A session cannot write to SQL or savefiles.")
+	TEST_ASSERT(!first.change(SETTING_SFX_TAB, "On"), "Session settings cannot be saved to a character.")
+	TEST_ASSERT(!prefs.account_options.change(SETTING_SFX_TAB, "On"), "Session settings cannot be saved to an account.")
+	TEST_ASSERT(!session.change(SETTING_MAGAZINE, "Drop"), "A session cannot override a saved setting.")
+	session.restore(list(SETTING_SFX_TAB = "Off"))
+	TEST_ASSERT_EQUAL(session.values[SETTING_SFX_TAB], "On", "Never load session values from storage.")
+	second.restore(json_encode(list()))
+	TEST_ASSERT_EQUAL(length(second.values), 0, "Never retain the previous slot's choices.")
+	prefs.toggles_secondary &= ~SEE_ITEM_OUTLINES
+	prefs.load_account_settings()
+	TEST_ASSERT_EQUAL(prefs.get_setting("item_outlines"), "Off", "Respect legacy off values.")
+	var/previous = prefs.toggles_secondary
+	prefs.toggle_setting("item_outlines")
+	TEST_ASSERT_EQUAL(prefs.toggles_secondary, previous | SEE_ITEM_OUTLINES, "Preserve unrelated legacy flags.")
+	TEST_ASSERT_EQUAL(length(prefs.pending_settings), 0, "A guest cannot persist to a player record.")
+	qdel(prefs)
+	TEST_PASS("Scoped settings resolve independently and only changed keys are queued.")
+	return UNIT_TEST_PASSED

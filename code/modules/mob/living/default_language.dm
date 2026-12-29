@@ -10,6 +10,7 @@
 	var/set_result = set_default_language(language)
 
 	if(set_result)
+		set_character_setting(SETTING_LANGUAGE, language.name)
 		to_chat(src, SPAN_NOTICE("You will now speak [language] if you do not specify a language when speaking."))
 	else
 		to_chat(src, SPAN_NOTICE("You are unable to speak [language], choose another one or keep using [default_language]."))

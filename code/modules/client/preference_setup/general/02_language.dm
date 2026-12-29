@@ -147,8 +147,8 @@
 						pref.alternate_languages |= new_lang
 					return TOPIC_REFRESH
 	else if(href_list["autohiss"])
-		pref.autohiss_setting = (pref.autohiss_setting + 1) % AUTOHISS_NUM
-		if(isnull(pref.autohiss_setting))
-			pref.autohiss_setting = AUTOHISS_OFF
+		var/singleton/game_setting/hiss/setting = GET_SINGLETON(/singleton/game_setting/hiss)
+		var/next_mode = (pref.autohiss_setting + 1) % AUTOHISS_NUM
+		pref.set_setting(SETTING_HISS, setting.choices[next_mode + 1], pref.character_options)
 		return TOPIC_REFRESH
 	return ..()
