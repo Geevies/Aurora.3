@@ -21,13 +21,20 @@
 	#define COMPONENT_EQUIPPED_FAILED (1<<0)
 /// A mob has just equipped an item. Called on [/mob] from base of [/obj/item/equipped()]: (/obj/item/equipped_item, slot)
 #define COMSIG_MOB_EQUIPPED_ITEM "mob_equipped_item"
+/// Before the player drops their active item via the HUD or hotkey: (mob/user).
+#define COMSIG_ITEM_PRE_DROP "item_pre_drop"
+	#define COMPONENT_BLOCK_ITEM_DROP (1<<0)
 ///from base of obj/item/dropped(): (mob/user)
 #define COMSIG_ITEM_DROPPED "item_drop"
 ///from base of obj/item/pickup(): (mob/user)
 #define COMSIG_ITEM_PICKUP "item_pickup"
 
-///from base of /obj/item/attack(): (mob/living, mob/living, params)
+/// From /obj/item/attack() before hit resolution: (mob/living/target, mob/living/user, target_zone).
 #define COMSIG_ITEM_ATTACK "item_attack"
+/// After hit resolution, before apply_hit_effect(): (mob/living/victim, mob/living/user, hit_zone).
+#define COMSIG_ITEM_MELEE_HIT "item_melee_hit"
+	/// Replace the normal hit effect while retaining cooldowns, sounds and logging.
+	#define COMPONENT_REPLACE_MELEE_HIT (1<<0)
 ///from base of obj/item/attack_self(): (/mob)
 #define COMSIG_ITEM_ATTACK_SELF "item_attack_self"
 //from base of obj/item/attack_self_secondary(): (/mob)
@@ -110,6 +117,18 @@
 /// Before a gun admits a trigger request and before each shot: (user, target, controller, clickparams).
 #define COMSIG_GUN_FIRE_CHECK "gun_fire_check"
 	#define COMPONENT_BLOCK_GUN_FIRE (1<<0)
+/// Once per successful shot, after chamber cycling: (mob/user, atom/target, atom/controller).
+#define COMSIG_GUN_SHOT "gun_shot"
+/// The last live round or usable charge was just fired: (mob/user, atom/controller).
+#define COMSIG_GUN_EMPTY "gun_empty"
+/// Replace only the click cue on a failed trigger pull: (mob/user, reason).
+#define COMSIG_GUN_DRY_FIRE "gun_dry_fire"
+	#define COMPONENT_REPLACE_DRY_FIRE (1<<0)
+/// Before ammunition is transferred into a ballistic gun: (mob/user, obj/item/ammunition).
+#define COMSIG_GUN_PRE_RELOAD "gun_pre_reload"
+	#define COMPONENT_BLOCK_GUN_RELOAD (1<<0)
+/// After inserting a magazine or loading one or more rounds: (mob/user, obj/item/ammunition).
+#define COMSIG_GUN_RELOADED "gun_reloaded"
 /// A supported gun's ammunition/receiver appearance changed: ().
 #define COMSIG_GUN_FEED_CHANGED "gun_feed_changed"
 /// A gun started a delayed receiver/ammunition operation: (user).

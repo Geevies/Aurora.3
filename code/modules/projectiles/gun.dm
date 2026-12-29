@@ -519,6 +519,11 @@ ABSTRACT_TYPE(/obj/item/gun)
 		if(process_projectile(projectile, user, target, selected_zone, clickparams, pointblank, reflex))
 			post_fire(user, target, pointblank, reflex && !fired)
 			fired = TRUE
+			if(QDELETED(src))
+				break
+			notify_shot(user, target, controller)
+			if(QDELETED(src))
+				break
 			update_icon()
 
 		if(i < burst)
@@ -533,6 +538,17 @@ ABSTRACT_TYPE(/obj/item/gun)
 	update_held_icon()
 	finish_fire(user)
 	return fired
+
+/// Only inspect the feed for guns with a depletion listener. Snapshot it before a shot handler can reload.
+/obj/item/gun/proc/notify_shot(mob/user, atom/target, atom/controller)
+	var/depleted = _listen_lookup?[COMSIG_GUN_EMPTY] && !has_live_ammo()
+	SEND_SIGNAL(src, COMSIG_GUN_SHOT, user, target, controller)
+	if(depleted && !QDELETED(src))
+		SEND_SIGNAL(src, COMSIG_GUN_EMPTY, user, controller)
+
+/// Custom feeds should override this if get_ammo() includes spent rounds or cannot count the feed.
+/obj/item/gun/proc/has_live_ammo()
+	return get_ammo() > 0
 
 /// Complete a trigger request, keeping controller-specific cooldown behavior out of the shot loop.
 /obj/item/gun/proc/finish_fire(mob/living/user)
@@ -569,12 +585,13 @@ ABSTRACT_TYPE(/obj/item/gun)
 
 /// Give a dry-fire cue and, when available, tell the operator why the shot was blocked.
 /obj/item/gun/proc/handle_click_empty(mob/user, reason, trigger_empty = FALSE, notify_empty = TRUE)
-	if(user && reason)
-		balloon_alert_to_viewers("*click*", ignored_mobs = list(user))
-		balloon_alert(user, reason)
-	else
-		balloon_alert_to_hearers("*click*")
-	playsound(loc, empty_sound, 30, TRUE)
+	if(!trigger_empty || !(SEND_SIGNAL(src, COMSIG_GUN_DRY_FIRE, user, reason) & COMPONENT_REPLACE_DRY_FIRE))
+		if(user && reason)
+			balloon_alert_to_viewers("*click*", ignored_mobs = list(user))
+			balloon_alert(user, reason)
+		else
+			balloon_alert_to_hearers("*click*")
+		playsound(loc, empty_sound, 30, TRUE)
 	if(user && notify_empty)
 		SEND_SIGNAL(user, COMSIG_EMPTIED_MAGAZINE, src)
 

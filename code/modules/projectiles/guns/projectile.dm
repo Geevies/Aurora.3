@@ -294,6 +294,8 @@ ABSTRACT_TYPE(/obj/item/gun/projectile)
 		if(!(load_method & AM.mag_type) || caliber != AM.caliber || (allowed_magazines && !is_type_in_list(A, allowed_magazines)))
 			to_chat(user,SPAN_WARNING("[AM] won't load into [src]!"))
 			return
+		if(SEND_SIGNAL(src, COMSIG_GUN_PRE_RELOAD, user, A) & COMPONENT_BLOCK_GUN_RELOAD)
+			return
 		switch(AM.mag_type)
 			if(MAGAZINE)
 				if(ammo_magazine)
@@ -317,9 +319,12 @@ ABSTRACT_TYPE(/obj/item/gun/projectile)
 						loaded += C
 						AM.stored_ammo -= C //should probably go inside an ammo_magazine proc, but I guess less proc calls this way...
 						count++
-				if(count)
-					user.visible_message("[user] reloads [src].", SPAN_NOTICE("You load [count] round\s into [src] using \the [AM]."))
-					playsound(src.loc, AM.insert_sound, 50, extrarange = SHORT_RANGE_SOUND_EXTRARANGE)
+				if(!count)
+					return
+				user.visible_message("[user] reloads [src].", SPAN_NOTICE("You load [count] round\s into [src] using \the [AM]."))
+				playsound(src.loc, AM.insert_sound, 50, extrarange = SHORT_RANGE_SOUND_EXTRARANGE)
+			else
+				return
 		AM.update_icon()
 	else if(istype(A, /obj/item/ammo_casing))
 		var/obj/item/ammo_casing/C = A
@@ -333,13 +338,18 @@ ABSTRACT_TYPE(/obj/item/gun/projectile)
 			to_chat(user,SPAN_WARNING("[src] is full."))
 			return
 
+		if(SEND_SIGNAL(src, COMSIG_GUN_PRE_RELOAD, user, A) & COMPONENT_BLOCK_GUN_RELOAD)
+			return
 		user.remove_from_mob(C)
 		C.forceMove(src)
 		loaded.Insert(1, C) //add to the head of the list
 		user.visible_message("[user] inserts \a [C] into [src].", SPAN_NOTICE("You insert \a [C] into [src]."))
 		playsound(src.loc, C.reload_sound, 50, extrarange = SILENCED_SOUND_EXTRARANGE) //Casings, aka single bullets, are extremely quiet
+	else
+		return
 	update_maptext()
 	update_icon()
+	SEND_SIGNAL(src, COMSIG_GUN_RELOADED, user, A)
 
 //attempts to unload src. If allow_dump is set to 0, the speedloader unloading method will be disabled
 /obj/item/gun/projectile/proc/unload_ammo(mob/user, allow_dump = TRUE, drop_mag = FALSE)
@@ -507,6 +517,18 @@ ABSTRACT_TYPE(/obj/item/gun/projectile)
 	playsound(user || src, ejected_magazine.eject_sound, 40, FALSE)
 	ejected_magazine.update_icon()
 	update_icon()
+
+/// Pumps can retain a spent chamber and revolvers can cycle spent casings back into the feed.
+/obj/item/gun/projectile/has_live_ammo()
+	if(!QDELETED(chambered?.BB))
+		return TRUE
+	for(var/obj/item/ammo_casing/casing as anything in loaded)
+		if(!QDELETED(casing.BB))
+			return TRUE
+	for(var/obj/item/ammo_casing/casing as anything in ammo_magazine?.stored_ammo)
+		if(!QDELETED(casing.BB))
+			return TRUE
+	return FALSE
 
 /obj/item/gun/projectile/get_ammo()
 	var/bullets = 0

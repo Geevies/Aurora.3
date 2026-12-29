@@ -12,6 +12,10 @@
 	slot_flags = SLOT_BACK
 	equip_sound = null
 
+/obj/item/material/twohanded/baseballbat/Initialize(newloc, material_key)
+	. = ..()
+	add_attachment_slot("barrel", list(/obj/item/attachment/shock_coil), offset_x = -3, offset_y = -3)
+
 //Predefined materials go here.
 /obj/item/material/twohanded/baseballbat/metal/Initialize(newloc, material_key)
 	. = ..(newloc, MATERIAL_STEEL)

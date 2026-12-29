@@ -175,6 +175,11 @@
 /client/verb/drop_item()
 	set hidden = 1
 	if(!isrobot(mob) && mob.stat == CONSCIOUS && isturf(mob.loc))
+		var/obj/item/held_item = mob.get_active_hand()
+		if(held_item && (SEND_SIGNAL(held_item, COMSIG_ITEM_PRE_DROP, mob) & COMPONENT_BLOCK_ITEM_DROP))
+			return FALSE
+		if(held_item != mob.get_active_hand())
+			return FALSE
 		return mob.drop_item()
 	return
 

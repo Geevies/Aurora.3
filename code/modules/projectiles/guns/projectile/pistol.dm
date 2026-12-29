@@ -21,6 +21,10 @@
 	drop_sound = 'sound/items/drop/pistol.ogg'
 	pickup_sound = 'sound/items/pickup/pistol.ogg'
 
+/obj/item/gun/projectile/colt/Initialize()
+	. = ..()
+	add_attachment_slot("slide", list(/obj/item/attachment/ammo_alarm), offset_x = -6, offset_y = 10)
+
 /obj/item/gun/projectile/colt/update_icon()
 	..()
 	icon_state = chamber_locked_open ? "colt-e" : "colt"
