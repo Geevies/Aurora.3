@@ -72,8 +72,6 @@ ABSTRACT_TYPE(/obj/item/gun)
 
 	/// Does the gun have a suppressor attached, or should it be suppressed? This will modify firing messages to obscure their source, and change the firing sound to use suppressed_sound
 	var/suppressed = FALSE
-	/// The suppressor item currently attached to the gun
-	var/obj/item/suppressor/suppressor
 	/// Whether the weapon can have a suppressor attached
 	var/can_suppress = FALSE
 	/// Whether the weapon can have a suppressor unattached
@@ -140,8 +138,6 @@ ABSTRACT_TYPE(/obj/item/gun)
 	var/displays_maptext = FALSE
 	/// If this weapon can have an ammo display attached.
 	var/can_ammo_display = TRUE
-	/// The ammo display attached to this weapon.
-	var/obj/item/ammo_display
 	maptext_x = 22
 	maptext_y = 2
 
@@ -209,19 +205,8 @@ ABSTRACT_TYPE(/obj/item/gun)
 		. += "This weapon can be wielded with two hands to improve firing stability; use it on yourself while your inactive hand is empty to wield it."
 	. += "Use an object with a sharp edge, like a knife, to carve a notch into this."
 
-/obj/item/gun/assembly_hints(mob/user, distance, is_adjacent)
-	. += ..()
-	if(can_bayonet && !bayonet)
-		. += "This weapon can support the attachment of a bayonet."
-	if(can_ammo_display && !ammo_display)
-		. += "This weapon can support the attachment of an ammo display."
-
 /obj/item/gun/disassembly_hints(mob/user, distance, is_adjacent)
 	. += ..()
-	if(bayonet)
-		. += "The bayonet can be removed from this weapon with a crowbar."
-	if(ammo_display)
-		. += "The ammo display can be removed from this weapon with a wrench."
 	if(pin)
 		. += "The firing pin can be removed from this weapon with a screwdriver. Most firing pins are rather fragile, and this has a chance of breaking it!"
 
@@ -267,6 +252,8 @@ ABSTRACT_TYPE(/obj/item/gun)
 	if(istype(loc, /obj/item/rig_module))
 		has_safety = FALSE
 
+	setup_attachment_slots()
+
 	queue_icon_update()
 
 /obj/item/gun/should_equip()
@@ -276,7 +263,7 @@ ABSTRACT_TYPE(/obj/item/gun)
 	..()
 	update_gun_actions()
 	underlays.Cut()
-	if(bayonet)
+	if(bayonet && !get_attachment_slot("muzzle")?.part)
 		var/image/I
 		I = image(icon = 'icons/obj/guns/attachments/bayonet.dmi', icon_state = "bayonet")
 		I.pixel_x = knife_x_offset
@@ -390,7 +377,7 @@ ABSTRACT_TYPE(/obj/item/gun)
 		fire_gun(A,user,params) //Otherwise, fire normally.
 
 /obj/item/gun/attack(mob/living/target_mob, mob/living/user, target_zone)
-	if (target_mob == user && user.zone_sel.selecting == BP_MOUTH && !mouthshoot)
+	if (!secondary_only && target_mob == user && user.zone_sel.selecting == BP_MOUTH && !mouthshoot)
 		handle_suicide(user)
 	else if(user.a_intent != I_HURT && user.aiming && user.aiming.active) //if aim mode, don't pistol whip
 		if (user.aiming.aiming_at != target_mob)
@@ -469,6 +456,10 @@ ABSTRACT_TYPE(/obj/item/gun)
 
 /// Actually fires the weapon, if we're able to.
 /obj/item/gun/proc/fire_gun(atom/target, mob/living/user, clickparams, pointblank = 0, reflex = 0, accuracy_decrease = 0, is_offhand = FALSE, atom/controller)
+	if(secondary_only)
+		if(user)
+			balloon_alert(user, "mount on a rifle first!")
+		return FALSE
 	var/user_revision = gun_user_revision
 	if(!pre_fire(target, user, clickparams, pointblank, reflex, controller))
 		return FALSE
@@ -556,7 +547,7 @@ ABSTRACT_TYPE(/obj/item/gun)
 		next_fire_time = world.time + get_appropriate_delay()
 		return
 	// Custom formula here because otherwise you can fire bursts within the burst.
-	var/shoot_time = burst > 1 ? burst_delay + 1 : fire_delay
+	var/shoot_time = burst > 1 ? burst_delay + 1 : get_appropriate_delay()
 	if (burst > 1 && burst_delay == 0) //Prevents guns with no burst delay (laser shotguns) from firing as fast as you can click.
 		shoot_time = fire_delay
 	user.setClickCooldown(shoot_time)
@@ -613,8 +604,10 @@ ABSTRACT_TYPE(/obj/item/gun)
 				set_light_on(TRUE)
 				addtimer(CALLBACK(src, PROC_REF(reset_light_range), prev_light), 0.5 SECONDS)
 
-	if(user && recoil)
-		shake_camera(user, recoil + 1, recoil)
+	var/shot_recoil = recoil
+	SEND_SIGNAL(src, COMSIG_GUN_RECOIL, &shot_recoil)
+	if(user && shot_recoil > 0)
+		shake_camera(user, shot_recoil + 1, shot_recoil)
 
 	if(ishuman(user))
 		var/mob/living/carbon/human/H = user
@@ -657,7 +650,8 @@ ABSTRACT_TYPE(/obj/item/gun)
 
 	//Accuracy modifiers
 	P.accuracy = accuracy + acc_mod
-	P.spread += dispersion
+	SEND_SIGNAL(src, COMSIG_GUN_MODIFY_PROJECTILE, P, &dispersion)
+	P.spread += max(0, dispersion)
 	if(!user)
 		return // Automated fire keeps its existing accuracy, without mob aiming/handling bonuses.
 
@@ -791,14 +785,6 @@ ABSTRACT_TYPE(/obj/item/gun)
 			unscoped_recoil = null
 		update_firing_delays()
 	update_gun_actions()
-
-///Handles removing the suppressor from the gun
-/obj/item/gun/proc/clear_suppressor()
-	if(!can_unsuppress)
-		return
-	suppressed = FALSE
-	suppressor = null
-	update_icon()
 
 /obj/item/gun/proc/switch_firemodes()
 	if(!firemodes.len)
@@ -1079,10 +1065,7 @@ ABSTRACT_TYPE(/obj/item/gun)
 	set_gun_user(null)
 	if (istype(pin))
 		QDEL_NULL(pin)
-	if(bayonet)
-		QDEL_NULL(bayonet)
-	if(istype(suppressor))
-		QDEL_NULL(suppressor)
+	QDEL_NULL(bayonet)
 	return ..()
 
 /**
@@ -1117,69 +1100,9 @@ ABSTRACT_TYPE(/obj/item/gun)
 
 /obj/item/gun/attackby(obj/item/attacking_item, mob/user, params)
 	if(istype(attacking_item, /obj/item/material/knife/bayonet))
-		if(!can_bayonet)
-			balloon_alert(user, "doesn't fit!")
-			return ..()
-
-		if(bayonet)
-			balloon_alert(user, "already has a bayonet!")
-			return TRUE
-
-		if(!user.is_holding(attacking_item))
-			balloon_alert(user, "not in hand!")
-			return
-
-		user.drop_from_inventory(attacking_item,src)
-		bayonet = attacking_item
-		balloon_alert(user, "[attacking_item.name] attached")
-		w_class += attacking_item.w_class
-		update_icon()
-		return TRUE
+		return ..() // Let the muzzle slot handle the blade before notch carving.
 
 	if(istype(pin) && pin.attackby(attacking_item, user)) //Allows users to use their ID on a gun with a wireless-control firing pin to register their identity.
-		return TRUE
-
-	if(istype(attacking_item, /obj/item/ammo_display))
-		if(!can_ammo_display)
-			balloon_alert(user, "doesn't fit!")
-			return TRUE
-
-		if(ammo_display)
-			balloon_alert(user, "already has an ammo display!")
-			return TRUE
-
-		if(!user.is_holding(attacking_item))
-			balloon_alert(user, "not in hand!")
-			return
-
-		if(displays_maptext)
-			balloon_alert(user, "already displaying its ammo count!")
-			return TRUE
-
-		user.drop_from_inventory(attacking_item, src)
-		ammo_display = attacking_item
-		displays_maptext = TRUE
-		balloon_alert(user, "[attacking_item.name] attached")
-		w_class += attacking_item.w_class
-		return TRUE
-
-	if(attacking_item.tool_behaviour == TOOL_CROWBAR && bayonet)
-		to_chat(user, SPAN_NOTICE("You detach \the [bayonet] from \the [src]."))
-		bayonet.forceMove(get_turf(src))
-		user.put_in_hands(bayonet)
-		w_class -= bayonet.w_class
-		bayonet = null
-		update_icon()
-		return TRUE
-
-	if(attacking_item.tool_behaviour == TOOL_WRENCH && ammo_display)
-		to_chat(user, SPAN_NOTICE("You wrench the ammo display loose from \the [src]."))
-		ammo_display.forceMove(get_turf(src))
-		user.put_in_hands(ammo_display)
-		w_class -= ammo_display.w_class
-		ammo_display = null
-		displays_maptext = FALSE
-		maptext = ""
 		return TRUE
 
 	if(pin && attacking_item.tool_behaviour == TOOL_SCREWDRIVER)
@@ -1216,7 +1139,7 @@ ABSTRACT_TYPE(/obj/item/gun)
 /// Called when the gun's ammo state changes, checks if it's being held by a mob or in a mob's bag, and then updates the maptext
 /obj/item/gun/proc/update_maptext()
 	if(displays_maptext)
-		if(!ismob(loc) && !ismob(loc.loc))
+		if(!ismob(loc) && !ismob(loc?.loc))
 			maptext = ""
 			return
 		handle_maptext()

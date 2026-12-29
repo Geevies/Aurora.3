@@ -58,6 +58,7 @@
  * [ Assembly/Disassembly*** ]
  * [ Upgrades*** ]
  * [ Antagonist Interactions*** ]
+ * [ Attachments*** ]
  * [ Status Feedback ]
  *
  * Blocks marked with *** are collapsed by default.
@@ -132,6 +133,9 @@
 			var/extended_examine_text = extended_examine_strings.Join("<br>")
 			var/extended_examine_summary = FONT_SMALL(SPAN_NOTICE("\[?\] Additional examine information: [english_list(extended_examine_categories)]"))
 			. += "<details class='examine_foldout'><summary>[extended_examine_summary]</summary><div class='examine_foldout__content'>[extended_examine_text]<hr class='examine_foldout__divider'></div></details>"
+
+	SEND_SIGNAL(src, COMSIG_ATOM_GET_EXAMINE_TEXT, user, distance, is_adjacent, ., infix, suffix, show_extended)
+
 	// If the item has any feedback text, show it.
 	if(desc_feedback)
 		if(length(extended_examine_strings) && !show_extended)
@@ -143,8 +147,6 @@
 		var/mob/living/carbon/human/H = user
 		if(H.glasses)
 			H.glasses.glasses_examine_atom(src, H)
-
-	SEND_SIGNAL(src, COMSIG_ATOM_GET_EXAMINE_TEXT, user, distance, is_adjacent, ., infix, suffix, show_extended)
 
 /// Preview displayed next to the name in the examine box.
 /atom/proc/get_examine_icon_html(mob/user)
@@ -185,7 +187,7 @@
 	. = ..()
 	if (.)
 		return
-	if(SEND_SIGNAL(src, COMSIG_ATOM_EXAMINE_TOPIC, href, href_list) & COMPONENT_HANDLED_EXAMINE_TOPIC)
+	if(SEND_SIGNAL(src, COMSIG_ATOM_EXAMINE_TOPIC, href, href_list, usr) & COMPONENT_HANDLED_EXAMINE_TOPIC)
 		return TRUE
 
 	var/client/usr_client = usr.client

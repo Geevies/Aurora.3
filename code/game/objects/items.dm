@@ -386,6 +386,9 @@
 
 /obj/item/get_examine_text(mob/user, distance, is_adjacent, infix, suffix, get_extended = FALSE)
 	. = ..(user, distance, is_adjacent, get_extended = get_extended)
+	var/compatible_items = attachment_compatible_items(type, get_extended)
+	if(compatible_items)
+		. += compatible_items
 	if(thermal_insulation_removed)
 		. += SPAN_NOTICE("It appears to have had its thermal insulation removed.")
 	var/datum/component/armor/armor_component = GetComponent(/datum/component/armor)

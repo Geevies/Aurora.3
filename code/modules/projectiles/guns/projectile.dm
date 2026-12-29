@@ -86,8 +86,10 @@ ABSTRACT_TYPE(/obj/item/gun/projectile)
 			. += "There is a round chambered."
 		else
 			. += "There is no live round chambered."
-	if(suppressed)
-		. += "It has a suppressor attached."
+	if(secondary_weapon)
+		. += "The [secondary_weapon.name] has [secondary_weapon.get_ammo()] round\s loaded. Use the fire selector to fire or unload it."
+	if(suppressed && !can_unsuppress)
+		. += "It has a built-in suppressor."
 	. += "Has [get_ammo()] round\s remaining."
 
 /obj/item/gun/projectile/Initialize()
@@ -120,6 +122,8 @@ ABSTRACT_TYPE(/obj/item/gun/projectile)
 	return COMPONENT_ALLOW_RELOAD_HANDS
 
 /obj/item/gun/projectile/Destroy()
+	QDEL_NULL(secondary_weapon)
+	QDEL_NULL(secondary_mode)
 	if(persistent_chamber)
 		QDEL_NULL(chambered)
 	else
@@ -130,7 +134,7 @@ ABSTRACT_TYPE(/obj/item/gun/projectile)
 
 /obj/item/gun/projectile/update_icon()
 	..()
-	if(suppressed)
+	if(suppressed && !get_attachment_slot("muzzle")?.part)
 		var/mutable_appearance/MA = mutable_appearance('icons/obj/guns/attachments/suppressor.dmi', "suppressor")
 		if(suppressor_x_offset)
 			MA.pixel_x = suppressor_x_offset
@@ -398,25 +402,11 @@ ABSTRACT_TYPE(/obj/item/gun/projectile)
 	. = ..()
 	if(.)
 		return
+	if(secondary_weapon?.accepts_secondary_ammo(attacking_item))
+		if(!chamber_firing && user.is_holding(attacking_item))
+			secondary_weapon.attackby(attacking_item, user)
+		return TRUE
 	load_ammo(attacking_item, user)
-	if(istype(attacking_item, /obj/item/suppressor))
-		var/obj/item/suppressor/S = attacking_item
-		if(!can_suppress)
-			balloon_alert(user, "doesn't fit!")
-			return
-
-		if(suppressed)
-			balloon_alert(user, "already has a suppressor!")
-			return
-
-		if(!user.is_holding(attacking_item))
-			balloon_alert(user, "not in hand!")
-			return
-
-		user.drop_from_inventory(suppressor, src)
-		balloon_alert(user, "[S.name] attached")
-		install_suppressor(S)
-		return
 
 /obj/item/gun/projectile/toggle_firing_mode(mob/user)
 	if(jam_num)
@@ -465,6 +455,9 @@ ABSTRACT_TYPE(/obj/item/gun/projectile)
 	if(chamber_firing)
 		balloon_alert(user, "still firing!")
 		return
+	if(use_secondary)
+		secondary_weapon?.eject(user)
+		return
 	var/turf/drop_turf = get_turf(src)
 	if(!drop_turf)
 		return
@@ -496,6 +489,15 @@ ABSTRACT_TYPE(/obj/item/gun/projectile)
 
 /obj/item/gun/projectile/attack_hand(mob/user)
 	if(user.is_holding_offhand(src))
+		if(use_secondary)
+			if(chamber_firing)
+				return
+			var/obj/item/gun/launcher/grenade/launcher = secondary_weapon
+			if(istype(launcher))
+				launcher.unload(user)
+			else
+				secondary_weapon?.eject(user)
+			return
 		unload_ammo(user, allow_dump=0)
 	else
 		return ..()
@@ -562,26 +564,3 @@ ABSTRACT_TYPE(/obj/item/gun/projectile)
 		else
 			. += "No magazine inserted.<br>"
 	. += ..(FALSE)
-
-///Installs a new suppressor, assumes that the suppressor is already in the contents of src
-/obj/item/gun/projectile/proc/install_suppressor(obj/item/suppressor/S)
-	suppressed = TRUE
-	w_class += S.w_class //Add our weight class to the item's weight class
-	suppressor = S
-	update_icon()
-
-/obj/item/gun/projectile/clear_suppressor()
-	if(!can_unsuppress)
-		return
-	if(istype(suppressor))
-		w_class -= suppressor.w_class
-	return ..()
-
-/obj/item/gun/projectile/AltClick(mob/user)
-	if(use_check_and_message(user))
-		return
-	if(suppressed && can_unsuppress)
-		balloon_alert(user, "[suppressor.name] removed")
-		user.put_in_hands(suppressor)
-		clear_suppressor()
-	return ..()

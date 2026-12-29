@@ -3,6 +3,15 @@ ABSTRACT_TYPE(/obj/item/attachment)
 	w_class = WEIGHT_CLASS_SMALL
 	drop_sound = 'sound/items/drop/component.ogg'
 	pickup_sound = 'sound/items/pickup/component.ogg'
+	/// Optional mounted art, independent of the loose item's icon and HUD button.
+	var/mounted_icon
+	var/mounted_state
+	var/mounted_active_state
+
+/obj/item/attachment/proc/mounted_sprite(active)
+	var/state = (active && mounted_active_state) ? mounted_active_state : mounted_state
+	if(state)
+		return image(icon = mounted_icon || icon, icon_state = state)
 
 /obj/item/attachment/shock_coil
 	name = "shock coil"

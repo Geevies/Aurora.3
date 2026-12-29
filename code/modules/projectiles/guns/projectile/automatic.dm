@@ -334,9 +334,6 @@ ABSTRACT_TYPE(/obj/item/gun/projectile/automatic/rifle)
 	else
 		icon_state = "battlerifle-empty"
 
-/datum/firemode/z8
-	var/use_launcher = 0
-
 /obj/item/gun/projectile/automatic/rifle/dominia
 	name = "\improper MPR-24/5 rifle"
 	desc = "The standard-issue rifle of the Empire of Dominia's Imperial Army. Loads from 30 round 5.56 magazines."
@@ -384,53 +381,12 @@ ABSTRACT_TYPE(/obj/item/gun/projectile/automatic/rifle)
 	firemodes = list(
 		list(mode_name="semiauto", burst=1, fire_delay=ROF_INTERMEDIATE),
 		list(mode_name="3-round bursts", burst=3, burst_accuracy=list(0,-1,-1), dispersion=list(0, 7.5)),
-		list(mode_name="fire grenades", use_launcher=1)
-		)
-
-	var/use_launcher = 0
-	var/obj/item/gun/launcher/grenade/underslung/launcher
-
-/obj/item/gun/projectile/automatic/rifle/z8/feedback_hints(mob/user, distance, is_adjacent)
-	. += ..()
-	if(launcher.chambered)
-		. += "\The [launcher] has \a [launcher.chambered] loaded."
-	else
-		. += "\The [launcher] is empty."
+	)
 
 /obj/item/gun/projectile/automatic/rifle/z8/Initialize()
 	. = ..()
-	launcher = new(src)
-
-/obj/item/gun/projectile/automatic/rifle/z8/Destroy()
-	QDEL_NULL(launcher)
-
-	. = ..()
-
-/obj/item/gun/projectile/automatic/rifle/z8/attackby(obj/item/attacking_item, mob/user)
-	if((istype(attacking_item, /obj/item/grenade)))
-		launcher.load(attacking_item, user)
-	else
-		..()
-
-/obj/item/gun/projectile/automatic/rifle/z8/attack_hand(mob/user)
-	if(user.is_holding_offhand(src) && use_launcher)
-		launcher.unload(user)
-	else
-		..()
-
-/obj/item/gun/projectile/automatic/rifle/z8/eject(mob/user)
-	if(!chamber_firing && use_launcher && launcher?.chambered)
-		launcher.eject(user)
-		return
-	return ..()
-
-/obj/item/gun/projectile/automatic/rifle/z8/fire_gun(atom/target, mob/living/user, params, pointblank=0, reflex=0, accuracy_decrease=0, is_offhand=FALSE, atom/controller)
-	if(user && use_launcher)
-		. = launcher.fire_gun(target, user, params, pointblank, reflex, accuracy_decrease, is_offhand)
-		if(!launcher.chambered)
-			switch_firemodes() //switch back automatically
-	else
-		return ..()
+	var/datum/attachment_slot/mount = get_attachment_slot("underbarrel")
+	mount.install(new /obj/item/gun/launcher/grenade/underslung(src))
 
 /obj/item/gun/projectile/automatic/rifle/z8/update_icon()
 	..()

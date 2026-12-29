@@ -66,6 +66,7 @@
 	if(((!client || client.eye == src || client.eye == loc || client.eye == z_eye) && binoc_check) || machine_grants_equipment_vision || HAS_TRAIT(src, TRAIT_COMPUTER_VIEW)) // !client is so the unit tests function
 		if(istype(src.head, /obj/item/clothing/head))
 			add_clothing_protection(head)
+			process_glasses(get_helmet_optic())
 		if(istype(src.glasses, /obj/item/clothing/glasses))
 			process_glasses(glasses)
 		if(istype(src.wear_mask, /obj/item/clothing/mask))

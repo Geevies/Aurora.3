@@ -28,7 +28,7 @@
 		return
 
 	if(!length(gun_actions))
-		for(var/action_type in list("safety", "unique action", "eject", "fire mode", "scope", "reload"))
+		for(var/action_type in list("safety", "unique action", "eject", "fire mode", "scope", "reload", "rail", "underbarrel", "stock"))
 			var/atom/movable/screen/gun_action/button = new
 			button.action_type = action_type
 			gun_actions += button
@@ -37,6 +37,12 @@
 	for(var/atom/movable/screen/gun_action/button in gun_actions)
 		button.master = null
 		switch(button.action_type)
+			if("rail", "underbarrel", "stock")
+				var/datum/attachment_slot/slot = gun.get_attachment_slot(button.action_type)
+				var/obj/item/attachment/gun/part = slot?.part
+				if(!istype(part) || !part.action_label || gun.loc != mymob)
+					continue
+				button.installation_id = slot.installation_id
 			if("safety")
 				if(!gun.has_safety)
 					continue
@@ -70,6 +76,7 @@
 	icon = 'icons/hud/action_buttons/gun_actions.dmi'
 	layer = HUD_ABOVE_ITEM_LAYER
 	var/action_type
+	var/installation_id
 
 /atom/movable/screen/gun_action/Click(location, control, params)
 	var/mob/living/user = usr
@@ -79,6 +86,8 @@
 	if(user.next_move >= world.time || !gun.can_use_gun_action(user))
 		return
 	switch(action_type)
+		if("rail", "underbarrel", "stock")
+			use_attachment(gun, user)
 		if("safety")
 			if(gun.has_safety)
 				gun.toggle_safety(user)
@@ -97,12 +106,32 @@
 			gun.reload_action(user)
 	user.hud_used?.update_gun_actions()
 
+/// Resolve the installation again on click, including the holder and active hand.
+/atom/movable/screen/gun_action/proc/use_attachment(obj/item/gun/gun, mob/user)
+	var/datum/attachment_slot/slot = gun.get_attachment_slot(action_type)
+	var/obj/item/attachment/gun/part = slot?.part
+	if(!istype(part) || !part.action_label || slot.installation_id != installation_id)
+		return
+	if(slot.can_manage(user) && user.get_active_hand() == gun)
+		part.activate(gun, user)
+		if(!QDELETED(slot) && slot.part == part)
+			slot.refresh_overlay()
+
 /atom/movable/screen/gun_action/update_icon()
 	var/obj/item/gun/gun = master
 	if(!istype(gun))
 		return
 	ClearOverlays()
 	switch(action_type)
+		if("rail", "underbarrel", "stock")
+			var/datum/attachment_slot/slot = gun.get_attachment_slot(action_type)
+			var/obj/item/attachment/gun/part = slot?.part
+			if(!istype(part))
+				return
+			icon = part.icon
+			icon_state = part.icon_state
+			var/active = istype(part, /obj/item/attachment/gun/scope) ? gun.zoom : part.enabled
+			name = "[part.action_label] ([active ? "on" : "off"])"
 		if("safety")
 			icon_state = "safety[gun.safety() ? 1 : 0]"
 			name = "Toggle Gun Safety ([gun.safety() ? "on" : "off"])"
@@ -185,8 +214,6 @@
 		return "mode_destroy"
 	if(findtext(mode_name, "lethal") || mode_name == "kill")
 		return "mode_kill"
-	if(mode.settings["use_launcher"])
-		return "mode_grenade"
 	if(can_autofire)
 		return "mode_auto"
 	if(burst > 1)

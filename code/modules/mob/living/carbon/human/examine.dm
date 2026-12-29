@@ -454,6 +454,13 @@
 					hud = G.is_sec_hud()
 				if(MED_HUDTYPE)
 					hud = G.is_med_hud()
+		var/obj/item/clothing/glasses/optic = H.get_helmet_optic()
+		if(optic)
+			switch(hudtype)
+				if(SEC_HUDTYPE)
+					hud = hud || optic.is_sec_hud()
+				if(MED_HUDTYPE)
+					hud = hud || optic.is_med_hud()
 		return hud || eye_hud
 	else if(istype(M, /mob/living/silicon/robot))
 		var/mob/living/silicon/robot/R = M

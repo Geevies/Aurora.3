@@ -147,6 +147,12 @@
 	#define COMPONENT_GUN_ASSIST_HANDLED (1<<0)
 /// Adjust the delay of a trigger request: (&delay).
 #define COMSIG_GUN_FIRE_DELAY "gun_fire_delay"
+/// Fired before applying dispersion. (obj/projectile/shot, &dispersion)
+#define COMSIG_GUN_MODIFY_PROJECTILE "gun_modify_projectile"
+/// Camera recoil for this shot only. (&shot_recoil)
+#define COMSIG_GUN_RECOIL "gun_recoil"
+/// Aiming was successful. (mob/user, atom/target)
+#define COMSIG_GUN_AIM "gun_aim"
 /// Sent by a gun before playing the report for a successful shot: ().
 #define COMSIG_GUN_FIRE_SOUND "gun_fire_sound"
 /// A mob started assisting a weapon; other assistance sessions must end: (gun).

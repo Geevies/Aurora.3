@@ -8,5 +8,18 @@
 
 /obj/item/ammo_display/mechanics_hints(mob/user, distance, is_adjacent)
 	. += ..()
-	. += "Holographic ammo displays can be attached to firearms to give an ammo readout on the HUD."
-	. += "Click on a weapon adjacent to you or in your hand to attach it, and use a screwdriver on the weapon to remove it."
+	. += "Use the display on a compatible gun in your other hand or on the ground to show its remaining ammo on your HUD."
+	. += "Examine the gun while holding it, expand Attachments and click Remove next to the display."
+
+/obj/item/ammo_display/attachment_overlay()
+	return null
+
+/obj/item/ammo_display/on_attachment_installed(obj/item/gun/host)
+	host.w_class += w_class
+	host.displays_maptext = TRUE
+	host.update_maptext()
+
+/obj/item/ammo_display/on_attachment_removed(obj/item/gun/host)
+	host.w_class -= w_class
+	host.displays_maptext = FALSE
+	host.maptext = ""

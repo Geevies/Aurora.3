@@ -91,7 +91,7 @@
 /obj/item/material/knife/bayonet
 	name = "bayonet"
 	desc = "A sharp military knife, can be attached to a rifle."
-	icon = 'icons/obj/weapons.dmi'
+	icon = 'icons/obj/guns/attachments/cm/barrel.dmi'
 	icon_state = "bayonet"
 	item_state = "knife"
 	applies_material_colour = 0

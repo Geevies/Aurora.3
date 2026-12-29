@@ -29,8 +29,26 @@
 	var/obj/item/storage/internal/helmet/hold
 	var/slots = 1
 
+/proc/helmet_attachment_types(model)
+	if(ispath(model, /obj/item/clothing/head/helmet/pilot))
+		return list("visor" = list(/obj/item/attachment/flight_visor))
+	if(model == /obj/item/clothing/head/helmet || model == /obj/item/clothing/head/helmet/tactical || model == /obj/item/clothing/head/helmet/ballistic)
+		return list(
+			"optic" = list(
+				/obj/item/attachment/optic/medical,
+				/obj/item/attachment/optic/security,
+				/obj/item/attachment/optic/welding,
+				/obj/item/attachment/optic/night,
+				/obj/item/attachment/optic/goggles,
+			),
+			"decoration" = list(/obj/item/attachment/helmet_band),
+		)
+
 /obj/item/clothing/head/helmet/Initialize()
 	. = ..()
+	var/list/mounts = helmet_attachment_types(type)
+	for(var/slot_name in mounts)
+		add_attachment_slot(slot_name, mounts[slot_name], offset_y = slot_name == "decoration" ? -9 : -10)
 	if(camera)
 		verbs += /obj/item/clothing/head/helmet/proc/toggle_camera
 		verbs += /obj/item/clothing/head/helmet/proc/toggle_expedition_camera_network
@@ -40,6 +58,11 @@
 		hold.max_storage_space = slots * WEIGHT_CLASS_SMALL
 		hold.max_w_class = WEIGHT_CLASS_SMALL
 
+/obj/item/clothing/head/helmet/Destroy()
+	mounted_optic = null
+	QDEL_NULL(hold)
+	return ..()
+
 /obj/item/clothing/head/helmet/get_mob_overlay(var/mob/living/carbon/human/H, var/mob_icon, var/mob_state, var/slot)
 	var/image/I = ..()
 	if(has_storage && slot == slot_head_str && length(hold.contents))
@@ -48,6 +71,15 @@
 			var/thing_state = icon_type == HELMET_GARB_PASS_ICON ? initial(thing.icon_state) : icon_type
 			I.AddOverlays(image('icons/obj/item/clothing/accessory/armor/helmet_garb.dmi', null, "helmet_band"))
 			I.AddOverlays(image('icons/obj/item/clothing/accessory/armor/helmet_garb.dmi', null, thing_state))
+	if(slot == slot_head_str)
+		// CM helmet sprites are drawn at head height. Only the inventory icon needs offsets.
+		var/datum/component/attachment_slots/mounts = GetComponent(/datum/component/attachment_slots)
+		if(mounts)
+			for(var/slot_name in mounts.slots)
+				var/datum/attachment_slot/mount = mounts.slots[slot_name]
+				var/image/worn_sprite = mount.part?.attachment_overlay()
+				if(worn_sprite)
+					I.AddOverlays(worn_sprite)
 	return I
 
 /obj/item/clothing/head/helmet/attack_hand(mob/user)
@@ -68,7 +100,7 @@
 
 /obj/item/clothing/head/helmet/attackby(obj/item/attacking_item, mob/user)
 	. = ..()
-	if(!has_storage || istype(attacking_item, /obj/item/clothing/accessory))
+	if(. || !has_storage || istype(attacking_item, /obj/item/clothing/accessory))
 		return
 	hold.attackby(attacking_item, user)
 

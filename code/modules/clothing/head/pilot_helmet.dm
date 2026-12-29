@@ -30,11 +30,16 @@
 	hud_overlay = new(src)
 	ship_overlay = new(src)
 	set_console(null)
+	var/datum/attachment_slot/visor = get_attachment_slot("visor")
+	visor.install(new /obj/item/attachment/flight_visor(src))
 
 /obj/item/clothing/head/helmet/pilot/Destroy()
 	if(linked_console)
 		linked_console.linked_helmets -= src
 		linked_console = null
+	if(linked_helm)
+		linked_helm.linked_helmets -= src
+		linked_helm = null
 	return ..()
 
 /obj/item/clothing/head/helmet/pilot/proc/set_console(var/obj/structure/machinery/computer/C)
@@ -60,32 +65,37 @@
 	else
 		set_hud_maptext("Vessel Status: No Vessel Linked.")
 
-/obj/item/clothing/head/helmet/pilot/attack_self()
-	visor_toggled()
+/obj/item/clothing/head/helmet/pilot/attack_self(mob/user)
+	toggle_flight_visor(user)
 
 /obj/item/clothing/head/helmet/pilot/verb/visor_toggled()
 	set name = "Toggle Visor"
 	set category = "Object.Equipped"
 	set src in usr
 
-	var/mob/living/carbon/human/user = usr
-	if(!istype(user))
-		return
+	toggle_flight_visor(usr)
 
-	visor_toggled = !visor_toggled
-	if(visor_toggled)
-		icon_state = "[initial(icon_state)]_off"
-		item_state = "[initial(item_state)]_off"
-		to_chat(user, SPAN_NOTICE("You deactivate the pilot visor."))
-		check_hud_overlay(user)
-	else
-		icon_state = initial(icon_state)
-		item_state = initial(item_state)
-		to_chat(user, SPAN_NOTICE("You activate the pilot visor."))
+/obj/item/clothing/head/helmet/pilot/proc/toggle_flight_visor(mob/living/carbon/human/user)
+	var/datum/attachment_slot/visor = get_attachment_slot("visor")
+	if(!istype(user) || loc != user || user.incapacitated() || user.restrained() || !visor?.part)
+		return
+	set_visor_state(!visor_toggled)
+	to_chat(user, SPAN_NOTICE("You [visor_toggled ? "deactivate" : "activate"] the pilot visor."))
+	if(!visor_toggled)
 		sound_to(user, 'sound/items/goggles_charge.ogg')
-		check_hud_overlay(user)
-	update_clothing_icon()
-	user.update_action_buttons()
+
+/obj/item/clothing/head/helmet/pilot/proc/set_visor_state(raised)
+	visor_toggled = raised
+	// Use the empty frame in both positions so the built-in glass isn't drawn twice.
+	icon_state = "[initial(icon_state)]_off"
+	item_state = "[initial(item_state)]_off"
+	var/datum/attachment_slot/visor = get_attachment_slot("visor")
+	visor?.refresh_overlay()
+	if(ismob(loc))
+		var/mob/wearer = loc
+		check_hud_overlay(wearer)
+		update_clothing_icon()
+		wearer.update_action_buttons()
 
 /obj/item/clothing/head/helmet/pilot/dropped(mob/user)
 	. = ..()
@@ -115,6 +125,7 @@
 	if(!V && linked_helm)
 		V = linked_helm.linked
 	if(!V)
+		user.client.screen -= ship_overlay
 		return
 
 	if(V)

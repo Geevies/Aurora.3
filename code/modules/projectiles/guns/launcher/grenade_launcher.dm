@@ -173,23 +173,30 @@
 	launcher.play_fire_sound()
 	qdel(src)
 
-//Underslung grenade launcher to be used with the Z8
+// Factory-fitted to the Z8 and interchangeable with other secondary barrels.
 /obj/item/gun/launcher/grenade/underslung
 	name = "underslung grenade launcher"
 	desc = "Not much more than a tube and a firing mechanism, this grenade launcher is designed to be fitted to a rifle."
 	w_class = WEIGHT_CLASS_NORMAL
 	force = 11
+	icon = 'icons/obj/guns/attachments/cm/under.dmi'
+	icon_state = "grenade"
+	contained_sprite = FALSE
 	max_grenades = 0
+	secondary_only = TRUE
+	has_unique_gun_action = FALSE
+	can_ammo_display = FALSE
+	has_safety = FALSE
 
 //load and unload directly into chambered
 /obj/item/gun/launcher/grenade/underslung/load(obj/item/grenade/G, mob/user)
 	if(chambered)
 		to_chat(user, SPAN_WARNING("[src] is already loaded."))
 		return
-	user.remove_from_mob(G)
-	G.forceMove(src)
+	if(!can_load_grenade_type(G, user) || !user.is_holding(G) || !user.unEquip(G, target = src))
+		return
 	chambered = G
-	user.visible_message("[user] load \a [G] into [src].", SPAN_NOTICE("You load \a [G] into [src]."))
+	user.visible_message("[user] loads \a [G] into [src].", SPAN_NOTICE("You load \a [G] into [src]."))
 
 /obj/item/gun/launcher/grenade/underslung/unload(mob/user, drop_to_ground = FALSE)
 	if(drop_to_ground)

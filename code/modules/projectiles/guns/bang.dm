@@ -25,7 +25,7 @@ ABSTRACT_TYPE(/obj/item/gun/bang)
 
 /obj/item/gun/bang/update_icon()
 	..()
-	if(suppressed)
+	if(suppressed && !get_attachment_slot("muzzle")?.part)
 		var/mutable_appearance/MA = mutable_appearance('icons/obj/guns/attachments/suppressor.dmi', "suppressor")
 		if(suppressor_x_offset)
 			MA.pixel_x = suppressor_x_offset
@@ -87,26 +87,6 @@ ABSTRACT_TYPE(/obj/item/gun/bang)
 		playsound(src.loc, 'sound/weapons/TargetOff.ogg', 50,1)
 		return TRUE
 
-/obj/item/gun/bang/attackby(obj/item/attacking_item, mob/user, params)
-	. = ..()
-	if(astype(attacking_item, /obj/item/suppressor))
-		if(!can_suppress)
-			balloon_alert(user, "doesn't fit!")
-			return
-
-		if(suppressed)
-			balloon_alert(user, "already has a suppressor!")
-			return
-
-		if(user.get_active_hand() != attacking_item && !(attacking_item in user.get_inactive_held_items()))
-			balloon_alert(user, "not in hand!")
-			return
-
-		user.drop_from_inventory(suppressor, src)
-		balloon_alert(user, "[attacking_item.name] attached")
-		install_suppressor(attacking_item)
-		return
-
 /obj/item/gun/bang/proc/return_flag()
 	PRIVATE_PROC(TRUE)
 	bang_flag = new(src)
@@ -128,20 +108,5 @@ ABSTRACT_TYPE(/obj/item/gun/bang)
 	PRIVATE_PROC(TRUE)
 	playsound(src, 'sound/misc/sadtrombone.ogg', 20, TRUE, SHORT_RANGE_SOUND_EXTRARANGE, ignore_walls = FALSE)
 
-
-//This stuff only exists to avoid suppressors from revealing a fake gun. Eventually, we should add a base-level attachments system to replace this mess
-///Installs a new suppressor, assumes that the suppressor is already in the contents of src
-/obj/item/gun/bang/proc/install_suppressor(obj/item/suppressor/S)
-	suppressed = TRUE
-	w_class += S.w_class //Add our weight class to the item's weight class
-	suppressor = S
-	update_icon()
-
-/obj/item/gun/bang/clear_suppressor()
-	if(!can_unsuppress)
-		return
-	if(istype(suppressor))
-		w_class -= suppressor.w_class
-	return ..()
 
 #undef FRAME_ANIM_TIME

@@ -11,13 +11,13 @@
 #define COMSIG_ATOM_AFTER_SUCCESSFUL_INITIALIZED_ON "atom_init_success_on"
 /// From atom/examine() after displaying the text: (examine_text).
 #define COMSIG_ATOM_EXAMINE "atom_examine"
-/// From atom/get_examine_text(): (mob/user, distance, is_adjacent, list/examine_text, infix, suffix, show_extended).
+/// From atom/get_examine_text() after extended information and before feedback: (mob/user, distance, is_adjacent, list/examine_text, infix, suffix, show_extended).
 #define COMSIG_ATOM_GET_EXAMINE_TEXT "atom_get_examine_text"
 /// From atom/examine_descriptor(): (mob/user, &descriptor).
 #define COMSIG_ATOM_EXAMINE_DESCRIPTOR "atom_examine_descriptor"
 /// From atom/update_desc_blocks() after building the description blocks: (mob/user, distance, is_adjacent).
 #define COMSIG_ATOM_UPDATE_DESC_BLOCKS "atom_update_desc_blocks"
-/// From atom/Topic(), before handling examine links: (href, list/href_list).
+/// From atom/Topic(), before handling examine links: (href, list/href_list, mob/user).
 #define COMSIG_ATOM_EXAMINE_TOPIC "atom_examine_topic"
 	#define COMPONENT_HANDLED_EXAMINE_TOPIC (1<<0)
 /// From atom/get_visible_name(): (add_id_name, force_real_name, &visible_name).
